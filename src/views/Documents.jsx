@@ -236,7 +236,7 @@ export default function Documents() {
                 <span className="docs-maptile__who">{audienceText(m)}</span>
                 <span className="docs-maptile__meta">
                   {countFor(m)} {countFor(m) === 1 ? 'document' : 'documenten'}
-                  {subsOf(m).length > 0 && ` · ${subsOf(m).map(s => s.name).join(', ')}`}
+                  {subsOf(m).length > 0 && ` · ${subsOf(m).length} ${subsOf(m).length === 1 ? 'submap' : 'submappen'}`}
                 </span>
               </button>
             ))}
@@ -356,18 +356,14 @@ export default function Documents() {
             <div className="docs-head">
               <div className="docs-head__text">
                 <div className="docs-crumbs">
-                  <button type="button" onClick={() => go({})}>Documenten</button> /{' '}
+                  <button type="button" onClick={() => go({})}>Documenten</button>
                   {subId
-                    ? <><button type="button" onClick={() => go({ map: currentMap.id })}>{currentMap.name}</button> /</>
+                    ? <> / <button type="button" onClick={() => go({ map: currentMap.id })}>{currentMap.name}</button></>
                     : null}
                 </div>
                 <h2>{subId ? subTitle : currentMap.name}</h2>
-                <div className="docs-who">
-                  <span className="docs-who__owner">
-                    <span className="docs-avatar">{initials(currentMap.owner?.name || 'Moderators')}</span>
-                    Beheerd door <strong>{currentMap.owner?.name || 'moderators en beheerders'}</strong>
-                  </span>
-                  <span><i className="fa-solid fa-lock" /> {currentFolder?.group_only ? `Alleen zichtbaar voor ${currentMap.owner?.name}` : audienceText(currentMap)}</span>
+                <div className="docs-who" title={`Beheerd door ${currentMap.owner?.name || 'moderators en beheerders'}`}>
+                  <i className="fa-solid fa-lock" /> {currentFolder?.group_only ? `Alleen zichtbaar voor ${currentMap.owner?.name}` : audienceText(currentMap)}
                 </div>
               </div>
               {canManage(currentMap) && (
@@ -426,10 +422,6 @@ export default function Documents() {
       )}
     </div>
   )
-}
-
-function initials(name) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase()
 }
 
 function Empty({ text }) {
