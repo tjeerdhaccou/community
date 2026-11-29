@@ -265,7 +265,7 @@ export default function Documents() {
             {subs.map(s => {
               const n = s.id === MEETINGS ? meetingFiles.length : inMap.filter(d => d.folder_id === s.id).length
               return (
-                <button key={s.id} type="button" className={`docs-folder ${s.auto ? 'docs-folder--auto' : ''}`}
+                <button key={s.id} type="button" className="docs-folder"
                   onClick={() => go({ map: currentMap.id, sub: s.id })}>
                   <span className="docs-folder__icon"><i className={s.auto ? 'fa-solid fa-people-group' : 'fa-regular fa-folder'} /></span>
                   <span className="docs-folder__text">

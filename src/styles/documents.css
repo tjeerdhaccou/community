@@ -143,7 +143,7 @@
 
 /* Submappen als tegels */
 .docs-folders {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3); margin-bottom: var(--space-8);
 }
 .docs-folder {
@@ -155,13 +155,11 @@
   transition: box-shadow 150ms, transform 150ms;
 }
 .docs-folder:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
-.docs-folder--auto { background: transparent; box-shadow: none; outline: 1.5px dashed var(--border-subtle); outline-offset: -1.5px; }
 .docs-folder__icon {
   width: 40px; height: 40px; flex: none; border-radius: var(--radius-md);
   display: flex; align-items: center; justify-content: center;
   background: var(--bg-hover); color: var(--text-secondary);
 }
-.docs-folder--auto .docs-folder__icon { background: transparent; }
 .docs-folder__text { display: flex; flex-direction: column; min-width: 0; }
 .docs-folder__name { font-weight: var(--weight-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docs-folder__meta { font-size: var(--text-small); color: var(--text-tertiary); }
@@ -252,7 +250,7 @@
 
 @media (max-width: 600px) {
   .docs-tiles { grid-template-columns: minmax(0, 1fr); }
-  .docs-folders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .docs-folders { grid-template-columns: minmax(0, 1fr); }
   .docs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -261,7 +259,6 @@
 [data-look="fris"] :is(.docs-maptile, .docs-folder, .docs-switch__btn, .docs-audience__opt) {
   box-shadow: none; outline: 1px solid var(--border-default); outline-offset: -1px;
 }
-[data-look="fris"] .docs-folder--auto { outline: 1.5px dashed var(--border-subtle); }
 [data-look="fris"] .docs-audience__opt.is-on { outline: 1.5px solid var(--accent-primary); }
 [data-look="fris"] :is(.docs-maptile, .docs-folder):hover { transform: none; background: var(--fris-fill); }
 [data-look="fris"] .docs-folder__icon, [data-look="fris"] .docs-tile__preview { background: var(--fris-fill); }
