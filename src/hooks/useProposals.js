@@ -28,6 +28,7 @@ export function useProposals() {
         .select(`
           id, form, status, title, summary, deadline, published_at, closed_at, created_at,
           electorate_size, response_count, is_heavy, version, outcome, workgroup_id, created_by,
+          on_behalf_of,
           workgroup:workgroups!proposals_workgroup_id_fkey(id, name, is_board),
           author:profiles!proposals_created_by_fkey(id, full_name, avatar_url)
         `)

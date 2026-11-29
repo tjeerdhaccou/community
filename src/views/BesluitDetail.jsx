@@ -53,7 +53,7 @@ export default function BesluitDetail() {
 
   const isModerator = canDo(role, 'moderate_board')
   const isManager = tally?.is_manager ?? (isModerator || myWorkgroupIds.has(p.workgroup_id) || p.created_by === user?.id)
-  const groupName = p.workgroup?.name || 'de commissie'
+  const groupName = p.workgroup?.name || p.on_behalf_of || 'de commissie'
   const isOpen = !!tally?.is_open
   const submitGroups = submitGroupsFor(allWorkgroups, myWorkgroupIds, isModerator)
   const canAsk = p.status === 'published' && canDo(role, 'view_internal_updates') && !readOnly
@@ -282,6 +282,7 @@ export default function BesluitDetail() {
         <ProposalModal
           proposal={p}
           groups={submitGroups.length ? submitGroups : (p.workgroup ? [p.workgroup] : [])}
+          allowFree={canDo(role, 'edit_settings')}
           rules={rules}
           attachments={d.attachments}
           onClose={() => setEditing(false)}

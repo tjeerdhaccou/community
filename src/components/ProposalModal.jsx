@@ -26,7 +26,10 @@ function defaultDeadline(days) {
  * props: proposal? (concept), groups (waarnamens je mag inbrengen), rules,
  *        attachments?, onClose, onSaved(id, published)
  */
-export default function ProposalModal({ proposal, groups, rules, attachments: initialAttachments = [], onClose, onSaved }) {
+// Keuze in 'Namens' voor een eigen omschrijving zonder groep (alleen beheerders).
+const FREE = '__vrij__'
+
+export default function ProposalModal({ proposal, groups, allowFree = false, rules, attachments: initialAttachments = [], onClose, onSaved }) {
   const { project } = useProject()
   const { user } = useAuth()
   const toast = useToast()
@@ -35,7 +38,11 @@ export default function ProposalModal({ proposal, groups, rules, attachments: in
 
   const [id, setId] = useState(proposal?.id || null)
   const [form, setForm] = useState(proposal?.form || rules?.default_form || 'consent')
-  const [workgroupId, setWorkgroupId] = useState(proposal?.workgroup_id || groups[0]?.id || '')
+  const [workgroupId, setWorkgroupId] = useState(
+    proposal?.workgroup_id || (proposal?.on_behalf_of ? FREE : groups[0]?.id || (allowFree ? FREE : '')),
+  )
+  const [onBehalfOf, setOnBehalfOf] = useState(proposal?.on_behalf_of || '')
+  const isFree = workgroupId === FREE
   const [title, setTitle] = useState(proposal?.title || '')
   const [summary, setSummary] = useState(proposal?.summary || '')
   const [impact, setImpact] = useState(proposal?.member_impact || '')
@@ -59,6 +66,7 @@ export default function ProposalModal({ proposal, groups, rules, attachments: in
 
   function validate(forPublish) {
     if (!workgroupId) return 'Kies namens welke commissie of welk bestuur je dit voorstel inbrengt.'
+    if (isFree && !onBehalfOf.trim()) return 'Vul in namens wie of wat je dit voorstel inbrengt.'
     if (title.trim().length < 3) return 'Geef het voorstel een titel.'
     if (!summary.trim()) return 'Vul "In het kort" in: twee of drie zinnen die iedereen als eerste leest.'
     if (forPublish) {
@@ -71,7 +79,8 @@ export default function ProposalModal({ proposal, groups, rules, attachments: in
   async function save() {
     const row = {
       form,
-      workgroup_id: workgroupId,
+      workgroup_id: isFree ? null : workgroupId,
+      on_behalf_of: isFree ? onBehalfOf.trim() : null,
       title: title.trim(),
       summary: summary.trim(),
       member_impact: impact.trim() || null,
@@ -199,9 +208,17 @@ export default function ProposalModal({ proposal, groups, rules, attachments: in
               <label>Namens</label>
               <select value={workgroupId} onChange={e => setWorkgroupId(e.target.value)}>
                 {groups.map(g => <option key={g.id} value={g.id}>{g.name}{g.is_board ? ' (bestuur)' : ''}</option>)}
+                {(allowFree || isFree) && <option value={FREE}>Anders, zelf invullen</option>}
               </select>
             </div>
           </div>
+          {isFree && (
+            <div className="form-group">
+              <label htmlFor="proposal-namens">Namens wie of wat</label>
+              <input id="proposal-namens" type="text" value={onBehalfOf} maxLength={80}
+                placeholder="Bijvoorbeeld: de initiatiefnemers" onChange={e => setOnBehalfOf(e.target.value)} />
+            </div>
+          )}
           <p className="form-hint">{FORM_HELP[form]} Je naam staat erbij als indiener.</p>
 
           <div className="form-group">

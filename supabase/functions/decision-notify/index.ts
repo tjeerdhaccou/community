@@ -127,7 +127,7 @@ async function handleEvent(admin: any, ev: any) {
 
   const { data: proposal } = await admin
     .from('proposals')
-    .select('id, project_id, form, title, summary, deadline, version, workgroup_id, outcome, status')
+    .select('id, project_id, form, title, summary, deadline, version, workgroup_id, on_behalf_of, outcome, status')
     .eq('id', ev.proposal_id)
     .single()
   if (!proposal) return { skipped: 'proposal_not_found' }
@@ -139,7 +139,7 @@ async function handleEvent(admin: any, ev: any) {
     .single()
   if (!project) return { skipped: 'project_not_found' }
 
-  let groupName = 'De commissie'
+  let groupName = (proposal.on_behalf_of || '').trim() || 'De commissie'
   if (proposal.workgroup_id) {
     const { data: wg } = await admin.from('workgroups').select('name').eq('id', proposal.workgroup_id).single()
     if (wg?.name) groupName = wg.name

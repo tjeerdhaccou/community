@@ -37,7 +37,9 @@ export default function Besluiten() {
     () => submitGroupsFor(allWorkgroups, myWorkgroupIds, isModerator),
     [allWorkgroups, myWorkgroupIds, isModerator],
   )
-  const canSubmit = submitGroups.length > 0
+  // Een beheerder kan altijd indienen, ook zonder commissie of bestuur.
+  const isAdmin = canDo(role, 'edit_settings')
+  const canSubmit = submitGroups.length > 0 || isAdmin
   const tabs = TABS.filter(t => t.key !== 'commissie' || canSubmit)
   const tab = tabs.some(t => t.key === searchParams.get('tab')) ? searchParams.get('tab') : 'open'
   const setTab = (key) => setSearchParams(key === 'open' ? {} : { tab: key }, { replace: true })
@@ -47,7 +49,7 @@ export default function Besluiten() {
   const otherRunning = running.filter(p => !pendingIds.has(p.id))
   const myGroupIds = new Set(submitGroups.map(g => g.id))
   const drafts = proposals.filter(p => p.status === 'draft')
-  const myRunning = running.filter(p => myGroupIds.has(p.workgroup_id))
+  const myRunning = running.filter(p => myGroupIds.has(p.workgroup_id) || (!p.workgroup_id && isAdmin))
 
   const filteredLog = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -182,6 +184,7 @@ export default function Besluiten() {
       {modal === 'new' && (
         <ProposalModal
           groups={submitGroups}
+          allowFree={isAdmin}
           rules={rules}
           onClose={() => setModal(null)}
           onSaved={(id) => { setModal(null); refresh(); open(id) }}
@@ -209,7 +212,7 @@ function ProposalCard({ p, mine, onClick, showManage = false }) {
       <h3 className="proposal-card__title">{p.title}</h3>
       <p className="proposal-card__summary">{p.summary}</p>
       <div className="proposal-card__bottom">
-        <span className="besluiten-muted">Namens {p.workgroup?.name || 'de commissie'}</span>
+        <span className="besluiten-muted">Namens {p.workgroup?.name || p.on_behalf_of || 'de commissie'}</span>
         {p.status === 'published' && (
           <span className="proposal-card__progress" title={`${p.response_count} van ${total} reageerden`}>
             <span className="proposal-progress"><span style={{ width: `${pct}%` }} /></span>
