@@ -152,6 +152,8 @@ Core rules:
 - Modal detail actions: top-right corner, 32×32px icon buttons, close always rightmost
 - All create/edit modals: `max-width: 720px`
 - Danger buttons: `--accent-red`, never pink
+- **Tiles (fris-look)**: one style everywhere — white surface + 1px `--border-default` outline, no resting shadow; clickable tiles lift on hover (`translateY(-1px)` + `--shadow-md`). Shared rule lives in `src/styles/fris.css`; add new tile classes there.
+- **Never a colored side stripe** (`border-left` / `inset 3px 0 0` in an accent color) on tiles, cards, toasts or list items. Show status with a tag or text color instead.
 
 ## Conventions
 

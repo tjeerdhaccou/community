@@ -10145,7 +10145,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   gap: 10px;
   padding: 12px 20px;
   background: var(--bg-surface, #fff);
-  border-left: 3px solid var(--accent-orange, #F39C12);
   border-radius: var(--radius-md, 10px);
   box-shadow: var(--shadow-lg);
   font-size: 14px;
