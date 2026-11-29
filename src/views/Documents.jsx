@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase'
 import { toStoragePath } from '../lib/storage'
 import { getDocumentShareUrl } from '../lib/subdomain'
 import { logger } from '../lib/logger'
+import { promptDemoSignup } from '../lib/demo'
 import { useToast } from '../components/Toast'
 import ConfirmModal from '../components/ConfirmModal'
 import { DocRow, DocTile, isImageDoc } from '../components/documents/DocRow'
@@ -189,8 +190,9 @@ export default function Documents() {
           </div>
         )
       })}
-      {canCreateMap && (
-        <button type="button" className="docs-tree__item docs-tree__new" onClick={() => setModal({ type: 'map' })}>
+      {/* In de klik-demo blijven de knoppen zichtbaar; een klik toont de uitnodiging. */}
+      {(canCreateMap || readOnly) && (
+        <button type="button" className="docs-tree__item docs-tree__new" onClick={() => (readOnly ? promptDemoSignup() : setModal({ type: 'map' }))}>
           <i className="fa-solid fa-plus" /> <span className="docs-tree__name">Nieuwe map</span>
         </button>
       )}
@@ -314,8 +316,8 @@ export default function Documents() {
       <div className="view-header">
         <div className="view-header__row">
           <h1>Documenten</h1>
-          {manageableMaps.length > 0 && (
-            <button className="btn-primary" onClick={() => setModal({ type: 'add' })}>
+          {(manageableMaps.length > 0 || readOnly) && (
+            <button className="btn-primary" onClick={() => (readOnly ? promptDemoSignup() : setModal({ type: 'add' }))}>
               <i className="fa-solid fa-plus" /> Toevoegen
             </button>
           )}
