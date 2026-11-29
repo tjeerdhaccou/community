@@ -98,7 +98,7 @@
 
 /* Kop van een map */
 .docs-head {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: var(--space-3); margin-bottom: var(--space-6);
 }
 .docs-head h2 { margin: var(--space-1) 0 0; font-size: var(--text-title); letter-spacing: var(--tracking-tight); }
@@ -200,8 +200,7 @@
 .docs-menu__item--danger, .docs-menu__item--danger i { color: var(--accent-red); }
 
 /* Lijst of raster */
-.docs-subbar { display: flex; justify-content: flex-end; margin-bottom: var(--space-4); }
-.docs-seg { display: inline-flex; }
+.docs-head .docs-seg { display: inline-flex; margin: 0; }
 .docs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-4); }
 .docs-tile { min-width: 0; }
 .docs-tile__preview {

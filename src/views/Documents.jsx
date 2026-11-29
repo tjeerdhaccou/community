@@ -204,6 +204,7 @@ export default function Documents() {
 
   // ===== Inhoud =====
   let content
+  let viewToggle = null // lijst/raster, staat in de mapkop naast de titel
   if (loading || wgLoading) {
     content = <div className="loading-inline"><p>Documenten laden...</p></div>
   } else if (query) {
@@ -298,16 +299,11 @@ export default function Documents() {
         {list.map(doc => <DocTile key={`${doc.source}-${doc.id}`} doc={doc} thumb={getThumb(doc)} actions={actionsFor(doc)} />)}
       </div>
     ) : rows(list)
-    content = (
-      <>
-        <div className="docs-subbar">
-          <div className="seg-tabs docs-seg" role="tablist" aria-label="Weergave">
-            <button type="button" role="tab" aria-selected={mode === 'list'} className={`seg-tab ${mode === 'list' ? 'seg-tab--active' : ''}`} onClick={() => setLayout('list')}>Lijst</button>
-            <button type="button" role="tab" aria-selected={mode === 'grid'} className={`seg-tab ${mode === 'grid' ? 'seg-tab--active' : ''}`} onClick={() => setLayout('grid')}>Raster</button>
-          </div>
-        </div>
-        {content}
-      </>
+    if (list.length > 0) viewToggle = (
+      <div className="seg-tabs docs-seg" role="tablist" aria-label="Weergave">
+        <button type="button" role="tab" aria-selected={mode === 'list'} className={`seg-tab ${mode === 'list' ? 'seg-tab--active' : ''}`} onClick={() => setLayout('list')}>Lijst</button>
+        <button type="button" role="tab" aria-selected={mode === 'grid'} className={`seg-tab ${mode === 'grid' ? 'seg-tab--active' : ''}`} onClick={() => setLayout('grid')}>Raster</button>
+      </div>
     )
   }
 
@@ -366,15 +362,16 @@ export default function Documents() {
                   <i className="fa-solid fa-lock" /> {currentFolder?.group_only ? `Alleen zichtbaar voor ${currentMap.owner?.name}` : audienceText(currentMap)}
                 </div>
               </div>
-              {canManage(currentMap) && (
+              {(viewToggle || canManage(currentMap)) && (
                 <div className="docs-head__actions">
-                  {!subId && (
+                  {viewToggle}
+                  {!subId && canManage(currentMap) && (
                     <button type="button" className="btn-secondary" onClick={() => setModal({ type: 'folder' })}>Nieuwe submap</button>
                   )}
-                  {currentFolder && (
+                  {currentFolder && canManage(currentMap) && (
                     <button type="button" className="btn-secondary" onClick={() => setModal({ type: 'folder', folder: currentFolder })}>Submap aanpassen</button>
                   )}
-                  {!subId && (
+                  {!subId && canManage(currentMap) && (
                     <button type="button" className="btn-icon" aria-label="Instellingen van de map" title="Instellingen van de map"
                       onClick={() => setModal({ type: 'map', map: currentMap })}>
                       <i className="fa-solid fa-gear" />
