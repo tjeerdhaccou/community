@@ -547,13 +547,12 @@
 [data-look="fris"] .event-card__month { color: var(--accent-red); }
 [data-look="fris"] .events-feed__group-label { color: var(--text-secondary); font-size: 12px; letter-spacing: 0.06em; }
 
-/* Losse vlakken (profiel, verzoeken): zacht grijs in plaats van een kaart */
-[data-look="fris"] :is(.profile-section, .request-card) {
+/* Losse vlakken (profiel): zacht grijs in plaats van een kaart */
+[data-look="fris"] .profile-section {
   background: var(--fris-fill);
   box-shadow: none;
   border-radius: 20px;
 }
-[data-look="fris"] .request-card:hover { background: var(--fris-fill-strong); box-shadow: none; transform: none; }
 
 /* ── Tabs en filters: geselecteerd = zacht grijs vlak, zoals een gekozen dag ─ */
 
@@ -865,16 +864,45 @@
   border-bottom: var(--fris-dot);
 }
 
-/* Tegels in een grid: zacht grijs vlak, kleine hoek, geen schaduw */
-[data-look="fris"] :is(.request-card, .docs-grid__card, .member-card, .project-card, .org-project-card) {
-  background: var(--fris-fill);
+/* Tegels: overal één stijl. Wit vlak met een rand van 1px, zodat ze zich
+   aftekenen; klikbare tegels komen bij hover iets omhoog met schaduw.
+   Nooit een gekleurd zijrandje: status hoort in een tag of in de tekst. */
+[data-look="fris"] :is(
+  .proposal-card, .docs-maptile, .docs-folder, .request-card, .docs-grid__card,
+  .member-card, .project-card, .org-project-card, .org-actions__item,
+  .platform-admin__org-card, .join-card__route, .cl-card,
+  .proposal-attachment, .besluit-figure, .besluit-count, .besluit-objections li, .besluit-respond
+) {
+  background: var(--bg-surface);
   box-shadow: none;
-  border-radius: 6px;
+  outline: 1px solid var(--border-default);
+  outline-offset: -1px;
+  transition: transform 150ms ease, box-shadow 150ms ease;
 }
-[data-look="fris"] :is(.request-card, .docs-grid__card, .member-card, .project-card, .org-project-card):hover {
-  background: var(--fris-fill-strong);
+[data-look="fris"] :is(
+  .proposal-card, .request-card, .docs-grid__card, .member-card, .project-card,
+  .org-project-card, .org-actions__item, .platform-admin__org-card, .join-card__route
+) {
+  border-radius: var(--radius-xl);
+}
+[data-look="fris"] :is(
+  .proposal-card, .docs-maptile, .docs-folder, .request-card, .docs-grid__card,
+  .member-card, .project-card, .org-project-card, .org-actions__item,
+  .platform-admin__org-card, .join-card__route, .cl-card--hoverable, .proposal-attachment
+):hover {
+  background: var(--bg-surface);
   box-shadow: none;
   transform: none;
+}
+@media (hover: hover) {
+  [data-look="fris"] :is(
+    .proposal-card, .docs-maptile, .docs-folder, .request-card, .docs-grid__card,
+    .member-card, .project-card, .org-project-card, .org-actions__item,
+    .platform-admin__org-card, .join-card__route, .cl-card--hoverable, .proposal-attachment
+  ):hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 /* Chat: geen stippellijn onder gesprekken, alleen ruimte; het geselecteerde

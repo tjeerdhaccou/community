@@ -255,11 +255,11 @@
 
 /* Fris-look: rijen met stippellijnen, vlakken zonder schaduw */
 [data-look="fris"] .docs-list { gap: 0; }
-[data-look="fris"] :is(.docs-maptile, .docs-folder, .docs-switch__btn, .docs-audience__opt) {
+/* Mappen-tegels volgen de tegelregel in fris.css */
+[data-look="fris"] :is(.docs-switch__btn, .docs-audience__opt) {
   box-shadow: none; outline: 1px solid var(--border-default); outline-offset: -1px;
 }
 [data-look="fris"] .docs-audience__opt.is-on { outline: 1.5px solid var(--accent-primary); }
-[data-look="fris"] :is(.docs-maptile, .docs-folder):hover { transform: none; background: var(--fris-fill); }
 [data-look="fris"] .docs-folder__icon, [data-look="fris"] .docs-tile__preview { background: var(--fris-fill); }
 /* Zelfde vorm en vlakken als de zijbalk in de fris-look */
 [data-look="fris"] :is(.docs-tree__item, .docs-tree__sub, .docs-more, .docs-switch__btn) { border-radius: 14px; }
