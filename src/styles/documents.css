@@ -32,48 +32,51 @@
   margin-bottom: var(--space-2);
 }
 
-/* Mappenmenu */
+/* Mappenmenu: familie van de zijbalk (.cl-nav-item), maar lichter. Zelfde
+   maat, radius en actieve staat; kleine grijze iconen in plaats van gekleurde,
+   zodat de twee kolommen niet met elkaar concurreren. 14px is de maat van
+   de zijbalk en de tabs; daar bestaat geen token voor. */
 .docs-tree { position: sticky; top: var(--space-4); }
 .docs-tree__list { display: flex; flex-direction: column; gap: 2px; }
 .docs-tree__label { padding: var(--space-4) var(--space-3) var(--space-1); margin: 0; }
-.docs-tree__item {
+.docs-tree__item, .docs-tree__sub {
   display: flex; align-items: center; gap: var(--space-2);
   width: 100%; min-height: 40px; padding: 0 var(--space-3);
-  border: 0; border-radius: var(--radius-full);
+  border: 0; border-radius: var(--radius-md);
   background: transparent; color: var(--text-secondary);
-  font: inherit; font-size: var(--text-small); font-weight: var(--weight-medium);
+  font: inherit; font-size: 14px; font-weight: var(--weight-medium);
   text-align: left; cursor: pointer;
   transition: background 150ms, color 150ms;
 }
-.docs-tree__item:hover { background: var(--bg-hover); color: var(--text-primary); }
-.docs-tree__item.is-active { background: var(--text-primary); color: var(--bg-surface); }
+.docs-tree__item:hover, .docs-tree__sub:hover { background: var(--bg-hover); }
+.docs-tree__item.is-active, .docs-tree__sub.is-active {
+  background: var(--bg-selected); color: var(--text-primary); font-weight: var(--weight-semibold);
+}
 .docs-tree__item.is-open:not(.is-active) { color: var(--text-primary); font-weight: var(--weight-semibold); }
+.docs-tree__item > i:first-child { width: 16px; flex: none; text-align: center; color: var(--text-tertiary); }
 .docs-tree__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.docs-tree__count { font-size: var(--text-tiny); opacity: .75; }
-.docs-tree__lock { font-size: 10px; opacity: .6; margin-left: 4px; }
-.docs-tree__new { color: var(--accent-primary); }
+.docs-tree__count {
+  flex: none; padding: 1px 7px; border-radius: var(--radius-full);
+  background: var(--bg-hover); color: var(--text-secondary);
+  font-size: 12px; font-weight: var(--weight-bold);
+}
+.docs-tree__count:empty { display: none; }
+.docs-tree__item.is-active .docs-tree__count { background: var(--bg-surface); }
+.docs-tree__lock { flex: none; font-size: 10px; color: var(--text-tertiary); }
 .docs-tree__subs {
-  display: flex; flex-direction: column; gap: 1px;
-  margin: 2px 0 var(--space-2) 20px; padding-left: var(--space-3);
-  border-left: 1.5px dotted var(--border-subtle);
+  display: flex; flex-direction: column; gap: 2px;
+  margin: 0 0 var(--space-2); padding-left: calc(var(--space-3) + 16px + var(--space-2));
 }
-.docs-tree__sub {
-  min-height: 36px; padding: 0 var(--space-3);
-  border: 0; border-radius: var(--radius-md);
-  background: transparent; color: var(--text-secondary);
-  font: inherit; font-size: var(--text-small); text-align: left; cursor: pointer;
-}
-.docs-tree__sub:hover { background: var(--bg-hover); color: var(--text-primary); }
-.docs-tree__sub.is-active { background: var(--bg-selected); color: var(--text-primary); font-weight: var(--weight-semibold); }
+.docs-tree__sub { min-height: 36px; font-weight: var(--weight-regular); }
 
 /* Smal: één knop met een uitklappaneel */
 .docs-switch { display: none; position: relative; margin-bottom: var(--space-3); }
 .docs-switch__btn {
   display: inline-flex; align-items: center; gap: var(--space-2);
   min-height: 44px; max-width: 100%; padding: 0 var(--space-4);
-  border: 0; border-radius: var(--radius-full);
+  border: 0; border-radius: var(--radius-md);
   background: var(--bg-surface); box-shadow: var(--shadow-sm);
-  color: var(--text-primary); font: inherit; font-weight: var(--weight-semibold); cursor: pointer;
+  color: var(--text-primary); font: inherit; font-size: 14px; font-weight: var(--weight-semibold); cursor: pointer;
 }
 .docs-switch__btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docs-switch__panel {
@@ -100,8 +103,9 @@
 .docs-head__actions { display: flex; gap: var(--space-2); align-items: center; }
 .docs-crumbs { font-size: var(--text-small); color: var(--text-tertiary); }
 .docs-crumbs button {
-  border: 0; background: none; padding: 0; font: inherit; color: var(--accent-primary); cursor: pointer;
+  border: 0; background: none; padding: 0; font: inherit; color: var(--text-secondary); cursor: pointer;
 }
+.docs-crumbs button:hover { color: var(--text-primary); text-decoration: underline; }
 .docs-who {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
   margin-top: var(--space-2); font-size: var(--text-small); color: var(--text-secondary);
@@ -111,7 +115,7 @@
 .docs-avatar {
   width: 28px; height: 28px; border-radius: var(--radius-full);
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--tag-purple-bg); color: var(--text-primary);
+  background: var(--bg-hover); color: var(--text-secondary);
   font-size: 11px; font-weight: var(--weight-bold);
 }
 
@@ -135,10 +139,12 @@
 .docs-more {
   display: inline-flex; align-items: center; gap: var(--space-2);
   margin-top: var(--space-3); min-height: 40px; padding: 0 var(--space-4);
-  border: 0; border-radius: var(--radius-full);
-  background: var(--bg-hover); color: var(--text-primary);
-  font: inherit; font-size: var(--text-small); font-weight: var(--weight-semibold); cursor: pointer;
+  border: 0; border-radius: var(--radius-md);
+  background: transparent; color: var(--text-secondary);
+  font: inherit; font-size: 14px; font-weight: var(--weight-medium); cursor: pointer;
+  transition: background 150ms, color 150ms;
 }
+.docs-more:hover { background: var(--bg-hover); color: var(--text-primary); }
 
 /* Submappen als tegels */
 .docs-folders {
@@ -260,5 +266,14 @@
 [data-look="fris"] .docs-folder--auto { outline: 1.5px dashed var(--border-subtle); }
 [data-look="fris"] .docs-audience__opt.is-on { outline: 1.5px solid var(--accent-primary); }
 [data-look="fris"] :is(.docs-maptile, .docs-folder):hover { transform: none; background: var(--fris-fill); }
-[data-look="fris"] .docs-folder__icon, [data-look="fris"] .docs-tile__preview,
-[data-look="fris"] .docs-more { background: var(--fris-fill); }
+[data-look="fris"] .docs-folder__icon, [data-look="fris"] .docs-tile__preview { background: var(--fris-fill); }
+/* Zelfde vorm en vlakken als de zijbalk in de fris-look */
+[data-look="fris"] :is(.docs-tree__item, .docs-tree__sub, .docs-more, .docs-switch__btn) { border-radius: 14px; }
+[data-look="fris"] :is(.docs-tree__item, .docs-tree__sub, .docs-more):hover { background: var(--fris-fill); }
+[data-look="fris"] :is(.docs-tree__item, .docs-tree__sub).is-active { background: var(--fris-fill-strong); }
+[data-look="fris"] .docs-tree__count { background: var(--fris-fill-strong); }
+[data-look="fris"] .docs-tree__item.is-active .docs-tree__count { background: var(--bg-surface); }
+[data-look="fris"] .docs-tree__subs {
+  margin-left: calc(var(--space-3) + 8px); padding-left: var(--space-3);
+  border-left: var(--fris-dot);
+}
