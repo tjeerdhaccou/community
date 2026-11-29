@@ -37,7 +37,7 @@
    zodat de twee kolommen niet met elkaar concurreren. 14px is de maat van
    de zijbalk en de tabs; daar bestaat geen token voor. */
 .docs-tree { position: sticky; top: var(--space-4); }
-.docs-tree__list { display: flex; flex-direction: column; gap: 2px; }
+.docs-tree__list { display: flex; flex-direction: column; gap: var(--space-1); }
 .docs-tree__label { padding: var(--space-4) var(--space-3) var(--space-1); margin: 0; }
 .docs-tree__item, .docs-tree__sub {
   display: flex; align-items: center; gap: var(--space-2);
@@ -48,7 +48,9 @@
   text-align: left; cursor: pointer;
   transition: background 150ms, color 150ms;
 }
-.docs-tree__item:hover, .docs-tree__sub:hover { background: var(--bg-hover); }
+/* Eén vlak tegelijk: alleen de plek waar je bent is gevuld. Hover kleurt
+   alleen de tekst, anders staan er twee grijze vlakken tegen elkaar aan. */
+.docs-tree__item:hover, .docs-tree__sub:hover { color: var(--text-primary); }
 .docs-tree__item.is-active, .docs-tree__sub.is-active {
   background: var(--bg-selected); color: var(--text-primary); font-weight: var(--weight-semibold);
 }
@@ -64,8 +66,8 @@
 .docs-tree__item.is-active .docs-tree__count { background: var(--bg-surface); }
 .docs-tree__lock { flex: none; font-size: 10px; color: var(--text-tertiary); }
 .docs-tree__subs {
-  display: flex; flex-direction: column; gap: 2px;
-  margin: 0 0 var(--space-2); padding-left: calc(var(--space-3) + 16px + var(--space-2));
+  display: flex; flex-direction: column; gap: var(--space-1);
+  margin: var(--space-1) 0 var(--space-3); padding-left: calc(var(--space-3) + 16px + var(--space-2));
 }
 .docs-tree__sub { min-height: 36px; font-weight: var(--weight-regular); }
 
@@ -107,17 +109,10 @@
 }
 .docs-crumbs button:hover { color: var(--text-primary); text-decoration: underline; }
 .docs-who {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4);
-  margin-top: var(--space-2); font-size: var(--text-small); color: var(--text-secondary);
+  display: flex; align-items: center; gap: var(--space-2);
+  margin-top: var(--space-1); font-size: var(--text-small); color: var(--text-tertiary);
 }
-.docs-who__owner { display: inline-flex; align-items: center; gap: var(--space-2); }
-.docs-who strong { color: var(--text-primary); font-weight: var(--weight-semibold); }
-.docs-avatar {
-  width: 28px; height: 28px; border-radius: var(--radius-full);
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--bg-hover); color: var(--text-secondary);
-  font-size: 11px; font-weight: var(--weight-bold);
-}
+.docs-who i { font-size: 11px; }
 
 .docs-section { margin-bottom: var(--space-8); }
 .docs-list { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -186,9 +181,9 @@
 .docs-row__pin { font-size: 11px; color: var(--accent-primary); margin-right: 6px; }
 .docs-row__place {
   border: 0; background: none; padding: 0; font: inherit;
-  color: var(--accent-primary); cursor: pointer; text-align: left;
+  color: var(--text-secondary); cursor: pointer; text-align: left;
 }
-.docs-row__place:hover { text-decoration: underline; }
+.docs-row__place:hover { color: var(--text-primary); text-decoration: underline; }
 
 .docs-menu { position: relative; flex: none; }
 .docs-menu__panel {
@@ -219,7 +214,10 @@
 .docs-tile__preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .docs-tile__body { display: flex; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-2); }
 .docs-tile__text { flex: 1; min-width: 0; }
-.docs-tile__title { font-weight: var(--weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-tile__title {
+  font-weight: var(--weight-medium); line-height: var(--leading-tight, 1.3); overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
 .docs-tile__meta { font-size: var(--text-small); color: var(--text-tertiary); margin-top: 2px; }
 
 /* Formulieren */
@@ -269,7 +267,7 @@
 [data-look="fris"] .docs-folder__icon, [data-look="fris"] .docs-tile__preview { background: var(--fris-fill); }
 /* Zelfde vorm en vlakken als de zijbalk in de fris-look */
 [data-look="fris"] :is(.docs-tree__item, .docs-tree__sub, .docs-more, .docs-switch__btn) { border-radius: 14px; }
-[data-look="fris"] :is(.docs-tree__item, .docs-tree__sub, .docs-more):hover { background: var(--fris-fill); }
+[data-look="fris"] .docs-more:hover { background: var(--fris-fill); }
 [data-look="fris"] :is(.docs-tree__item, .docs-tree__sub).is-active { background: var(--fris-fill-strong); }
 [data-look="fris"] .docs-tree__count { background: var(--fris-fill-strong); }
 [data-look="fris"] .docs-tree__item.is-active .docs-tree__count { background: var(--bg-surface); }
