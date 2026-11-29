@@ -244,6 +244,9 @@
 .proposal-figure-row input { flex: 1; min-width: 0; }
 .proposal-figure-row .proposal-figure-row__value { flex: 0 0 120px; }
 .proposal-heavy-toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+/* Invoervelden zijn standaard 100% breed; een vinkje van die breedte tekent
+   zijn vakje in het midden en duwt de tekst naar rechts. */
+.proposal-heavy-toggle input { width: auto; flex: none; margin: 3px 0 0; accent-color: var(--accent-primary); }
 .proposal-heavy-toggle small { display: block; color: var(--text-tertiary); font-size: 12px; }
 .proposal-error { margin: 0; font-size: 13px; color: var(--accent-red); }
 .proposal-confirm {
