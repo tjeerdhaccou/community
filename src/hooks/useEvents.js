@@ -100,11 +100,18 @@ export function useEvents() {
   }
 
   async function deleteEvent(eventId) {
-    const { error } = await supabase
+    // .select() laat zien of er echt een rij weg is: zonder rechten (RLS) geeft
+    // Supabase geen fout, maar raakt de delete 0 rijen.
+    const { data, error } = await supabase
       .from('meetings')
       .delete()
       .eq('id', eventId)
+      .select('id')
     if (error) { logger.error('useEvents.deleteEvent', error); throw new Error(friendlyError(error)) }
+    if (!data?.length) {
+      logger.error('useEvents.deleteEvent', new Error(`Geen rij verwijderd voor event ${eventId}`))
+      throw new Error('Dit event kon niet worden verwijderd. Mogelijk heb je daar geen rechten voor. Probeer het opnieuw of neem contact op met een beheerder.')
+    }
     // Optimistic remove — don't wait for realtime
     setEvents(prev => prev.filter(e => e.id !== eventId))
   }
