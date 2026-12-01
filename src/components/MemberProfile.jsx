@@ -561,7 +561,7 @@ function MemberDossier({ profileId, projectId }) {
                   <span className="member-dossier__file-meta">
                     {formatFileSize(f.file_size)} · {new Date(f.created_at).toLocaleDateString('nl-NL')}
                     {f.is_visible_to_member && <span className="member-dossier__visible-badge"> · Zichtbaar voor lid</span>}
-                    {isSensitiveCategory(f.category) && <span> · Alleen voor beoordelaars</span>}
+                    {(isSensitiveCategory(f.category) || f.uploaded_by === f.profile_id) && <span> · Alleen voor beoordelaars</span>}
                     {isSensitiveCategory(f.category) && f.expires_at && <span> · Wordt verwijderd op {formatDateNl(f.expires_at)}</span>}
                   </span>
                 </div>
@@ -867,6 +867,11 @@ function DossierRequests({ profileId, projectId }) {
                   {/* Review controls for submitted requests */}
                   {req.status === 'submitted' && (
                     <div style={{ marginTop: 8 }}>
+                      {!req.response_file && req.response_file_id && (
+                        <p style={{ fontSize: 12, color: 'var(--text-tertiary)', margin: '0 0 8px' }}>
+                          Het lid heeft een bestand ingediend. Alleen beoordelaars van dit project kunnen het inzien.
+                        </p>
+                      )}
                       {req.response_file && (
                         <button
                           className="btn-secondary btn-sm"

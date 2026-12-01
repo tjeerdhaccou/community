@@ -736,7 +736,6 @@ function RequestCard({ request, uploading, onUpload, onMarkReviewed, onDownload,
 // Uitleg bij het uploaden: wie het ziet, wanneer het weggaat, BSN afschermen.
 function UploadNotice({ request, compact }) {
   const { project } = useProject()
-  const team = project?.name ? `het team van ${project.name}` : 'het projectteam'
 
   if (isSensitiveCategory(request?.category)) {
     const days = retentionDays(project)
@@ -756,7 +755,7 @@ function UploadNotice({ request, compact }) {
     <div className={`my-docs__privacy ${compact ? 'my-docs__privacy--compact' : ''}`} onClick={e => e.stopPropagation()}>
       <i className="fa-solid fa-shield-halved" />
       <ul>
-        <li><strong>Wie ziet dit:</strong> {team}.</li>
+        <li><strong>Wie ziet dit:</strong> alleen de beoordelaars van je project. Andere teamleden en deelnemers zien het niet.</li>
         <li><strong>BSN:</strong> staat je burgerservicenummer op het document, maak het dan onleesbaar voordat je uploadt.</li>
         <li><strong>Identiteitsbewijs:</strong> upload geen paspoort, identiteitskaart of rijbewijs. Het team controleert die in een gesprek.</li>
       </ul>
