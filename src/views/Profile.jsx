@@ -608,7 +608,11 @@ export default function Profile() {
           </div>
 
           {showDeleteConfirm && (
-            <div className="cl-card" style={{ marginTop: 16, padding: 16, border: '1px solid var(--accent-red)', borderRadius: 'var(--radius-md)' }}>
+            <div className="cl-card" style={{
+              marginTop: 16, padding: 16, border: '1px solid var(--accent-red)', borderRadius: 'var(--radius-md)',
+              // anders tekent de Fris-tegelrand (outline) grijs over de rode rand
+              outline: 'none',
+            }}>
               <p style={{ fontWeight: 600, color: 'var(--accent-red)', marginBottom: 8 }}>
                 Weet je het zeker?
               </p>

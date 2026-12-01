@@ -1014,8 +1014,12 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 [data-look="fris"] :is(.login-card, .auth-expired__card) {
   max-width: 400px;
   padding: 0 !important;
-  background: none;
+  /* .login-card is ook een .cl-card. De tegelregel hierboven geeft die een
+     vlak en een outline en weegt zwaarder (door `.besluit-objections li` in
+     zijn :is), dus zonder !important loopt er een kader strak om de inhoud. */
+  background: none !important;
   border: 0;
+  outline: none !important;
   border-radius: 0;
   box-shadow: none;
 }
