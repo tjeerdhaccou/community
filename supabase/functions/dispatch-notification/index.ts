@@ -229,6 +229,8 @@ serve(async (req) => {
     const inAppRows = inAppRecipients.map(r => ({
       recipient_id: r.id,
       actor_id,
+      // Zonder project_id kan de bel de melding niet aan een project koppelen.
+      project_id,
       type,
       title: ctx.inAppTitle,
       body: ctx.inAppBody,
