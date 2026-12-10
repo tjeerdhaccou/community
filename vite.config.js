@@ -15,7 +15,7 @@ export default defineConfig({
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           supabase: ['@supabase/supabase-js'],
           sentry: ['@sentry/react'],
-          pdf: ['pdf-lib', 'pdfjs-dist'],
+          pdf: ['pdf-lib', 'pdfjs-dist/legacy/build/pdf.mjs'],
         },
       },
     },
