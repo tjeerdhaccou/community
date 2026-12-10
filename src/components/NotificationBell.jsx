@@ -6,7 +6,7 @@ import { NOTIFICATION_CONFIG, timeAgo } from '../lib/constants'
 
 export default function NotificationBell() {
   const { project, basePath } = useProject()
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications()
+  const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(project?.id)
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const navigate = useNavigate()
