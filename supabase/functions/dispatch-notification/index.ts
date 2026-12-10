@@ -768,23 +768,17 @@ async function resolveRecipients(
   }
 
   if (type === 'document_request_submitted') {
+    // Wat een lid indient is alleen zichtbaar voor de beoordelaars van het
+    // project, ongeacht de categorie van het verzoek (migratie 132). Alleen
+    // zij krijgen dus de melding: anderen kunnen het stuk niet openen en
+    // horen ook niet te zien dat het is ingediend.
     const staff = await memberIds(admin, projectId, 'moderator')
-    // Gevoelige verzoeken (financieel, identiteit) zijn alleen zichtbaar voor
-    // de beoordelaars van het project; alleen zij krijgen dan de melding.
-    const { data: dr } = await admin
-      .from('document_requests')
-      .select('category, type')
-      .eq('id', refId)
-      .single()
-    if (dr && (dr.category === 'financieel' || dr.category === 'identiteit' || dr.type === 'identity_check')) {
-      const { data: reviewers } = await admin
-        .from('project_reviewers')
-        .select('profile_id')
-        .eq('project_id', projectId)
-      const allowed = new Set((reviewers || []).map((r: any) => r.profile_id))
-      return staff.filter((id) => allowed.has(id))
-    }
-    return staff
+    const { data: reviewers } = await admin
+      .from('project_reviewers')
+      .select('profile_id')
+      .eq('project_id', projectId)
+    const allowed = new Set((reviewers || []).map((r: any) => r.profile_id))
+    return [...new Set(staff.filter((id) => allowed.has(id)))]
   }
 
   if (type === 'signature_request') {
