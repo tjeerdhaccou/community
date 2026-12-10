@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast'
 import { logger, friendlyError } from '../lib/logger'
 import { renderSignedPdf } from '../lib/signature/render-signed-pdf'
 import { downloadProjectFile } from '../lib/storage'
+import { loadPdfjs } from '../lib/pdfjs'
 import SignaturePad from '../components/SignaturePad'
 
 export default function Tekenen() {
@@ -172,14 +173,7 @@ export default function Tekenen() {
     let cancelled = false
     ;(async () => {
       try {
-        // Bewust de legacy-build (met polyfills): de gewone build gebruikt JS
-        // die alleen de allernieuwste browsers kennen (o.a.
-        // Map.getOrInsertComputed, Chrome 145+), waardoor de PDF op een iets
-        // oudere browser niet getekend wordt. De worker in /public is de
-        // bijbehorende legacy-worker; postinstall (package.json) kopieert hem
-        // uit node_modules, zodat de versies niet uit elkaar lopen.
-        const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs'
+        const pdfjs = await loadPdfjs()
         // pdfjs draagt de buffer over naar zijn worker thread (transferable) —
         // dat detacht het origineel. We sturen een kopie zodat onze bytes
         // intact blijven voor de signing-flow én voor de hash-verify.
