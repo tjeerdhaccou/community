@@ -9,14 +9,15 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "check:colors": "node scripts/check-colors.mjs",
-    "prebuild": "node scripts/check-colors.mjs"
+    "prebuild": "node scripts/check-colors.mjs",
+    "postinstall": "cp node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs public/pdf.worker.min.mjs"
   },
   "dependencies": {
     "@sentry/react": "^10.46.0",
     "@supabase/supabase-js": "^2.49.1",
     "dompurify": "^3.4.18",
     "pdf-lib": "^1.17.1",
-    "pdfjs-dist": "^6.0.227",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-easy-crop": "^5.5.7",
