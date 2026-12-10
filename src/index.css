@@ -2244,6 +2244,13 @@ select.input {
   margin-bottom: 12px;
   opacity: 0.3;
 }
+/* Iconen in knoppen horen bij de knop, niet bij de lege staat. */
+.empty-inline button i,
+.empty-inline a i {
+  font-size: inherit;
+  margin-bottom: 0;
+  opacity: 1;
+}
 
 .empty-inline__title {
   font-size: 18px;
@@ -3093,6 +3100,9 @@ select.input {
 }
 
 /* Trending sidebar */
+.feed-sidebar__section + .feed-sidebar__section {
+  margin-top: 32px;
+}
 .feed-sidebar__title {
   font-size: var(--text-small);
   font-weight: var(--weight-semibold);

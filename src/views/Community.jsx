@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
 import { usePosts } from '../hooks/usePosts'
 import { useWorkgroups } from '../hooks/useWorkgroups'
+import { useEvents } from '../hooks/useEvents'
 import { markSeen } from '../hooks/useUnreadIndicators'
 import { canDo } from '../lib/permissions'
 import { promptDemoSignup } from '../lib/demo'
@@ -16,7 +18,7 @@ import CollapsibleTagFilter from '../components/CollapsibleTagFilter'
 const FILTER_TAGS = ['Alles', ...POST_TAGS]
 
 export default function Community() {
-  const { project, role, readOnly } = useProject()
+  const { project, role, readOnly, featureEnabled } = useProject()
   const { profile } = useAuth()
   const { posts, loading, createPost, toggleLike, toggleReaction, toggleFollow, votePoll, deletePost, updatePost, togglePin } = usePosts()
   // In de demo zijn schrijfacties read-only: toon in plaats daarvan de prompt.
@@ -48,12 +50,18 @@ export default function Community() {
     if (project?.id) markSeen(project.id, 'board')
   }, [project?.id, posts.length])
 
-  // Trending: top 3 posts by engagement this week
-  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-  const trending = [...posts]
-    .filter(p => new Date(p.created_at) > weekAgo && !p.is_pinned)
-    .sort((a, b) => (b.totalReactions + b.comment_count + b.like_count) - (a.totalReactions + a.comment_count + a.like_count))
-    .slice(0, 3)
+  // Populair: top 3 op interacties. Eerst deze week; is het zo lang stil
+  // geweest, dan de afgelopen maand en anders alles. Zo staat de zijkolom er
+  // altijd en blijven de berichten op een prettige breedte.
+  const engagement = p => p.totalReactions + p.comment_count + p.like_count
+  const DAY = 24 * 60 * 60 * 1000
+  const candidates = posts.filter(p => !p.is_pinned)
+  const since = days => candidates.filter(p => Date.now() - new Date(p.created_at).getTime() < days * DAY)
+  const [trendingTitle, trendingPool] =
+    since(7).length > 0 ? ['Populair deze week', since(7)]
+    : since(30).length > 0 ? ['Populair deze maand', since(30)]
+    : ['Populaire berichten', candidates]
+  const trending = [...trendingPool].sort((a, b) => engagement(b) - engagement(a)).slice(0, 3)
 
   function handleDelete(postId) {
     setConfirmDelete(postId)
@@ -200,31 +208,34 @@ export default function Community() {
           )}
         </div>
 
-        {/* Sidebar — trending (desktop only) */}
-        {trending.length > 0 && (
-          <aside className="feed-sidebar">
-            <h3 className="feed-sidebar__title">
-              <i className="fa-solid fa-fire" /> Populair deze week
-            </h3>
-            {trending.map((p, i) => (
-              <div
-                key={p.id}
-                className="feed-trending-item"
-                onClick={() => setSelectedPostId(p.id)}
-                role="button"
-                tabIndex={0}
-              >
-                <span className="feed-trending-item__rank">{i + 1}</span>
-                <div className="feed-trending-item__content">
-                  <p className="feed-trending-item__text">{p.text.slice(0, 80)}{p.text.length > 80 ? '...' : ''}</p>
-                  <span className="feed-trending-item__meta">
-                    {p.author?.full_name} · {p.totalReactions + p.comment_count + p.like_count} interacties
-                  </span>
+        {/* Zijkolom — altijd aanwezig, zodat de berichten niet te breed worden */}
+        <aside className="feed-sidebar">
+          {trending.length > 0 && (
+            <section className="feed-sidebar__section">
+              <h3 className="feed-sidebar__title">
+                <i className="fa-solid fa-fire" /> {trendingTitle}
+              </h3>
+              {trending.map((p, i) => (
+                <div
+                  key={p.id}
+                  className="feed-trending-item"
+                  onClick={() => setSelectedPostId(p.id)}
+                  role="button"
+                  tabIndex={0}
+                >
+                  <span className="feed-trending-item__rank">{i + 1}</span>
+                  <div className="feed-trending-item__content">
+                    <p className="feed-trending-item__text">{(p.text || '').slice(0, 80)}{(p.text || '').length > 80 ? '...' : ''}</p>
+                    <span className="feed-trending-item__meta">
+                      {p.author?.full_name} · {engagement(p)} {engagement(p) === 1 ? 'interactie' : 'interacties'}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </aside>
-        )}
+              ))}
+            </section>
+          )}
+          {featureEnabled('events') && <UpcomingEvents />}
+        </aside>
       </div>
 
       {modalOpen && (
@@ -260,5 +271,42 @@ export default function Community() {
         />
       )}
     </div>
+  )
+}
+
+// Eerstvolgende events in de zijkolom van het prikbord.
+function UpcomingEvents() {
+  const { role, basePath } = useProject()
+  const { upcoming } = useEvents()
+  const navigate = useNavigate()
+
+  const visible = upcoming
+    .filter(e => !e.visibility || e.visibility === 'public' || canDo(role, 'view_events'))
+    .slice(0, 3)
+  if (visible.length === 0) return null
+
+  return (
+    <section className="feed-sidebar__section">
+      <h3 className="feed-sidebar__title">
+        <i className="fa-solid fa-calendar-day" /> Binnenkort
+      </h3>
+      {visible.map(e => (
+        <div
+          key={e.id}
+          className="feed-trending-item"
+          onClick={() => navigate(`${basePath}/events?open=${e.id}`)}
+          role="button"
+          tabIndex={0}
+        >
+          <div className="feed-trending-item__content">
+            <p className="feed-trending-item__text">{e.title}</p>
+            <span className="feed-trending-item__meta">
+              {new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })}
+              {e.location ? ` · ${e.location.split(',')[0].trim()}` : ''}
+            </span>
+          </div>
+        </div>
+      ))}
+    </section>
   )
 }
