@@ -1,0 +1,38 @@
+name: PDF op de tekenpagina
+
+# Draait de e2e-test die bewaakt dat pdfjs en zijn worker bij elkaar passen en
+# een PDF echt tekenen (e2e/pdf.spec.js). Heeft geen geheimen of Supabase nodig.
+# De overige e2e-tests (smoke, RLS) draaien hier niet: die hebben de
+# Supabase-omgevingsvariabelen nodig.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-pdf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # postinstall kopieert de worker uit node_modules; wijkt die af van wat
+      # er in de repo staat, dan is pdfjs-dist bijgewerkt zonder de worker.
+      - name: Worker in public/ hoort bij de geïnstalleerde pdfjs-dist
+        run: git diff --exit-code -- public/pdf.worker.min.mjs
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test e2e/pdf.spec.js
+        env:
+          CI: "true"
