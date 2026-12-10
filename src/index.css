@@ -8930,6 +8930,31 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   margin-top: 10px;
   font-size: 12px;
 }
+/* Los boven de documentkaarten: zelfde afronding als de kaarten, lucht
+   eronder, en de punten naast elkaar in plaats van drie lange regels. */
+.my-docs__privacy--section {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md, 12px);
+  gap: 14px;
+}
+.my-docs__privacy--section ul {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 28px;
+}
+.my-docs__privacy--section strong {
+  display: block;
+  margin-bottom: 2px;
+}
+/* De toelichting staat hier op een eigen regel, dus met een hoofdletter. */
+.my-docs__privacy--section li > span {
+  display: block;
+}
+.my-docs__privacy--section li > span::first-letter {
+  text-transform: uppercase;
+}
 .my-docs__privacy-note {
   margin: 0;
   font-size: 13px;

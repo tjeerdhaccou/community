@@ -579,7 +579,7 @@ function DocumentsTab({ files, currentUserId, uploading, onUpload, onOpenDetail,
       {uploadButton}
     </div>
   )
-  const notice = <UploadNotice />
+  const notice = <UploadNotice section />
 
   if (files.length === 0) {
     return (
@@ -734,30 +734,31 @@ function RequestCard({ request, uploading, onUpload, onMarkReviewed, onDownload,
 }
 
 // Uitleg bij het uploaden: wie het ziet, wanneer het weggaat, BSN afschermen.
-function UploadNotice({ request, compact }) {
+function UploadNotice({ request, compact, section }) {
   const { project } = useProject()
+  const variant = compact ? 'my-docs__privacy--compact' : section ? 'my-docs__privacy--section' : ''
 
   if (isSensitiveCategory(request?.category)) {
     const days = retentionDays(project)
     return (
-      <div className={`my-docs__privacy ${compact ? 'my-docs__privacy--compact' : ''}`} onClick={e => e.stopPropagation()}>
+      <div className={`my-docs__privacy ${variant}`} onClick={e => e.stopPropagation()}>
         <i className="fa-solid fa-shield-halved" />
         <ul>
-          <li><strong>Wie ziet dit:</strong> alleen de beoordelaars van je project. Andere teamleden en deelnemers zien het niet.</li>
-          <li><strong>Bewaartermijn:</strong> het bestand wordt automatisch verwijderd, uiterlijk {days} dagen na het uploaden en eerder zodra de beoordeling is vastgelegd. Alleen de uitkomst blijft bewaard.</li>
-          <li><strong>BSN:</strong> maak je burgerservicenummer onleesbaar voordat je uploadt.</li>
+          <li><strong>Wie ziet dit:</strong> <span>alleen de beoordelaars van je project. Andere teamleden en deelnemers zien het niet.</span></li>
+          <li><strong>Bewaartermijn:</strong> <span>het bestand wordt automatisch verwijderd, uiterlijk {days} dagen na het uploaden en eerder zodra de beoordeling is vastgelegd. Alleen de uitkomst blijft bewaard.</span></li>
+          <li><strong>BSN:</strong> <span>maak je burgerservicenummer onleesbaar voordat je uploadt.</span></li>
         </ul>
       </div>
     )
   }
 
   return (
-    <div className={`my-docs__privacy ${compact ? 'my-docs__privacy--compact' : ''}`} onClick={e => e.stopPropagation()}>
+    <div className={`my-docs__privacy ${variant}`} onClick={e => e.stopPropagation()}>
       <i className="fa-solid fa-shield-halved" />
       <ul>
-        <li><strong>Wie ziet dit:</strong> alleen de beoordelaars van je project. Andere teamleden en deelnemers zien het niet.</li>
-        <li><strong>BSN:</strong> staat je burgerservicenummer op het document, maak het dan onleesbaar voordat je uploadt.</li>
-        <li><strong>Identiteitsbewijs:</strong> upload geen paspoort, identiteitskaart of rijbewijs. Het team controleert die in een gesprek.</li>
+        <li><strong>Wie ziet dit:</strong> <span>alleen de beoordelaars van je project. Andere teamleden en deelnemers zien het niet.</span></li>
+        <li><strong>BSN:</strong> <span>staat je burgerservicenummer op het document, maak het dan onleesbaar voordat je uploadt.</span></li>
+        <li><strong>Identiteitsbewijs:</strong> <span>upload geen paspoort, identiteitskaart of rijbewijs. Het team controleert die in een gesprek.</span></li>
       </ul>
     </div>
   )
