@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { supabase } from '../lib/supabase'
 import { logger, friendlyError } from '../lib/logger'
 import { useAuth } from '../contexts/AuthContext'
@@ -16,6 +16,10 @@ export function useSupportConversation() {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  // Deze hook draait meerdere keren tegelijk (widget, sidebar, mobiele balk).
+  // Elk exemplaar heeft een eigen realtime-kanaal nodig, anders krijgt er maar
+  // één de wijzigingen binnen.
+  const instanceRef = useRef(Math.random().toString(36).slice(2, 8))
 
   const userId = user?.id
 
@@ -62,13 +66,16 @@ export function useSupportConversation() {
 
   useEffect(() => { fetchConversation() }, [fetchConversation])
 
-  // Realtime: nieuwe berichten in het actieve gesprek (agent-antwoorden).
+  // Realtime: nieuwe berichten in het actieve gesprek (agent-antwoorden), en
+  // wijzigingen daarop. Dat laatste is nodig voor 'gelezen': het bericht wordt
+  // in het ene exemplaar van deze hook gelezen (widget of Chat-pagina), de
+  // teller in de sidebar en de mobiele balk moet dan ook naar nul.
   useEffect(() => {
     const convId = conversation?.id
     if (!convId) return
 
     const channel = supabase
-      .channel(`support:${convId}`)
+      .channel(`support:${convId}:${instanceRef.current}`)
       .on('postgres_changes', {
         event: 'INSERT',
         schema: 'public',
@@ -78,6 +85,14 @@ export function useSupportConversation() {
         setMessages(prev =>
           prev.some(m => m.id === payload.new.id) ? prev : [...prev, payload.new]
         )
+      })
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'support_messages',
+        filter: `conversation_id=eq.${convId}`,
+      }, (payload) => {
+        setMessages(prev => prev.map(m => (m.id === payload.new.id ? { ...m, ...payload.new } : m)))
       })
       .subscribe()
 
