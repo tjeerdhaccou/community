@@ -1,8 +1,42 @@
-/* buuur service worker — bewust minimaal: alleen Web Push en klik-afhandeling.
-   Géén asset-caching, zodat een nieuwe deploy nooit oude bundles blijft serveren. */
+/* buuur service worker — bewust minimaal: Web Push, klik-afhandeling en een
+   offline-scherm. Géén asset-caching, zodat een nieuwe deploy nooit oude bundles
+   blijft serveren: het enige dat we bewaren is /offline.html. */
 
-self.addEventListener('install', () => self.skipWaiting())
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+const OFFLINE_CACHE = 'buuur-offline-v1'
+const OFFLINE_URL = '/offline.html'
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const cache = await caches.open(OFFLINE_CACHE)
+      await cache.add(new Request(OFFLINE_URL, { cache: 'reload' }))
+    } catch { /* zonder offline-scherm werkt de rest gewoon */ }
+    await self.skipWaiting()
+  })())
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys()
+    await Promise.all(keys.filter((k) => k.startsWith('buuur-offline-') && k !== OFFLINE_CACHE).map((k) => caches.delete(k)))
+    await self.clients.claim()
+  })())
+})
+
+// Alleen paginanavigatie: lukt het netwerk niet, dan het offline-scherm in
+// plaats van de foutpagina van de browser. Al het andere gaat ongemoeid door.
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return
+  event.respondWith((async () => {
+    try {
+      return await fetch(event.request)
+    } catch (err) {
+      const cached = await caches.match(OFFLINE_URL)
+      if (cached) return cached
+      throw err
+    }
+  })())
+})
 
 self.addEventListener('push', (event) => {
   let data = {}
