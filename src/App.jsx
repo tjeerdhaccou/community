@@ -13,6 +13,7 @@ import CookieConsent from './components/CookieConsent'
 import ProfileCompletionGuard from './components/ProfileCompletionGuard'
 import { getProjectSlugFromSubdomain } from './lib/subdomain'
 import { signInToDemo } from './lib/auth'
+import { applyAppIdentity } from './lib/appIdentity'
 
 const Login = lazy(() => import('./views/Login'))
 const AuthCallback = lazy(() => import('./views/AuthCallback'))
@@ -234,7 +235,7 @@ function SubdomainLookup({ slug }) {
       // zodat de tweede round-trip naar Frankfurt wegvalt.
       const { data: proj } = await supabase.from('projects').select('*').eq('slug', slug).maybeSingle()
       if (cancelled) return
-      if (proj) { setProject(proj); setType('project'); setLoading(false); return }
+      if (proj) { applyAppIdentity(proj); setProject(proj); setType('project'); setLoading(false); return }
 
       const { data: org } = await supabase.from('organizations').select('id').eq('slug', slug).maybeSingle()
       if (cancelled) return

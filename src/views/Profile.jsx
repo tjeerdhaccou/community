@@ -23,6 +23,7 @@ import {
   getUserPreference as getBrowserNotifPref,
   setUserPreference as setBrowserNotifPref,
 } from '../lib/browserNotifications'
+import { AppSettings } from '../components/AppInstall'
 
 export default function Profile() {
   const { profile: authProfile, reload } = useAuth()
@@ -575,6 +576,9 @@ export default function Profile() {
             </div>
           )}
         </div>
+
+        {/* Installeren als app en meldingen op dit apparaat */}
+        <AppSettings />
 
         {/* Privacy & Data */}
         <div className="profile-section">

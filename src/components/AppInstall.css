@@ -1,0 +1,36 @@
+/* Installeren als app: kaart op het dashboard en het blok in het profiel. */
+.app-install-card {
+  display: flex; flex-direction: column; gap: var(--space-3, 12px);
+  margin-bottom: var(--space-4, 16px); padding: 14px;
+  background: var(--bg-surface); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+.app-install-card__head { display: flex; align-items: flex-start; gap: 12px; }
+.app-install-card__icon { width: 40px; height: 40px; flex: none; border-radius: 10px; }
+.app-install-card__title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app-install-card__title b { font-size: 15px; color: var(--text-primary); font-weight: var(--weight-semibold); }
+.app-install-card__title span { font-size: 13px; color: var(--text-secondary); line-height: 1.45; }
+.app-install-card__x {
+  flex: none; width: 32px; height: 32px; margin: -6px -6px 0 0; border: none;
+  background: transparent; color: var(--text-tertiary); border-radius: var(--radius-full); cursor: pointer;
+}
+.app-install-card__x:hover { background: var(--bg-hover); }
+
+.app-install__btn {
+  align-self: flex-start; flex: none; border: none; cursor: pointer; font-family: inherit;
+  background: var(--accent-cta); color: var(--accent-on-cta);
+  font-size: 14px; font-weight: var(--weight-semibold);
+  padding: 9px 16px; border-radius: var(--radius-full);
+}
+.app-install__btn:disabled { opacity: .6; cursor: default; }
+
+.app-install__steps {
+  margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;
+  font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;
+}
+.app-install__steps b { color: var(--text-primary); font-weight: var(--weight-semibold); }
+.app-install__steps i { font-size: 12px; color: var(--text-primary); }
+.profile-section .app-install__steps { margin: 0 0 12px 34px; }
+
+.app-install__ok { flex: none; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+.app-install__ok i { color: var(--accent-green, #3BD269); margin-right: 4px; }

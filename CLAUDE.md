@@ -131,6 +131,15 @@ Key conventions:
 
 Triggered from `NewProjectCard.jsx` after project insert. Requires Supabase secrets: `TRANSIP_PRIVATE_KEY`, `TRANSIP_LOGIN`, `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `MAIN_DOMAIN`.
 
+### App op het beginscherm (PWA)
+
+De community-app is installeerbaar als app; er is geen versie in de App Store of Google Play.
+
+- **Manifest**: `public/manifest.webmanifest` is de standaard ("buuur"). Op het eigen adres van een project (`<slug>.buuur.nl`) zet `applyAppIdentity(project)` (`src/lib/appIdentity.js`, aangeroepen in `SubdomainLookup`) de manifest-link op `/api/manifest?name=&color=` (Vercel-functie `api/manifest.js`, zonder database), zodat de app naar het project heet; `api/icon.js` geeft het icoon als svg in de projectkleur. iOS leest naam en icoon uit de meta-tags, die dezelfde functie bijwerkt. Op `buuur.nl/p/<slug>` delen alle projecten één adres en blijft het "buuur".
+- **Service worker** (`public/sw.js`, alleen in productie geregistreerd): Web Push, klik op een melding en het offline-scherm (`public/offline.html`, het enige dat gecachet wordt; alleen bij paginanavigatie zonder netwerk). Bewust geen asset-caching.
+- **Installeren**: `src/lib/install.js` vangt `beforeinstallprompt` op (`installState()`: installed, prompt, ios of none). `src/components/AppInstall.jsx` heeft de kaart op het dashboard (`InstallCard`: alleen op telefoon of tablet, wegklikken geldt dertig dagen; draait de app al, dan nodigt hij uit om meldingen aan te zetten) en het blok in het profiel (`AppSettings`: installeren en meldingen op dit apparaat aan of uit).
+- **Push**: abonnementen in `push_subscriptions` (`src/lib/push.js`). Chatberichten gaan via de trigger op `chat_messages` naar de edge function `chat-push`. Alle andere meldingen: elke nieuwe rij in `notifications` gaat via de statement-trigger `notifications_notify_push` (migratie 134) naar de edge function `notification-push`, die de voorkeuren uit het profiel volgt zoals de e-mail (Alles: altijd, Vermeldingen: alleen persoonlijk gericht, Uit of vakantiemodus: niets) en per melding hooguit één push stuurt. Een nieuwe soort melding doet dus vanzelf mee; zet hem wel in `PREF_COLUMN` (en zo nodig `DIRECT` of `NO_PUSH`) in die functie. Beide functies zijn gedeployed met `--no-verify-jwt` en gebruiken de secrets `VAPID_PUBLIC_KEY` en `VAPID_PRIVATE_KEY`.
+
 ### Supabase / RLS
 
 - All tables have RLS enabled with policies using helper functions: `is_platform_admin()`, `has_membership(project_id, min_role)`, `is_org_admin(org_id)`

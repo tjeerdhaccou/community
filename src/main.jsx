@@ -9,6 +9,8 @@ import './styles/fris.css'
 import './styles/decisions.css'
 import './styles/documents.css'
 import { registerServiceWorker } from './lib/push'
+// Vangt `beforeinstallprompt` op voordat React rendert (zie src/lib/install.js).
+import './lib/install'
 
 // PWA: service worker voor Web Push (zie public/sw.js — géén asset-caching).
 if (import.meta.env.PROD) registerServiceWorker()

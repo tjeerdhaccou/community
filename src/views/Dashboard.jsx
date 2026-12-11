@@ -19,6 +19,7 @@ import { usePendingProposals } from '../hooks/useProposals'
 import { timeLeft } from '../lib/decisions'
 import FrisGreeting from '../components/FrisGreeting'
 import FrisWeek from '../components/FrisWeek'
+import { InstallCard } from '../components/AppInstall'
 
 export default function Dashboard() {
   const { project, role, loading, basePath, onboardingActive, readOnly, featureEnabled } = useProject()
@@ -231,6 +232,7 @@ export default function Dashboard() {
 
   return (
     <div className="view-dashboard">
+      {!readOnly && <InstallCard />}
       {look === 'fris' && (
         <FrisGreeting
           projectName={project.name}
