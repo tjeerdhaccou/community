@@ -566,3 +566,12 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
 @media (max-width: 768px) and (display-mode: standalone) {
   html body.chat-thread-open:not(.chat-kb-open) .chat-foot { padding-bottom: max(36px, calc(env(safe-area-inset-bottom) + 10px)); }
 }
+
+/* Direct or groups: pill tabs above the list, like the filters on other pages. */
+.chat-tabs { display: flex; gap: 6px; padding: 4px 4px 12px; margin: 0; }
+.chat-tabs__count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px;
+  border-radius: 9999px; background: var(--accent-blue); color: #fff;
+  font-size: var(--fs-11); font-weight: var(--weight-bold);
+}
