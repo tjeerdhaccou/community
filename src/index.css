@@ -12449,3 +12449,29 @@ html.more-open .sc-fab-wrap { display: none !important; }
   .feed-sidebar__section--trending { display: none; }
   .feed-sidebar__section--trending + .feed-sidebar__section { margin-top: 0; padding-top: 0; border-top: none; }
 }
+
+/* Date and time fields on iOS: Safari gives them an intrinsic width and centres
+   the value, so they grow past the form and overlap each other. Make them behave
+   like a text field: never wider than their column, value on the left. The
+   width itself comes from the form they are in (.form-group and friends). */
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+.form-row > .form-group--half { min-width: 0; }
+.form-group input:is([type="date"], [type="time"], [type="datetime-local"]) { display: block; width: 100%; }
+@media (max-width: 768px) {
+  /* Date plus time needs the full width of a phone: no half column next to another field. */
+  .form-row:has(input[type="datetime-local"]) { flex-direction: column; gap: 16px; }
+  /* Document requests in a member's dossier: fields wrap instead of squeezing. */
+  .doc-request-form__row { flex-wrap: wrap; }
+  .doc-request-form__row > :is(select, input, label) { flex: 1 1 140px; min-width: 0; }
+  .doc-request-form__row > label > input { width: 100%; }
+}
