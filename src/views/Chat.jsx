@@ -206,6 +206,9 @@ export default function Chat() {
   const allThreads = useMemo(() => [...directThreads, ...groupThreads], [directThreads, groupThreads])
 
   const [selectedId, setSelectedId] = useState(null)
+  // The list shows one kind at a time: direct conversations or groups. The demo
+  // starts on groups, where its tour points.
+  const [listTab, setListTab] = useState(readOnly ? 'groepen' : 'direct')
   const [mobileThread, setMobileThread] = useState(false)
   const [draft, setDraft] = useState('')
   const [file, setFile] = useState(null)
@@ -275,7 +278,11 @@ export default function Chat() {
 
   // Standaard het nieuwste gesprek kiezen zodra er data is (desktop).
   useEffect(() => {
-    if (!selectedId && allThreads.length > 0) setSelectedId(allThreads[0].id)
+    if (!selectedId && allThreads.length > 0) {
+      setSelectedId(allThreads[0].id)
+      // The list opens on the tab of the conversation that is shown.
+      if (!readOnly) setListTab(allThreads[0].kind === 'group' ? 'groepen' : 'direct')
+    }
   }, [allThreads, selectedId])
 
   // Berichten laden + als gelezen markeren zodra een thread in beeld is.
@@ -403,6 +410,8 @@ export default function Chat() {
   }, [showNewMenu])
 
   function openThread(id) {
+    const t = allThreads.find((x) => x.id === id)
+    if (t) setListTab(t.kind === 'group' ? 'groepen' : 'direct')
     setSelectedId(id)
     setMobileThread(true)
     setShowEmoji(false)
@@ -603,6 +612,12 @@ export default function Chat() {
     )
   }
 
+  // Tabs only where there are two kinds to choose from and the list is not the
+  // collapsed rail, which shows avatars of both.
+  const tabbed = chatOn && !rail
+  const directUnread = directThreads.reduce((n, t) => n + (t.unread || 0), 0)
+  const groupUnread = groupThreads.reduce((n, t) => n + (t.unread || 0), 0)
+
   return (
     <div className={`view-chat ${mobileThread ? 'view-chat--thread' : ''}`}>
       {/* ── Gesprekkenlijst + zoeken ─────────────────────────────────────── */}
@@ -679,14 +694,35 @@ export default function Chat() {
           </div>
         ) : (
           <div className="chat-convs">
-            <div className="chat-convs__label">Direct</div>
-            {directThreads.length === 0 ? (
-              <p className="chat-convs__empty">{supportOn ? 'Je gesprek met het team verschijnt hier.' : 'Je privégesprekken verschijnen hier.'}</p>
-            ) : directThreads.map(renderConv)}
-
-            {chatOn && (
+            {tabbed && (
+              <div className="tag-filter chat-tabs" role="tablist" aria-label="Soort gesprek">
+                {[['direct', 'Direct', directUnread], ['groepen', 'Groepen', groupUnread]].map(([key, label, n]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={listTab === key}
+                    className={`tag-filter__pill ${listTab === key ? 'tag-filter__pill--active' : ''}`}
+                    onClick={() => setListTab(key)}
+                  >
+                    {label}
+                    {n > 0 && <span className="chat-tabs__count">{n > 9 ? '9+' : n}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+            {(!tabbed || listTab === 'direct') && (
               <>
-                <div className="chat-convs__label">Groepen</div>
+                {!tabbed && <div className="chat-convs__label">Direct</div>}
+                {directThreads.length === 0 ? (
+                  <p className="chat-convs__empty">{supportOn ? 'Je gesprek met het team verschijnt hier.' : 'Je privégesprekken verschijnen hier.'}</p>
+                ) : directThreads.map(renderConv)}
+              </>
+            )}
+
+            {chatOn && (!tabbed || listTab === 'groepen') && (
+              <>
+                {!tabbed && <div className="chat-convs__label">Groepen</div>}
                 {groupThreads.length === 0 ? (
                   <p className="chat-convs__empty">
                     {canCreateGroup ? 'Start een groep rond een thema via de plus-knop.' : 'Je zit nog in geen groep.'}
