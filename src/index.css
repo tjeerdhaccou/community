@@ -12449,3 +12449,21 @@ html.more-open .sc-fab-wrap { display: none !important; }
   .feed-sidebar__section--trending { display: none; }
   .feed-sidebar__section--trending + .feed-sidebar__section { margin-top: 0; padding-top: 0; border-top: none; }
 }
+
+/* Date and time fields on iOS: Safari gives them an intrinsic width and centres
+   the value, so they grow past the form and overlap each other. Make them behave
+   like a text field: fill the column, never wider, value on the left. */
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  text-align: left;
+}
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; min-height: 1.2em; }
+.form-row > .form-group--half { min-width: 0; }
