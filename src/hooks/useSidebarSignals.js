@@ -84,7 +84,10 @@ export function useSidebarSignals() {
   const signatureRequestCount = useSignatureRequestCount()
 
   // ---- Actions: ongelezen support-chat + ledenchat (DM's en niet-gedempte groepen)
-  const { unreadCount: supportUnread } = useSupportConversation()
+  // Light-groepen hebben geen supportchat: een bericht dat daar toch in staat
+  // kan het lid nergens openen, dus het mag ook geen bolletje geven.
+  const { unreadCount: supportUnreadRaw } = useSupportConversation()
+  const supportUnread = featureEnabled('support') ? supportUnreadRaw : 0
   const memberChatUnread = useMemberChatUnread(project?.id, featureEnabled('chat') && canDo(role, 'use_member_chat'))
   const chatUnread = supportUnread + memberChatUnread
   // PWA-appicoon (Android/desktop): aantal ongelezen chatberichten.
