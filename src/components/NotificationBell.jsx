@@ -21,6 +21,18 @@ export default function NotificationBell() {
     return () => document.removeEventListener('mousedown', handleClick)
   }, [open])
 
+  // The phone has no bell in the top bar: the More sheet opens the list and
+  // shows the unread count, which it reads from this event.
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener('open-notifications', onOpen)
+    return () => window.removeEventListener('open-notifications', onOpen)
+  }, [])
+  useEffect(() => {
+    window.__unreadNotifications = unreadCount
+    window.dispatchEvent(new CustomEvent('notifications-unread', { detail: unreadCount }))
+  }, [unreadCount])
+
   // Close on Escape
   useEffect(() => {
     if (!open) return

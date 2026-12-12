@@ -111,7 +111,7 @@ export default function Roadmap() {
           <h1>Roadmap</h1>
         </div>
         {phases.length > 0 && (
-          <p className="view-header__subtitle">
+          <p className="view-header__subtitle view-header__subtitle--uitleg">
             Waar het project nu staat en wat er nog komt, in {phases.length} {phases.length === 1 ? 'fase' : 'fasen'}.
           </p>
         )}

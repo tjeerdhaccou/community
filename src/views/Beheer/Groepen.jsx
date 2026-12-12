@@ -125,7 +125,7 @@ export default function Groepen() {
             <i className="fa-solid fa-plus" /> Nieuwe groep
           </button>
         </div>
-        <p className="view-header__subtitle" style={{ marginTop: 4 }}>
+        <p className="view-header__subtitle view-header__subtitle--uitleg">
           Deel leden in groepen in: een commissie of een doelgroep. Elke groep krijgt in het Projectdossier een eigen tab met de documenten die met die groep gedeeld zijn.
         </p>
       </div>

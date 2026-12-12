@@ -109,7 +109,7 @@ export default function Community() {
             </button>
           )}
         </div>
-        <p className="view-header__subtitle">
+        <p className="view-header__subtitle view-header__subtitle--uitleg">
           Praat met je medeleden — stel een vraag, deel een idee of begin een gesprek.
         </p>
       </div>

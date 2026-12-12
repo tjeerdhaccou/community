@@ -183,7 +183,7 @@ export default function MyDocuments() {
       <div className="view-header">
         <div>
           <h1>Mijn dossier</h1>
-          <p className="view-header__subtitle">Documenten en verzoeken van het projectteam</p>
+          <p className="view-header__subtitle view-header__subtitle--uitleg">Documenten en verzoeken van het projectteam</p>
         </div>
       </div>
 

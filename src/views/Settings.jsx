@@ -193,7 +193,7 @@ export default function Settings() {
     <div className="view-settings">
       <div className="view-header">
         <h1>Instellingen</h1>
-        <p className="view-header__subtitle" style={{ marginTop: 4 }}>
+        <p className="view-header__subtitle view-header__subtitle--uitleg">
           Hier regel je hoe jullie groep heet, eruitziet en gevonden wordt. Wijzigingen gaan pas in nadat je
           onderaan op <strong>Wijzigingen opslaan</strong> klikt.
         </p>
