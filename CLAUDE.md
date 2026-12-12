@@ -161,6 +161,7 @@ Core rules:
 - Modal detail actions: top-right corner, 32×32px icon buttons, close always rightmost
 - All create/edit modals: `max-width: 720px`
 - Danger buttons: `--accent-red`, never pink
+- **Readable text**: small font sizes are never hardcoded. Use `var(--fs-10)` … `var(--fs-15)` (half steps `--fs-12h` etc., defined in `src/styles/clean-tokens.css`); phones (`max-width: 768px`) lift the whole scale one step, so body text is 16px and nothing is below 12px. Grey text uses `--text-tertiary` (5:1 on white) and `--text-faint` (4:1, placeholders and inactive icons); neither goes lighter. On phones in the fris-look, row titles are bold 18px and the line under them semi-bold (block at the end of `src/styles/fris.css`); add new list rows to those selectors. The chat composer is a white bordered field on a tinted bar.
 - **Tiles (fris-look)**: one style everywhere — white surface + 1px `--border-default` outline, no resting shadow; clickable tiles lift on hover (`translateY(-1px)` + `--shadow-md`). Shared rule lives in `src/styles/fris.css`; add new tile classes there.
 - **Never a colored side stripe** (`border-left` / `inset 3px 0 0` in an accent color) on tiles, cards, toasts or list items. Show status with a tag or text color instead.
 

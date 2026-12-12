@@ -87,7 +87,7 @@
 
 .fris-greeting { margin-bottom: 28px; }
 .fris-greeting__top {
-  font-size: 14px;
+  font-size: var(--fs-14);
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -334,7 +334,7 @@
 .fris-week__day:active { transform: scale(0.94); }
 .fris-week__day--selected { color: var(--text-primary); }
 .fris-week__num { font-size: 20px; font-weight: 600; line-height: 1; }
-.fris-week__label { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-secondary); }
+.fris-week__label { font-size: var(--fs-10); font-weight: 600; letter-spacing: 0.04em; color: var(--text-secondary); }
 .fris-week__day--today .fris-week__label { color: var(--accent-red); }
 .fris-week__dot { width: 4px; height: 4px; border-radius: 50%; }
 .fris-week__dot--on { background: var(--dot-c); }
@@ -345,7 +345,7 @@
 .fris-week__empty {
   margin: 0;
   padding: 16px 4px;
-  font-size: 15px;
+  font-size: var(--fs-15);
   color: var(--text-secondary);
   border-bottom: var(--fris-rule);
 }
@@ -369,9 +369,9 @@
 .fris-week__ic { font-size: 18px; transition: transform 320ms var(--ease-spring); }
 .fris-week__row:hover .fris-week__ic { transform: scale(1.18) rotate(-8deg); }
 .fris-week__title { flex: 1; min-width: 0; font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fris-week__meta { font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.fris-week__meta { font-size: var(--fs-14); font-weight: 500; color: var(--text-secondary); }
 .fris-week__chev {
-  font-size: 12px;
+  font-size: var(--fs-12);
   color: var(--text-tertiary);
   opacity: 0;
   transform: translateX(-6px);
@@ -389,7 +389,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 15px;
+  font-size: var(--fs-15);
   font-weight: 600;
   transition: color 200ms var(--ease-default);
 }
@@ -545,7 +545,7 @@
 [data-look="fris"] .event-card:hover .event-card__date-badge { background: var(--bg-surface); box-shadow: 0 1px 3px rgba(26, 26, 46, 0.08); }
 [data-look="fris"] .event-card__day { font-weight: 700; letter-spacing: -0.02em; }
 [data-look="fris"] .event-card__month { color: var(--accent-red); }
-[data-look="fris"] .events-feed__group-label { color: var(--text-secondary); font-size: 12px; letter-spacing: 0.06em; }
+[data-look="fris"] .events-feed__group-label { color: var(--text-secondary); font-size: var(--fs-12); letter-spacing: 0.06em; }
 
 /* Losse vlakken (profiel): zacht grijs in plaats van een kaart */
 [data-look="fris"] .profile-section {
@@ -560,7 +560,7 @@
 [data-look="fris"] .tag-filter__pill {
   padding: 9px 14px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--fs-14);
   transition: background-color 220ms var(--ease-default), color 200ms var(--ease-default), transform var(--fris-dur-press) var(--ease-spring);
 }
 [data-look="fris"] .tag-filter__pill::after { display: none; }
@@ -656,25 +656,25 @@
   box-shadow: none;
 }
 [data-look="fris"] .chat-conv__name { font-size: 16px; font-weight: 600; }
-[data-look="fris"] .chat-conv__time { font-size: 13px; color: var(--text-tertiary); }
-[data-look="fris"] .chat-conv__snip { font-size: 14px; color: var(--text-secondary); }
+[data-look="fris"] .chat-conv__time { font-size: var(--fs-13); color: var(--text-tertiary); }
+[data-look="fris"] .chat-conv__snip { font-size: var(--fs-14); color: var(--text-secondary); }
 [data-look="fris"] .chat-conv__badge { animation: fris-pop 420ms var(--ease-spring) backwards; }
 
 [data-look="fris"] .chat-head { padding: 6px 4px 16px; background: transparent; border-bottom: var(--fris-dot); }
 [data-look="fris"] .chat-head__title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
-[data-look="fris"] .chat-head__sub { font-size: 14px; color: var(--text-secondary); }
+[data-look="fris"] .chat-head__sub { font-size: var(--fs-14); color: var(--text-secondary); }
 
 [data-look="fris"] .chat-body { margin: 0; padding: 20px 4px; background: transparent; border-radius: 0; gap: 6px; }
-[data-look="fris"] .chat-bubble { border-radius: 22px; padding: 12px 17px; font-size: 15px; }
+[data-look="fris"] .chat-bubble { border-radius: 22px; padding: 12px 17px; font-size: var(--fs-15); }
 [data-look="fris"] .chat-bubble--in { background: var(--fris-fill); box-shadow: none; border-bottom-left-radius: 6px; }
 [data-look="fris"] .chat-bubble--out { border-bottom-right-radius: 6px; }
 [data-look="fris"] .chat-msg { animation: fris-rise 320ms var(--fris-ease-enter) backwards; }
-[data-look="fris"] .chat-stamp { font-size: 12px; font-weight: 500; }
+[data-look="fris"] .chat-stamp { font-size: var(--fs-12); font-weight: 500; }
 [data-look="fris"] .chat-datesep {
   background: none;
   box-shadow: none;
   padding: 10px 0 4px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -688,7 +688,7 @@
   border-radius: 24px;
   background: var(--fris-fill);
   padding: 13px 20px;
-  font-size: 15px;
+  font-size: var(--fs-15);
 }
 [data-look="fris"] .chat-input:focus { box-shadow: 0 0 0 2px var(--border-subtle); }
 [data-look="fris"] .chat-icon { width: 44px; height: 44px; }
@@ -1115,7 +1115,7 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   border-radius: 18px;
   background: var(--tag-red-bg);
   color: var(--tag-red-text);
-  font-size: 15px;
+  font-size: var(--fs-15);
   font-weight: 500;
   line-height: 1.45;
   text-align: left;
@@ -1134,10 +1134,10 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 }
 [data-look="fris"] .auth-expired__icon { background: var(--fris-fill); color: var(--text-secondary); }
 
-[data-look="fris"] .login-terms { margin-top: 28px !important; font-size: 14px !important; line-height: 1.55; color: var(--text-secondary) !important; }
+[data-look="fris"] .login-terms { margin-top: 28px !important; font-size: var(--fs-14) !important; line-height: 1.55; color: var(--text-secondary) !important; }
 [data-look="fris"] :is(.login-terms a, .login-resend-btn) { color: var(--accent-primary) !important; text-decoration: underline; text-underline-offset: 3px; }
-[data-look="fris"] .login-resend { margin-top: 24px; font-size: 15px; color: var(--text-secondary); }
-[data-look="fris"] .login-resend-btn { font-size: 15px; cursor: pointer; }
+[data-look="fris"] .login-resend { margin-top: 24px; font-size: var(--fs-15); color: var(--text-secondary); }
+[data-look="fris"] .login-resend-btn { font-size: var(--fs-15); cursor: pointer; }
 [data-look="fris"] :is(.login-back-btn, .auth-expired__back) {
   display: inline-flex;
   align-items: center;
@@ -1145,7 +1145,7 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   margin: 12px auto 0;
   padding: 10px 16px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--fs-15);
   font-weight: 500;
   color: var(--text-secondary);
   text-decoration: none;
@@ -1184,7 +1184,7 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   border-radius: 28px;
   box-shadow: 0 10px 40px rgba(20, 20, 40, 0.10);
 }
-:root:not([data-theme^="crowdbuilding"]) .cookie-consent__content p { font-size: 14px; line-height: 1.5; }
+:root:not([data-theme^="crowdbuilding"]) .cookie-consent__content p { font-size: var(--fs-14); line-height: 1.5; }
 :root:not([data-theme^="crowdbuilding"]) .cookie-consent__content a { text-underline-offset: 3px; }
 :root:not([data-theme^="crowdbuilding"]) .cookie-consent__btn {
   min-height: 44px;
@@ -1198,7 +1198,7 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 :root:not([data-theme^="crowdbuilding"]) .cookie-consent__btn:hover { filter: brightness(0.93); transform: none; box-shadow: none; }
 @media (max-width: 600px) {
   :root:not([data-theme^="crowdbuilding"]) .cookie-consent { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 8px 8px 8px 16px; border-radius: 999px; }
-  :root:not([data-theme^="crowdbuilding"]) .cookie-consent__content p { font-size: 13px; line-height: 1.35; }
+  :root:not([data-theme^="crowdbuilding"]) .cookie-consent__content p { font-size: var(--fs-13); line-height: 1.35; }
   :root:not([data-theme^="crowdbuilding"]) .cookie-consent__btn { min-height: 36px; padding: 6px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1278,8 +1278,60 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   border-radius: 18px;
   background: var(--tag-red-bg);
   color: var(--tag-red-text);
-  font-size: 15px;
+  font-size: var(--fs-15);
   font-weight: 500;
   line-height: 1.45;
   text-align: left;
+}
+
+/* ── Chat composer: clearly a field (overrides the borderless grey pill) ── */
+[data-look="fris"] .chat-foot {
+  background: var(--fris-fill);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: 0 -6px 16px -12px rgba(26, 26, 46, 0.25);
+}
+[data-look="fris"] .chat-input {
+  background: var(--bg-surface);
+  border: 1.5px solid color-mix(in srgb, var(--text-primary) 24%, transparent);
+}
+[data-look="fris"] .chat-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px rgba(var(--accent-blue-rgb), 0.16);
+}
+[data-look="fris"] .chat-send { background: var(--accent-primary); color: #FFFFFF; }
+[data-look="fris"] .chat-foot .chat-icon:hover { background: var(--fris-fill-strong); }
+@media (min-width: 769px) {
+  /* On desktop the thread sits inside a card: give the bar its own inset. */
+  [data-look="fris"] .chat-foot { padding: 12px; border-radius: 0 0 var(--radius-lg, 16px) var(--radius-lg, 16px); }
+}
+@media (max-width: 768px) {
+  [data-look="fris"] .chat-foot { padding: 10px 12px 12px 8px; }
+  [data-look="fris"] body.chat-thread-open .chat-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  [data-look="fris"] body.chat-thread-open.chat-kb-open .chat-foot { padding-bottom: 10px; }
+}
+
+/* ── Phones: bold row titles, sturdier secondary text ─────────────────────
+   Titles in lists and cards are bold and 18px, the line under them is
+   semi-bold in a mid grey, section labels are heavy caps. Page titles and
+   the greeting keep the serif. */
+@media (max-width: 768px) {
+  [data-look="fris"] :is(.member-row__name, .chat-conv__name, .fris-week__title, .feed-card__name, .docs-maptile__name, .member-welcome__step-title, .member-welcome__title, .feed-trending-item__text, .profile-progress__label) {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.01em;
+  }
+  [data-look="fris"] :is(.member-row__meta, .chat-conv__snip, .chat-conv__time, .chat-time, .feed-card__time, .docs-maptile__who, .docs-maptile__meta, .member-welcome__step-desc, .member-welcome__sub, .feed-trending-item__meta, .form-hint, .profile-public-note__sub, .view-header__subtitle, .docs-intro) {
+    font-size: 15px; font-weight: 600; color: var(--text-faint);
+  }
+  [data-look="fris"] :is(.chat-convs__label, .docs-label, .tag-filter__label, .dash-card__label, .chat-datesep, .profile-section__title) {
+    font-size: 13px; font-weight: 800; letter-spacing: 0.06em; color: var(--text-faint);
+  }
+  [data-look="fris"] .fris-greeting__weekday { font-weight: 800; letter-spacing: -0.03em; }
+  [data-look="fris"] .fris-greeting__date { font-size: 19px; font-weight: 700; color: var(--text-faint); }
+  [data-look="fris"] .fris-week__num { font-size: 22px; font-weight: 800; }
+  [data-look="fris"] .fris-week__label { font-weight: 800; }
+  [data-look="fris"] .fris-week__empty { font-weight: 600; }
+  [data-look="fris"] :is(.feed-card__text, .chat-bubble) { font-size: 17px; font-weight: 500; }
+  [data-look="fris"] .chat-head__title { font-weight: 800; }
+  [data-look="fris"] .chat-input, [data-look="fris"] .chat-input::placeholder { font-weight: 600; }
+  /* Tags and role badges stay as they were. */
+  [data-look="fris"] :is(.invite-role-badge, .feed-card__tag, .member-row__you) { font-size: 11px; }
 }

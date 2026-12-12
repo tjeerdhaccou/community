@@ -67,8 +67,8 @@
 
   --text-primary:        #1A1A2E;   /* Headings, primary content — near-black with blue hint */
   --text-secondary:      #5A5F72;   /* Body text, descriptions */
-  --text-tertiary:       #9BA1B0;   /* Labels, meta info, timestamps */
-  --text-faint:          #B0B5C3;   /* Inactive icons, chevrons, placeholders */
+  --text-tertiary:       #6B7080;   /* Labels, meta info, timestamps */
+  --text-faint:          #7A8090;   /* Inactive icons, chevrons, placeholders */
   --text-disabled:       #CDD1DB;   /* Disabled text & controls */
 
   --border-default:      #F0F1F4;   /* Dividers, list separators */
@@ -128,6 +128,14 @@
   --text-small:          13px;      /* Meta text, timestamps, secondary info */
   --text-tiny:           11px;      /* Tags, pills, badges */
   --text-micro:          10px;      /* Overline labels, all-caps section headers */
+
+  /* Small-size scale. Every small font-size in the app points at one of these,
+     so phones can lift them in one place (see the media query at the bottom). */
+  --fs-10: 10px;  --fs-11: 11px;  --fs-11h: 11.5px;
+  --fs-12: 12px;  --fs-12h: 12.5px;
+  --fs-13: 13px;  --fs-13h: 13.5px;
+  --fs-14: 14px;  --fs-14h: 14.5px;
+  --fs-15: 15px;  --fs-15h: 15.5px;
 
   /* Font weights */
   --weight-regular:      400;
@@ -271,8 +279,8 @@
 
   --text-primary:        #1A1A2E;
   --text-secondary:      #5A5F72;
-  --text-tertiary:       #9BA1B0;
-  --text-faint:          #B0B5C3;
+  --text-tertiary:       #6B7080;
+  --text-faint:          #7A8090;
   --text-disabled:       #CDD1DB;
 
   --border-default:      #EBE4DC;
@@ -319,8 +327,8 @@
 
   --text-primary:        #F5F5F7;
   --text-secondary:      #A1A1A6;
-  --text-tertiary:       #6E6E73;
-  --text-faint:          #545458;
+  --text-tertiary:       #8E8E93;
+  --text-faint:          #77777C;
   --text-disabled:       #3A3A3C;
 
   --border-default:      #38383A;
@@ -354,8 +362,8 @@
 
   --text-primary:        #130F33;   /* Invested Blue — nooit puur zwart */
   --text-secondary:      #57536A;
-  --text-tertiary:       #918DA0;
-  --text-faint:          #B3AFC0;
+  --text-tertiary:       #6E6A80;
+  --text-faint:          #807C92;
   --text-disabled:       #CFC9D6;
 
   --border-default:      #ECE8E1;
@@ -460,8 +468,8 @@
 
   --text-primary:        #F3F0EB;   /* Inspiring Off-White */
   --text-secondary:      #A8A4C0;
-  --text-tertiary:       #7C779A;
-  --text-faint:          #5C577E;
+  --text-tertiary:       #9792B2;
+  --text-faint:          #7F7AA0;
   --text-disabled:       #423D63;
 
   --border-default:      #2B2459;
@@ -555,4 +563,22 @@
   font-weight: 400;
   font-display: block;
   src: url(./fonts/fa-regular-400.woff2) format("woff2");
+}
+
+
+/* ── Phones: larger small text ──────────────────────────────────────────
+   Body text 16px, meta at least 14px, labels and badges at least 12px.
+   16px on inputs also stops iOS from zooming in on focus. */
+@media (max-width: 768px) {
+  :root {
+    --text-body:  16px;
+    --text-small: 14px;
+    --text-tiny:  12px;
+    --text-micro: 12px;
+    --fs-10: 12px;  --fs-11: 12px;  --fs-11h: 12.5px;
+    --fs-12: 13px;  --fs-12h: 13.5px;
+    --fs-13: 14px;  --fs-13h: 14.5px;
+    --fs-14: 15px;  --fs-14h: 15.5px;
+    --fs-15: 16px;  --fs-15h: 16px;
+  }
 }

@@ -28,11 +28,11 @@
 .tour-root, .tour-root * { box-sizing: border-box; }
 
 .tour-card__kicker {
-  display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  display: block; font-size: var(--fs-11); font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
   color: var(--tour-ink-3);
 }
 .tour-link {
-  background: none; border: 0; padding: 6px 4px; font: inherit; font-size: 14px; font-weight: 500;
+  background: none; border: 0; padding: 6px 4px; font: inherit; font-size: var(--fs-14); font-weight: 500;
   color: var(--tour-ink-2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
 }
 .tour-link:hover { color: var(--tour-ink); }
@@ -55,9 +55,9 @@
 /* Wat het de professional oplevert */
 .tour-pro {
   display: flex; gap: 8px; align-items: baseline; margin-top: 10px !important;
-  font-size: 13.5px !important; color: var(--tour-ink) !important;
+  font-size: var(--fs-13h) !important; color: var(--tour-ink) !important;
 }
-.tour-pro i { color: var(--tour-ink-3); font-size: 12px; }
+.tour-pro i { color: var(--tour-ink-3); font-size: var(--fs-12); }
 
 /* Knoppen op de donkere kaartjes */
 .tour-root .btn-primary { background: var(--tour-accent); color: var(--tour-accent-ink); }
@@ -80,10 +80,10 @@
   animation: tour-rise-plain .3s var(--tour-ease);
 }
 .tour-card h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; margin: 8px 0 10px; }
-.tour-card p { font-size: 15px; line-height: 1.55; color: var(--tour-ink-2); margin: 0; }
+.tour-card p { font-size: var(--fs-15); line-height: 1.55; color: var(--tour-ink-2); margin: 0; }
 .tour-card__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .tour-card__actions a { text-decoration: none; }
-.tour-card__note { display: inline-flex; gap: 6px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--tour-ink-3); }
+.tour-card__note { display: inline-flex; gap: 6px; align-items: center; margin-top: 14px; font-size: var(--fs-13); color: var(--tour-ink-3); }
 .tour-card--finish .tour-link { margin-top: 12px; }
 .tour-card__icon {
   width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; margin-bottom: 16px;
@@ -96,13 +96,13 @@
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px;
 }
 .tour-steps li {
-  counter-increment: tour-step; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--tour-ink-2); min-width: 0;
+  counter-increment: tour-step; display: flex; align-items: center; gap: 8px; font-size: var(--fs-13h); color: var(--tour-ink-2); min-width: 0;
 }
 .tour-steps li::before {
   content: counter(tour-step); flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 11px; font-weight: 600; background: var(--tour-bg-2); color: var(--tour-ink-2); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-11); font-weight: 600; background: var(--tour-bg-2); color: var(--tour-ink-2); font-variant-numeric: tabular-nums;
 }
-.tour-steps li i { color: var(--tour-ink-3); width: 14px; text-align: center; font-size: 12px; }
+.tour-steps li i { color: var(--tour-ink-3); width: 14px; text-align: center; font-size: var(--fs-12); }
 
 /* ===== Briefing ===== */
 .tour-brief {
@@ -114,7 +114,7 @@
 }
 .tour-brief__body { min-width: 0; flex: 1; padding-right: 18px; }
 .tour-brief h3 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; margin: 10px 0 6px; }
-.tour-brief p { font-size: 14.5px; line-height: 1.5; color: var(--tour-ink-2); margin: 0; }
+.tour-brief p { font-size: var(--fs-14h); line-height: 1.5; color: var(--tour-ink-2); margin: 0; }
 .tour-brief__actions { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
 
 /* ===== Spotlight ===== */
@@ -132,8 +132,8 @@
   border-radius: var(--radius-lg, 16px); box-shadow: var(--shadow-lg);
   animation: tour-rise .3s var(--tour-ease);
 }
-.tour-tip h3 { font-size: 15.5px; font-weight: 700; margin: 4px 26px 6px 0; }
-.tour-tip p { font-size: 14px; line-height: 1.5; color: var(--tour-ink-2); margin: 0; }
+.tour-tip h3 { font-size: var(--fs-15h); font-weight: 700; margin: 4px 26px 6px 0; }
+.tour-tip p { font-size: var(--fs-14); line-height: 1.5; color: var(--tour-ink-2); margin: 0; }
 .tour-tip__actions { display: flex; justify-content: flex-end; margin-top: 12px; }
 .tour-tip--float::before {
   content: ''; position: absolute; left: var(--arrow); top: 100%; translate: -50% 0;
@@ -152,18 +152,18 @@
   animation: tour-rise .3s var(--tour-ease);
 }
 .tour-toast__check {
-  flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px;
+  flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-14);
   background: var(--tour-accent); color: var(--tour-accent-ink);
 }
-.tour-toast__body { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
-.tour-toast__body span { color: var(--tour-ink-2); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tour-toast__body { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--fs-14); }
+.tour-toast__body span { color: var(--tour-ink-2); font-size: var(--fs-13); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ===== Voortgangsknop rechtsonder (links zit het gebruikersmenu van de sidebar) ===== */
 .tour-ring { position: fixed; right: 20px; bottom: calc(20px + var(--tour-safe-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
 .tour-ring__btn {
   display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid var(--tour-line); cursor: pointer;
   background: var(--tour-bg); color: var(--tour-ink); border-radius: 999px; box-shadow: var(--shadow-md);
-  font: inherit; font-size: 13px; transition: transform .2s var(--tour-ease), box-shadow .2s;
+  font: inherit; font-size: var(--fs-13); transition: transform .2s var(--tour-ease), box-shadow .2s;
 }
 .tour-ring__btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
 .tour-ring__btn > i { color: var(--tour-ink-3); }
@@ -173,17 +173,17 @@
   border-radius: var(--radius-lg, 16px); box-shadow: var(--shadow-lg); animation: tour-rise-plain .25s var(--tour-ease);
 }
 .tour-ring__head { display: flex; flex-direction: column; margin-bottom: 10px; }
-.tour-ring__head b { font-size: 15px; }
-.tour-ring__head span { font-size: 13px; color: var(--tour-ink-3); }
+.tour-ring__head b { font-size: var(--fs-15); }
+.tour-ring__head span { font-size: var(--fs-13); color: var(--tour-ink-3); }
 .tour-ring__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .tour-ring__item {
   width: 100%; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 8px;
-  background: transparent; color: var(--tour-ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+  background: transparent; color: var(--tour-ink); font: inherit; font-size: var(--fs-14); text-align: left; cursor: pointer;
 }
 .tour-ring__item:hover { background: var(--tour-bg-2); }
 .tour-ring__num {
   flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 11px; font-weight: 600; background: var(--tour-bg-2); color: var(--tour-ink-2); font-variant-numeric: tabular-nums;
+  font-size: var(--fs-11); font-weight: 600; background: var(--tour-bg-2); color: var(--tour-ink-2); font-variant-numeric: tabular-nums;
 }
 .tour-ring__item--done { color: var(--tour-ink-3); }
 .tour-ring__item--done .tour-ring__num { background: var(--tour-accent); color: var(--tour-accent-ink); }
@@ -197,9 +197,9 @@
   .tour-brief, .tour-toast, .tour-tip--sheet { bottom: calc(max(var(--tour-nav-h), var(--tour-safe-bottom, 0px)) + 12px); }
   .tour-ring__label { display: none; }
   .tour-brief { padding: 16px 16px 14px; gap: 12px; border-radius: 18px; }
-  .tour-brief .tour-bub { width: 34px; height: 34px; font-size: 14px; border-radius: 9px; }
+  .tour-brief .tour-bub { width: 34px; height: 34px; font-size: var(--fs-14); border-radius: 9px; }
   .tour-brief h3 { font-size: 17px; margin: 8px 0 4px; }
-  .tour-brief p { font-size: 14px; }
+  .tour-brief p { font-size: var(--fs-14); }
   .tour-brief__body { padding-right: 22px; }
   .tour-brief__actions { flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; }
   .tour-brief__actions .btn-primary { min-height: 44px; }
