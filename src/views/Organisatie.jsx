@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { canDo } from '../lib/permissions'
@@ -22,6 +23,7 @@ export default function Organisatie() {
   ]
 
   const both = tabs.length > 1
+  const [actionsEl, setActionsEl] = useState(null)
   const defaultTab = tabs[0]?.key || 'team'
   const [searchParams, setSearchParams] = useSearchParams()
   const urlTab = searchParams.get('tab')
@@ -32,10 +34,17 @@ export default function Organisatie() {
     <div className="cluster-view">
       {/* With both tabs the page is Organisatie, like the menu item, and the tab
           names what you are looking at. With one tab the view shows its own title. */}
-      {both && <div className="view-header view-header--cluster"><h1>Organisatie</h1></div>}
+      {both && (
+        <div className="view-header view-header--cluster">
+          <div className="view-header__row">
+            <h1>Organisatie</h1>
+            <div className="view-header__actions" ref={setActionsEl} />
+          </div>
+        </div>
+      )}
       <ClusterTabs tabs={tabs} value={activeTab} onChange={setTab} />
-      {activeTab === 'team' && showTeam && <AdviseurTeam embedded={both} />}
-      {activeTab === 'groepen' && showGroepen && <Groepen embedded={both} />}
+      {activeTab === 'team' && showTeam && <AdviseurTeam embedded={both} actionsEl={actionsEl} />}
+      {activeTab === 'groepen' && showGroepen && <Groepen embedded={both} actionsEl={actionsEl} />}
     </div>
   )
 }

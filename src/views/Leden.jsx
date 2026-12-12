@@ -56,6 +56,8 @@ export default function Leden() {
     ...(canIntake ? [{ key: 'werving', label: 'Ledenwerving', icon: 'fa-solid fa-clipboard-list', count: pendingCount }] : []),
   ]
 
+  const both = tabs.length > 1
+  const [actionsEl, setActionsEl] = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const urlTab = searchParams.get('tab')
   const activeTab = tabs.find(t => t.key === urlTab) ? urlTab : 'leden'
@@ -63,9 +65,19 @@ export default function Leden() {
 
   return (
     <div className="cluster-view">
+      {/* Same build-up as every page: title (with the tab's main button) first,
+          then the tabs, then the content. With one tab the view shows its own title. */}
+      {both && (
+        <div className="view-header view-header--cluster">
+          <div className="view-header__row">
+            <h1>Leden</h1>
+            <div className="view-header__actions" ref={setActionsEl} />
+          </div>
+        </div>
+      )}
       <ClusterTabs tabs={tabs} value={activeTab} onChange={setTab} />
-      {activeTab === 'leden' && <Members />}
-      {activeTab === 'werving' && <Ledenwerving />}
+      {activeTab === 'leden' && <Members embedded={both} actionsEl={actionsEl} />}
+      {activeTab === 'werving' && <Ledenwerving embedded={both} />}
     </div>
   )
 }

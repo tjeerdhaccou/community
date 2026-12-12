@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import HeaderAction from '../../components/HeaderAction'
 import { useProject } from '../../contexts/ProjectContext'
 import { canDo } from '../../lib/permissions'
 import { useWorkgroups } from '../../hooks/useWorkgroups'
@@ -30,7 +31,7 @@ function wgIcon(icon) {
  * hun commissie; doelgroepen zijn segmenten zonder extra rechten.
  * Zichtbaar voor moderator+ (manage_workgroups).
  */
-export default function Groepen({ embedded = false }) {
+export default function Groepen({ embedded = false, actionsEl = null }) {
   const { role, featureEnabled } = useProject()
   const {
     allWorkgroups, workgroupIdsByProfile, loading,
@@ -118,12 +119,14 @@ export default function Groepen({ embedded = false }) {
 
   return (
     <div className="view-groepen">
-      <div className="view-header">
+      <div className={`view-header ${embedded ? 'view-header--embedded' : ''}`}>
         <div className="view-header__row">
-          {embedded ? <span /> : <h1>Groepen</h1>}
-          <button className="btn-primary" onClick={() => { setEditing(null); setModalOpen(true) }}>
-            <i className="fa-solid fa-plus" /> Nieuwe groep
-          </button>
+          {!embedded && <h1>Groepen</h1>}
+          <HeaderAction embedded={embedded} actionsEl={actionsEl}>
+            <button className="btn-primary" onClick={() => { setEditing(null); setModalOpen(true) }}>
+              <i className="fa-solid fa-plus" /> Nieuwe groep
+            </button>
+          </HeaderAction>
         </div>
         <p className="view-header__subtitle view-header__subtitle--uitleg">
           Deel leden in groepen in: een commissie of een doelgroep. Elke groep krijgt in het Projectdossier een eigen tab met de documenten die met die groep gedeeld zijn.

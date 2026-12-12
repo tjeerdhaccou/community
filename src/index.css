@@ -12507,3 +12507,13 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .groepen-sectie__uitleg { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
 .view-header--cluster { margin-bottom: 12px; }
 @media (max-width: 768px) { .groepen-sectie__uitleg { display: none; } }
+
+/* A view inside a page with top tabs: the wrapper carries the title, the view
+   keeps only its count or status line. */
+.view-header--embedded { margin-bottom: 14px; }
+.view-header--embedded .view-header__subtitle { margin-top: 0; }
+/* On a phone explanations are hidden, so a header with nothing else takes no room. */
+@media (max-width: 768px) {
+  .view-header--embedded:not(:has(.view-header__subtitle:not(.view-header__subtitle--uitleg))) { display: none; }
+}
+.view-header--cluster .view-header__actions:empty { display: none; }

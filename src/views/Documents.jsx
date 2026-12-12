@@ -315,7 +315,7 @@ export default function Documents() {
     <div className="view-documents-unified docs-view">
       <div className="view-header">
         <div className="view-header__row">
-          <h1>Documenten</h1>
+          <h1>Projectdossier</h1>
           {(manageableMaps.length > 0 || readOnly) && (
             <button className="btn-primary" onClick={() => (readOnly ? promptDemoSignup() : setModal({ type: 'add' }))}>
               <i className="fa-solid fa-plus" /> Toevoegen
