@@ -571,7 +571,9 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
 }
 
 /* Direct or groups: pill tabs above the list, like the filters on other pages. */
-.chat-tabs { display: flex; gap: 6px; padding: 4px 4px 12px; margin: 0; }
+/* Same left edge as the search field above (see .chat-list__search). */
+.chat-tabs { display: flex; gap: 6px; padding: 4px 14px 12px; margin: 0; }
+@media (max-width: 768px) { .chat-tabs { padding: 4px 12px 12px; } }
 .chat-tabs__count {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px;
