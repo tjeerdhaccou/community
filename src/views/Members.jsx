@@ -190,7 +190,7 @@ export default function Members() {
               <p>Geen openstaande uitnodigingen</p>
             </div>
           ) : pendingInvites.map(inv => (
-            <div key={inv.id} className="member-row">
+            <div key={inv.id} className="member-row member-row--invite">
               <div className="member-row__left">
                 <div className="member-row__avatar member-row__avatar--placeholder">
                   {(inv.name || inv.email)[0].toUpperCase()}
@@ -402,8 +402,10 @@ function PersonalInvite({ projectName, onInvite }) {
     setSaving(true)
     try {
       const sentTo = email.trim()
-      await onInvite({ email: sentTo, name: name.trim(), personalMessage: personalMessage.trim(), assignedRole })
-      setNotice(`Uitnodiging verstuurd naar ${sentTo}. Je vindt hem terug bij Leden, onder Uitgenodigd.`)
+      const invite = await onInvite({ email: sentTo, name: name.trim(), personalMessage: personalMessage.trim(), assignedRole })
+      setNotice(invite?.again
+        ? `${sentTo} was al uitgenodigd. De uitnodiging is opnieuw verstuurd, met dit bericht en deze rol.`
+        : `Uitnodiging verstuurd naar ${sentTo}. Je vindt hem terug bij Leden, onder Uitgenodigd.`)
       setEmail('')
       setName('')
       setPersonalMessage('')

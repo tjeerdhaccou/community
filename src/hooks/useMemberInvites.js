@@ -51,20 +51,34 @@ export function useMemberInvites() {
   async function createInvite({ email, name, personalMessage, assignedRole }) {
     const cleanEmail = email.toLowerCase().trim()
     const cleanMessage = personalMessage?.trim() || null
-    const { data, error } = await supabase
-      .from('member_invites')
-      .insert({
-        project_id: projectId,
-        email: cleanEmail,
-        name: name?.trim() || null,
-        invited_by: user.id,
-        personal_message: cleanMessage,
-        assigned_role: assignedRole || 'guest',
-      })
-      .select('*, inviter:profiles!invited_by(full_name)')
-      .single()
+    const fields = {
+      name: name?.trim() || null,
+      invited_by: user.id,
+      personal_message: cleanMessage,
+      assigned_role: assignedRole || 'guest',
+    }
+    const sel = '*, inviter:profiles!invited_by(full_name)'
 
-    if (error) { logger.error('useMemberInvites.createInvite', error); throw new Error(friendlyError(error)) }
+    // One invite per address per project (unique in the database). So look first:
+    // someone who accepted is a member already, an open or revoked invite is
+    // reopened with the new message and role and mailed again.
+    const { data: existing, error: findError } = await supabase
+      .from('member_invites').select('id, status, name').eq('project_id', projectId).eq('email', cleanEmail).maybeSingle()
+    if (findError) { logger.error('useMemberInvites.findInvite', findError); throw new Error(friendlyError(findError)) }
+    if (existing?.status === 'accepted') {
+      throw new Error(`${existing.name || cleanEmail} is al lid van deze groep.`)
+    }
+
+    const query = existing
+      ? supabase.from('member_invites').update({ ...fields, status: 'pending' }).eq('id', existing.id)
+      : supabase.from('member_invites').insert({ project_id: projectId, email: cleanEmail, ...fields })
+    const { data, error } = await query.select(sel).single()
+
+    if (error) {
+      logger.error('useMemberInvites.createInvite', error)
+      if (error.code === '23505') throw new Error(`${cleanEmail} is al uitgenodigd. Je vindt de uitnodiging bij Leden, onder Uitgenodigd.`)
+      throw new Error(friendlyError(error))
+    }
 
     try {
       await sendInviteEmail({
@@ -80,8 +94,8 @@ export function useMemberInvites() {
       throw new Error('Uitnodiging is opgeslagen maar de e-mail kon niet worden verstuurd.')
     }
 
-    setInvites(prev => [data, ...prev])
-    return data
+    setInvites(prev => [data, ...prev.filter(i => i.id !== data.id)])
+    return { ...data, again: existing?.status === 'pending' }
   }
 
   async function revokeInvite(id) {
