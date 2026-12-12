@@ -103,6 +103,11 @@ export default function Community() {
       <div className="view-header">
         <div className="view-header__row">
           <h1>Prikbord</h1>
+          {canDo(role, 'post_on_board') && !readOnly && (
+            <button className="btn-primary" onClick={() => { setEditPost(null); setModalOpen(true) }}>
+              <i className="fa-solid fa-plus" /> Nieuw bericht
+            </button>
+          )}
         </div>
         <p className="view-header__subtitle">
           Praat met je medeleden — stel een vraag, deel een idee of begin een gesprek.
@@ -211,7 +216,7 @@ export default function Community() {
         {/* Zijkolom — altijd aanwezig, zodat de berichten niet te breed worden */}
         <aside className="feed-sidebar">
           {trending.length > 0 && (
-            <section className="feed-sidebar__section">
+            <section className="feed-sidebar__section feed-sidebar__section--trending">
               <h3 className="feed-sidebar__title">
                 <i className="fa-solid fa-fire" /> {trendingTitle}
               </h3>
