@@ -21,7 +21,7 @@
   background: var(--bg-surface);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-14);
   font-weight: var(--weight-semibold);
   padding: 10px 16px;
   border-radius: var(--radius-full);
@@ -71,7 +71,7 @@
   border-radius: var(--radius-full);
   background: var(--notif-bg);
   color: var(--notif-text);
-  font-size: 12px;
+  font-size: var(--fs-12);
   font-weight: var(--weight-bold);
   display: flex;
   align-items: center;
@@ -139,7 +139,7 @@
   color: var(--text-primary);
 }
 .sc-head__sub {
-  font-size: 12.5px;
+  font-size: var(--fs-12h);
   color: var(--text-tertiary);
   margin-top: 2px;
 }
@@ -173,7 +173,7 @@
 }
 .sc-hint {
   text-align: center;
-  font-size: 13px;
+  font-size: var(--fs-13);
   color: var(--text-tertiary);
   margin: auto;
 }
@@ -183,7 +183,7 @@
 
 .sc-bubble {
   padding: 10px 13px;
-  font-size: 14px;
+  font-size: var(--fs-14);
   line-height: var(--leading-normal);
   border-radius: var(--radius-lg);
   word-break: break-word;
@@ -199,7 +199,7 @@
   border-bottom-right-radius: 5px;
 }
 .sc-stamp {
-  font-size: 11px;
+  font-size: var(--fs-11);
   color: var(--text-tertiary);
   margin: 3px 4px 0;
 }
@@ -221,7 +221,7 @@
 }
 .sc-icon:hover { background: var(--bg-hover); color: var(--text-secondary); }
 .sc-filechip {
-  display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-secondary);
+  display: flex; align-items: center; gap: 8px; font-size: var(--fs-13); color: var(--text-secondary);
   background: var(--bg-page); border-radius: var(--radius-sm); padding: 7px 10px;
 }
 .sc-filechip__name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -237,7 +237,7 @@
 .sc-emoji button:hover { background: var(--bg-hover); }
 .sc-bubble__text { white-space: pre-wrap; }
 .sc-att {
-  display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px;
+  display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-13h);
   color: inherit; text-decoration: underline; word-break: break-all;
 }
 .sc-att--loading { opacity: .7; text-decoration: none; }
@@ -253,7 +253,7 @@
   border-radius: var(--radius-full);
   padding: 0 16px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-14);
   color: var(--text-primary);
   outline: none;
   transition: border-color 150ms, box-shadow 150ms;
@@ -287,7 +287,7 @@
 
 /* ── Klik-demo ────────────────────────────────────────────────────────────── */
 .sc-demo-note {
-  font-size: 12px;
+  font-size: var(--fs-12);
   line-height: 1.45;
   color: var(--text-secondary);
   background: var(--bg-hover);

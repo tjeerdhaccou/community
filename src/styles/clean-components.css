@@ -22,7 +22,7 @@
 }
 
 .cl-sidebar-label {
-  font-size: 10px;
+  font-size: var(--fs-10);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -42,7 +42,7 @@
   padding: 10px 14px;
   margin: 2px 0;
   border-radius: var(--radius-md);
-  font-size: 14px;
+  font-size: var(--fs-14);
   font-weight: 500;
   color: var(--text-secondary);
   cursor: pointer;
@@ -88,7 +88,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--fs-15);
 }
 [data-theme="crowdbuilding"] .cl-nav-item--active .cl-nav-item__icon {
   color: var(--nav-bub-glyph, var(--text-secondary));
@@ -96,7 +96,7 @@
 [data-theme="crowdbuilding"] .cl-nav-item--project .cl-nav-item__icon {
   width: 28px;
   height: 28px;
-  font-size: 14px;
+  font-size: var(--fs-14);
 }
 
 /* CrowdBuilding-donker: hover/active als schone indigo-lift i.p.v. de grauwe
@@ -107,7 +107,7 @@
 
 .cl-nav-item__badge {
   margin-left: auto;
-  font-size: 12px;
+  font-size: var(--fs-12);
   font-weight: 600;
   color: var(--text-tertiary);
 }
@@ -194,7 +194,7 @@
 .cl-task-item--completed { opacity: 0.5; }
 
 .cl-task-item__title {
-  font-size: 15px;
+  font-size: var(--fs-15);
   font-weight: 500;
   color: var(--text-primary);
   flex: 1;
@@ -207,7 +207,7 @@
 }
 
 .cl-task-item__meta {
-  font-size: 12px;
+  font-size: var(--fs-12);
   color: var(--text-tertiary);
   display: flex;
   align-items: center;
@@ -263,7 +263,7 @@
 }
 
 .cl-stat-card__label {
-  font-size: 13px;
+  font-size: var(--fs-13);
   font-weight: 500;
   color: var(--text-tertiary);
   margin-top: 4px;
@@ -273,7 +273,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: var(--fs-11);
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 8px;
@@ -295,7 +295,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: var(--fs-10);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -323,7 +323,7 @@
   justify-content: center;
   gap: 8px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--fs-14);
   font-weight: 600;
   padding: 10px 22px;
   border-radius: var(--btn-radius);
@@ -356,7 +356,7 @@
 }
 .cl-btn--danger:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
-.cl-btn--sm { font-size: 13px; padding: 7px 14px; }
+.cl-btn--sm { font-size: var(--fs-13); padding: 7px 14px; }
 
 /* ── FAB (Magic Plus) ─────────────────────────────────────────────────────── */
 .cl-fab {
@@ -425,7 +425,7 @@
   border-radius: var(--radius-md);
   padding: 0 14px;
   font-family: inherit;
-  font-size: 15px;
+  font-size: var(--fs-15);
   color: var(--text-primary);
   outline: none;
   transition: border-color 150ms, box-shadow 150ms;
