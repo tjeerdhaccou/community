@@ -49,6 +49,13 @@ export const NAV_SECTIONS = [
       // Organisatie bundelt Team (adviseurs) + Groepen/commissies.
       {
         to: 'organisatie', icon: 'fa-solid fa-people-group', color: 'var(--nav-organisatie, #C9A96E)', bubble: 'navy', label: 'Organisatie',
+        // The menu says what the page says: with one tab it carries that tab's
+        // title, only with both it is the umbrella name (see views/Organisatie.jsx).
+        labelFor: (ctx) => {
+          const team = canDo(ctx.role, 'view_team') && ctx.featureEnabled('team')
+          const groepen = canDo(ctx.role, 'manage_workgroups')
+          return team && groepen ? 'Organisatie' : team ? 'Adviseursteam' : 'Groepen'
+        },
         visible: (ctx) => (canDo(ctx.role, 'view_team') && ctx.featureEnabled('team')) || canDo(ctx.role, 'manage_workgroups'),
       },
     ]
@@ -75,6 +82,11 @@ export const ACCOUNT_ITEM = { to: 'profile', icon: 'fa-solid fa-circle-user', co
 export const MOBILE_PRIMARY_ORDER = ['', 'chat', 'updates', 'community', 'events', 'mijn-dossier', 'members']
 
 /** Zelfde regels als de sidebar: rol, professional-only, admin-only, module-toggles, custom `visible`. */
+/** The item with its label for this user (labelFor), otherwise unchanged. */
+export function resolveNavItem(item, ctx) {
+  return item.labelFor ? { ...item, label: item.labelFor(ctx) } : item
+}
+
 export function isNavItemVisible(item, ctx) {
   const { role, featureEnabled, onboardingActive } = ctx
   if (item.visible) return item.visible({ role, featureEnabled, onboardingActive })

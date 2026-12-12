@@ -17,10 +17,11 @@ export default function Organisatie() {
   const showGroepen = canDo(role, 'manage_workgroups')
 
   const tabs = [
-    ...(showTeam ? [{ key: 'team', label: 'Team', icon: 'fa-solid fa-helmet-safety' }] : []),
+    ...(showTeam ? [{ key: 'team', label: 'Adviseursteam', icon: 'fa-solid fa-helmet-safety' }] : []),
     ...(showGroepen ? [{ key: 'groepen', label: 'Groepen', icon: 'fa-solid fa-people-group' }] : []),
   ]
 
+  const both = tabs.length > 1
   const defaultTab = tabs[0]?.key || 'team'
   const [searchParams, setSearchParams] = useSearchParams()
   const urlTab = searchParams.get('tab')
@@ -29,9 +30,12 @@ export default function Organisatie() {
 
   return (
     <div className="cluster-view">
+      {/* With both tabs the page is Organisatie, like the menu item, and the tab
+          names what you are looking at. With one tab the view shows its own title. */}
+      {both && <div className="view-header view-header--cluster"><h1>Organisatie</h1></div>}
       <ClusterTabs tabs={tabs} value={activeTab} onChange={setTab} />
-      {activeTab === 'team' && showTeam && <AdviseurTeam />}
-      {activeTab === 'groepen' && showGroepen && <Groepen />}
+      {activeTab === 'team' && showTeam && <AdviseurTeam embedded={both} />}
+      {activeTab === 'groepen' && showGroepen && <Groepen embedded={both} />}
     </div>
   )
 }

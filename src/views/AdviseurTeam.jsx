@@ -8,7 +8,7 @@ import AdviseurCard from '../components/AdviseurCard'
 import InviteSheet from '../components/InviteSheet'
 import ProfileEditModal from '../components/ProfileEditModal'
 
-export default function AdviseurTeam() {
+export default function AdviseurTeam({ embedded = false }) {
   const { project, role } = useProject()
   const { user } = useAuth()
   const { invites, createInvite, revokeInvite } = useProfessionalInvites()
@@ -54,7 +54,7 @@ export default function AdviseurTeam() {
       <div className="view-header">
         <div className="view-header__row">
           <div>
-            <h1>Adviseursteam</h1>
+            {!embedded && <h1>Adviseursteam</h1>}
             <p className="view-header__subtitle">{professionals.length} adviseur{professionals.length !== 1 ? 's' : ''} betrokken bij dit project</p>
           </div>
           {canDo(role, 'invite_professional') && (

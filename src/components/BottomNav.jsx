@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { useSidebarSignals } from '../hooks/useSidebarSignals'
-import { NAV_SECTIONS, ACCOUNT_ITEM, MOBILE_PRIMARY_ORDER, isNavItemVisible } from '../lib/navigation'
+import { NAV_SECTIONS, ACCOUNT_ITEM, MOBILE_PRIMARY_ORDER, isNavItemVisible, resolveNavItem } from '../lib/navigation'
 import { useBodyScrollLock } from '../lib/scrollLock'
 import { useTheme } from '../contexts/ThemeContext'
 
@@ -41,7 +41,7 @@ export default function BottomNav() {
   // Zichtbare secties + items, in sidebar-volgorde.
   const sections = useMemo(
     () => NAV_SECTIONS
-      .map((s) => ({ ...s, items: s.items.filter((i) => isNavItemVisible(i, ctx)) }))
+      .map((s) => ({ ...s, items: s.items.filter((i) => isNavItemVisible(i, ctx)).map((i) => resolveNavItem(i, ctx)) }))
       .filter((s) => s.items.length > 0),
     [ctx],
   )

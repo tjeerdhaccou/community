@@ -12502,3 +12502,8 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   /* Explanations under a page title are desktop help; counts and status stay. */
   .view-header__subtitle--uitleg { display: none; }
 }
+
+/* Groups page: the grey explanation next to a section title is desktop help. */
+.groepen-sectie__uitleg { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.view-header--cluster { margin-bottom: 12px; }
+@media (max-width: 768px) { .groepen-sectie__uitleg { display: none; } }
