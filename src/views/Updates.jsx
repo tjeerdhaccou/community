@@ -119,7 +119,7 @@ export default function Updates() {
             </button>
           )}
         </div>
-        <p className="view-header__subtitle">
+        <p className="view-header__subtitle view-header__subtitle--uitleg">
           Belangrijk nieuws vanuit het projectteam — mijlpalen, besluiten en verslagen.
         </p>
       </div>

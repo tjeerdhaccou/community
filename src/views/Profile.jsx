@@ -304,7 +304,7 @@ export default function Profile() {
     <div className="view-profile">
       <div className="view-header">
         <h1>Mijn profiel</h1>
-        <p className="view-header__subtitle">
+        <p className="view-header__subtitle view-header__subtitle--uitleg">
           Je profiel zien andere leden{project?.name ? ` van ${project.name}` : ''}. Hieronder regel je ook je meldingen en je account.
         </p>
       </div>

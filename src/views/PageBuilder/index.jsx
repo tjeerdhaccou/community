@@ -380,7 +380,7 @@ export default function PageBuilder() {
       <div className="view-header">
         <div>
           <h1><i className="fa-solid fa-wand-magic-sparkles" style={{ marginRight: 10, color: 'var(--accent-primary)' }} />Paginabouwer</h1>
-          <p className="view-header__sub">Bouw de publieke pagina voor je project</p>
+          <p className="view-header__sub view-header__subtitle--uitleg">Bouw de publieke pagina voor je project</p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <label className="pb-toggle" title={isPublic ? 'Pagina is zichtbaar voor bezoekers' : 'Pagina is niet zichtbaar'}>

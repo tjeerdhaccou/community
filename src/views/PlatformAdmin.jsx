@@ -138,7 +138,7 @@ export default function PlatformAdmin() {
             <i className="fa-solid fa-shield-halved" style={{ marginRight: 12, color: 'var(--accent-primary)' }} />
             BUUUR.NL Platform
           </h1>
-          <p className="view-header__subtitle" style={{ marginTop: 4 }}>Beheer alle organisaties en projecten</p>
+          <p className="view-header__subtitle view-header__subtitle--uitleg">Beheer alle organisaties en projecten</p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <button className="btn-primary" onClick={() => setShowCreate(!showCreate)}>

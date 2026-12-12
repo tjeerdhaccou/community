@@ -71,6 +71,13 @@ export default function GlobalSearch() {
     navigate(path)
   }
 
+  // The phone has no search button in the top bar: the More sheet opens it.
+  useEffect(() => {
+    const onOpen = () => handleOpen()
+    window.addEventListener('open-global-search', onOpen)
+    return () => window.removeEventListener('open-global-search', onOpen)
+  }, [])
+
   // Cleanup debounce timer on unmount
   useEffect(() => {
     return () => clearTimeout(timerRef.current)
