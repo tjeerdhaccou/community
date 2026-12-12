@@ -12443,3 +12443,9 @@ html.more-open .sc-fab-wrap { display: none !important; }
   .member-row--invite .member-row__right { padding-left: 48px; }
   .member-row--invite .member-row__right .btn-icon-sm { margin-left: auto; }
 }
+
+/* Board on a phone: the popular posts repeat what is already in the feed above. */
+@media (max-width: 768px) {
+  .feed-sidebar__section--trending { display: none; }
+  .feed-sidebar__section--trending + .feed-sidebar__section { margin-top: 0; padding-top: 0; border-top: none; }
+}
