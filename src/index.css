@@ -12517,3 +12517,8 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .view-header--embedded:not(:has(.view-header__subtitle:not(.view-header__subtitle--uitleg))) { display: none; }
 }
 .view-header--cluster .view-header__actions:empty { display: none; }
+
+/* Members page: the count of free members as a quiet line under the list. */
+.light-quota-line { margin: 20px 4px 0; font-size: var(--type-caption); font-weight: var(--weight-regular); color: var(--text-tertiary); }
+/* A filter row with nothing but "Alle" filters nothing. */
+.view-members .tag-filter:has(> .tag-filter__pill:only-child) { display: none; }
