@@ -100,7 +100,7 @@ export default function PostModal({ onSave, onClose, editPost }) {
         <form onSubmit={handleSubmit} className="modal-form">
           {/* Guests: helper-tekst */}
           {isGuest && !isEdit && (
-            <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', marginTop: 0 }}>
+            <p style={{ fontSize: 'var(--type-text)', color: 'var(--color-text-secondary)', marginTop: 0 }}>
               Vertel de community kort iets over jezelf. Iedereen kan dit bericht lezen.
             </p>
           )}

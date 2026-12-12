@@ -193,7 +193,7 @@ export default function Settings() {
     <div className="view-settings">
       <div className="view-header">
         <h1>Instellingen</h1>
-        <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>
+        <p className="view-header__subtitle" style={{ marginTop: 4 }}>
           Hier regel je hoe jullie groep heet, eruitziet en gevonden wordt. Wijzigingen gaan pas in nadat je
           onderaan op <strong>Wijzigingen opslaan</strong> klikt.
         </p>
@@ -545,7 +545,7 @@ function DataExportSection({ projectId, projectSlug }) {
   return (
     <section className="settings-section" style={{ marginTop: 32 }}>
       <h2><i className="fa-solid fa-download" style={{ marginRight: 8 }} />Data-export</h2>
-      <p style={{ color: 'var(--text-secondary)', fontSize: 14, marginBottom: 16 }}>
+      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-text)', marginBottom: 16 }}>
         Exporteer alle projectdata conform de AVG (Art. 20 dataportabiliteit).
         De organisatie is eigenaar van alle data in dit project.
       </p>
@@ -570,12 +570,12 @@ function DataExportSection({ projectId, projectSlug }) {
       </div>
 
       {result && result !== 'error' && !result.csv && (
-        <p style={{ marginTop: 12, fontSize: 14, color: 'var(--accent-green)' }}>
+        <p style={{ marginTop: 12, fontSize: 'var(--type-text)', color: 'var(--accent-green)' }}>
           <i className="fa-solid fa-check" /> Export gedownload: {result.leden} leden, {result.prikbord} berichten, {result.updates} nieuwsberichten, {result.evenementen} events, {result.documenten} documenten, {result.intake_reacties} aanmeldingen
         </p>
       )}
       {result?.csv && (
-        <p style={{ marginTop: 12, fontSize: 14, color: 'var(--accent-green)' }}>
+        <p style={{ marginTop: 12, fontSize: 'var(--type-text)', color: 'var(--accent-green)' }}>
           <i className="fa-solid fa-check" /> CSV gedownload met {result.csv} leden
         </p>
       )}

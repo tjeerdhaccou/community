@@ -369,12 +369,12 @@ function RequestsTab({ pendingRequests, submittedRequests, completedRequests, up
                       <span>{timeAgo(req.reviewed_at || req.updated_at)}</span>
                     </div>
                     {req.review_note && (
-                      <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 4 }}>
+                      <div style={{ fontSize: 'var(--type-caption)', color: 'var(--text-secondary)', marginTop: 4 }}>
                         {req.review_note}
                       </div>
                     )}
                   </div>
-                  <div style={{ color: 'var(--text-tertiary)', fontSize: 14, flexShrink: 0 }}>
+                  <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--type-text)', flexShrink: 0 }}>
                     <i className="fa-solid fa-chevron-right" />
                   </div>
                 </div>
@@ -496,7 +496,7 @@ function SignatureCard({ signature, onOpen }) {
         )}
         {signature.status === 'signed' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
-            <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
+            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)' }}>
               Getekend op {new Date(signature.signed_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}
               {signature.countersigned_at && (
                 <> · bevestigd door {signature.org_name || 'de organisatie'} op {new Date(signature.countersigned_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}</>
@@ -553,7 +553,7 @@ function SignedDownloadButton({ signedPath, fileName, label = 'Download getekend
       className={primary ? 'btn-primary' : 'btn-secondary'}
       onClick={onClick}
       disabled={busy || !signedPath}
-      style={{ fontSize: 13 }}
+      style={{ fontSize: 'var(--type-caption)' }}
     >
       <i className="fa-solid fa-download" />
       {busy ? 'Laden…' : label}
@@ -632,7 +632,7 @@ function DocumentFileCard({ file, isOwn, onOpen, onDelete }) {
           )}
         </span>
         {file.file_size > 0 && (
-          <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{formatFileSize(file.file_size)}</span>
+          <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)' }}>{formatFileSize(file.file_size)}</span>
         )}
       </div>
 
@@ -818,7 +818,7 @@ function RequestDetailModal({ request, uploading, onClose, onDownload, onUpload,
               </span>
             )}
             {request.deadline && (
-              <span style={{ fontSize: 13, color: new Date(request.deadline) < new Date() && request.status === 'pending' ? 'var(--accent-red)' : 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 5 }}>
+              <span style={{ fontSize: 'var(--type-caption)', color: new Date(request.deadline) < new Date() && request.status === 'pending' ? 'var(--accent-red)' : 'var(--text-tertiary)', display: 'flex', alignItems: 'center', gap: 5 }}>
                 <i className="fa-solid fa-calendar" />
                 {new Date(request.deadline).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}
               </span>
@@ -826,7 +826,7 @@ function RequestDetailModal({ request, uploading, onClose, onDownload, onUpload,
           </div>
 
           {request.description && (
-            <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--text-secondary)', margin: 0, whiteSpace: 'pre-wrap' }}>
+            <p style={{ fontSize: 'var(--type-text)', lineHeight: 1.6, color: 'var(--text-secondary)', margin: 0, whiteSpace: 'pre-wrap' }}>
               {request.description}
             </p>
           )}
@@ -873,14 +873,14 @@ function RequestDetailModal({ request, uploading, onClose, onDownload, onUpload,
           )}
 
           {request.status === 'submitted' && !request.response_file && request.type === 'review_document' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--accent-blue, #4A90D9)', padding: '10px 14px', background: 'rgba(var(--accent-blue-rgb), 0.08)', borderRadius: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--type-text)', color: 'var(--accent-blue, #4A90D9)', padding: '10px 14px', background: 'rgba(var(--accent-blue-rgb), 0.08)', borderRadius: 8 }}>
               <i className="fa-solid fa-eye" />
               <span>Je hebt dit document als gelezen gemarkeerd</span>
             </div>
           )}
 
           {request.review_note && (
-            <div style={{ fontSize: 14, color: 'var(--text-secondary)', padding: '12px 16px', background: 'var(--bg-hover)', borderRadius: 8 }}>
+            <div style={{ fontSize: 'var(--type-text)', color: 'var(--text-secondary)', padding: '12px 16px', background: 'var(--bg-hover)', borderRadius: 8 }}>
               <strong>Opmerking:</strong> {request.review_note}
             </div>
           )}
@@ -958,13 +958,13 @@ function FileDetailModal({ file, isOwn, removalRequest, hasPendingRemoval, onClo
               {CATEGORY_LABELS[file.category] || file.category || 'Document'}
             </span>
             {file.file_size > 0 && (
-              <span style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>{formatFileSize(file.file_size)}</span>
+              <span style={{ fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)' }}>{formatFileSize(file.file_size)}</span>
             )}
-            <span style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>{timeAgo(file.created_at)}</span>
+            <span style={{ fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)' }}>{timeAgo(file.created_at)}</span>
           </div>
 
           {file.description && (
-            <p style={{ fontSize: 15, lineHeight: 1.6, color: 'var(--text-secondary)', margin: 0, whiteSpace: 'pre-wrap' }}>
+            <p style={{ fontSize: 'var(--type-text)', lineHeight: 1.6, color: 'var(--text-secondary)', margin: 0, whiteSpace: 'pre-wrap' }}>
               {file.description}
             </p>
           )}
@@ -1069,7 +1069,7 @@ function RequestRemovalModal({ fileName, onClose, onSubmit }) {
           </button>
         </div>
         <form onSubmit={handleSubmit} style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: 'var(--type-text)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
             Je vraagt het projectteam om <strong>{fileName}</strong> te verwijderen uit je dossier. Het team beoordeelt je verzoek en beslist. Je krijgt bericht zodra er een besluit is.
           </p>
           <div className="form-group">

@@ -477,7 +477,7 @@ function PersonalInvite({ projectName, onInvite }) {
 
         {error && <p className="form-error" role="alert">{error}</p>}
         {notice && !error && (
-          <p role="status" style={{ color: 'var(--tag-green-text, #27A854)', fontSize: '14px', fontWeight: 500 }}>
+          <p role="status" style={{ color: 'var(--tag-green-text, #27A854)', fontSize: 'var(--type-text)', fontWeight: 600 }}>
             <i className="fa-solid fa-circle-check" aria-hidden="true" /> {notice}
           </p>
         )}

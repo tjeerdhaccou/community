@@ -474,7 +474,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
             <div className="form-group">
               <label>Webadres</label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 14, color: 'var(--text-tertiary)', whiteSpace: 'nowrap' }}>/project/</span>
+                <span style={{ fontSize: 'var(--type-text)', color: 'var(--text-tertiary)', whiteSpace: 'nowrap' }}>/project/</span>
                 <input
                   type="text"
                   value={slug}
@@ -503,7 +503,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
               <span className="form-hint">Laat leeg om de standaard projectbeschrijving te gebruiken.</span>
             </div>
             {slug && (
-              <p style={{ gridColumn: '1 / -1', fontSize: 13, color: 'var(--text-tertiary)' }}>
+              <p style={{ gridColumn: '1 / -1', fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)' }}>
                 <i className="fa-solid fa-link" style={{ marginRight: 6 }} />
                 Pagina zichtbaar op: <strong>{getPublicSiteUrl({ ...project, slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-') })}</strong>
               </p>
@@ -521,18 +521,18 @@ function ProjectEditForm({ project, onClose, onSaved }) {
               {m.profile?.avatar_url ? (
                 <img src={m.profile.avatar_url} alt={m.profile.full_name} style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
               ) : (
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-active)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-active)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--type-caption)', fontWeight: 600, color: 'var(--text-secondary)' }}>
                   {(m.profile?.full_name || '?')[0]}
                 </div>
               )}
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 14, fontWeight: 500 }}>{m.profile?.full_name}</div>
-                {m.profile?.email && <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{m.profile.email}</div>}
+                <div style={{ fontSize: 'var(--type-text)', fontWeight: 600 }}>{m.profile?.full_name}</div>
+                {m.profile?.email && <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)' }}>{m.profile.email}</div>}
               </div>
               <select
                 value={m.role}
                 onChange={e => handleRoleChange(m.id, e.target.value)}
-                style={{ fontSize: 13, padding: '4px 8px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)', background: 'var(--bg-surface)' }}
+                style={{ fontSize: 'var(--type-caption)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)', background: 'var(--bg-surface)' }}
               >
                 <option value="admin">Beheerder</option>
                 <option value="moderator">Moderator</option>
@@ -541,7 +541,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
             </div>
           ))}
           {teamMembers.length === 0 && !teamLoading && (
-            <p style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>Geen beheerders gevonden</p>
+            <p style={{ fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)' }}>Geen beheerders gevonden</p>
           )}
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -550,7 +550,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
             value={addEmail}
             onChange={e => setAddEmail(e.target.value)}
             placeholder="E-mailadres van de nieuwe beheerder"
-            style={{ flex: 1, fontSize: 13, padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+            style={{ flex: 1, fontSize: 'var(--type-caption)', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
             onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddAdmin())}
           />
           <button type="button" className="btn-primary btn-sm" onClick={handleAddAdmin} disabled={addingMember || !addEmail.trim()}>
@@ -569,10 +569,10 @@ function ProjectEditForm({ project, onClose, onSaved }) {
           background: 'rgba(220, 38, 38, 0.06)',
         }}
       >
-        <h4 style={{ margin: 0, marginBottom: 8, color: 'var(--accent-red)', fontSize: 14 }}>
+        <h4 style={{ margin: 0, marginBottom: 8, color: 'var(--accent-red)', fontSize: 'var(--type-text)' }}>
           <i className="fa-solid fa-triangle-exclamation" /> Gevarenzone
         </h4>
-        <p style={{ margin: 0, marginBottom: 12, fontSize: 13, color: 'var(--text-secondary)' }}>
+        <p style={{ margin: 0, marginBottom: 12, fontSize: 'var(--type-caption)', color: 'var(--text-secondary)' }}>
           Verwijdert dit project en alle bijbehorende data (posts, updates, events, leden, comments).
           Deze actie kan niet ongedaan gemaakt worden. Typ <strong>{project.project_name}</strong> ter bevestiging.
         </p>
@@ -582,7 +582,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
             value={deleteConfirm}
             onChange={e => setDeleteConfirm(e.target.value)}
             placeholder={project.project_name}
-            style={{ flex: 1, fontSize: 13, padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
+            style={{ flex: 1, fontSize: 'var(--type-caption)', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
           />
           <button
             type="button"

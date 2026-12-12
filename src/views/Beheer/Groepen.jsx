@@ -88,8 +88,8 @@ export default function Groepen() {
     return (
       <div style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
-          <h2 style={{ fontSize: 'var(--text-h3, 18px)', fontWeight: 600 }}>{title}</h2>
-          <span style={{ fontSize: 'var(--text-caption)', color: 'var(--text-tertiary)' }}>{hint}</span>
+          <h2 style={{ fontSize: 'var(--type-title)', fontWeight: 700 }}>{title}</h2>
+          <span style={{ fontSize: 'var(--type-caption)', fontWeight: 600, color: 'var(--text-tertiary)' }}>{hint}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {list.map(wg => (
@@ -125,7 +125,7 @@ export default function Groepen() {
             <i className="fa-solid fa-plus" /> Nieuwe groep
           </button>
         </div>
-        <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>
+        <p className="view-header__subtitle" style={{ marginTop: 4 }}>
           Deel leden in groepen in: een commissie of een doelgroep. Elke groep krijgt in het Projectdossier een eigen tab met de documenten die met die groep gedeeld zijn.
         </p>
       </div>
@@ -196,9 +196,9 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
           <i className={wgIcon(wg.icon)} />
         </div>
         <div className="wg-card__text" style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 600, color: 'var(--text-primary)' }}>{wg.name}</div>
+          <div style={{ fontSize: 'var(--type-title)', fontWeight: 700, color: 'var(--text-primary)' }}>{wg.name}</div>
           {wg.description && (
-            <div style={{ fontSize: 'var(--text-caption)', color: 'var(--text-secondary)', marginTop: 2 }}>{wg.description}</div>
+            <div style={{ fontSize: 'var(--type-text)', color: 'var(--text-primary)', marginTop: 2 }}>{wg.description}</div>
           )}
         </div>
         <span className="doc-row__source wg-card__type" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)', flexShrink: 0 }}>
@@ -206,7 +206,7 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
         </span>
         <button className="btn-secondary btn-sm" onClick={onToggle} style={{ flexShrink: 0 }}>
           <i className="fa-solid fa-users" /> {members.length}
-          <i className={`fa-solid fa-chevron-${expanded ? 'up' : 'down'}`} style={{ marginLeft: 6, fontSize: 11 }} />
+          <i className={`fa-solid fa-chevron-${expanded ? 'up' : 'down'}`} style={{ marginLeft: 6, fontSize: 'var(--fs-12)' }} />
         </button>
         <button className="btn-secondary btn-sm" onClick={onEdit} title="Bewerken" style={{ flexShrink: 0 }}>
           <i className="fa-solid fa-pen" />
@@ -228,7 +228,7 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
                 {m.profile?.avatar_url ? (
                   <img src={m.profile.avatar_url} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }} />
                 ) : (
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--bg-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, color: 'var(--text-secondary)' }}>
+                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--bg-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-12)', color: 'var(--text-secondary)' }}>
                     {(m.profile?.full_name || '?')[0]}
                   </div>
                 )}
