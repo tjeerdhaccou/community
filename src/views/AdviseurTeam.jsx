@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import HeaderAction from '../components/HeaderAction'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -8,7 +9,7 @@ import AdviseurCard from '../components/AdviseurCard'
 import InviteSheet from '../components/InviteSheet'
 import ProfileEditModal from '../components/ProfileEditModal'
 
-export default function AdviseurTeam({ embedded = false }) {
+export default function AdviseurTeam({ embedded = false, actionsEl = null }) {
   const { project, role } = useProject()
   const { user } = useAuth()
   const { invites, createInvite, revokeInvite } = useProfessionalInvites()
@@ -51,17 +52,19 @@ export default function AdviseurTeam({ embedded = false }) {
 
   return (
     <div className="view-adviseur-team">
-      <div className="view-header">
+      <div className={`view-header ${embedded ? 'view-header--embedded' : ''}`}>
         <div className="view-header__row">
           <div>
             {!embedded && <h1>Adviseursteam</h1>}
             <p className="view-header__subtitle">{professionals.length} adviseur{professionals.length !== 1 ? 's' : ''} betrokken bij dit project</p>
           </div>
-          {canDo(role, 'invite_professional') && (
-            <button className="btn-primary" onClick={() => setInviteOpen(true)}>
-              <i className="fa-solid fa-user-plus" /> Uitnodigen
-            </button>
-          )}
+          <HeaderAction embedded={embedded} actionsEl={actionsEl}>
+            {canDo(role, 'invite_professional') && (
+              <button className="btn-primary" onClick={() => setInviteOpen(true)}>
+                <i className="fa-solid fa-user-plus" /> Uitnodigen
+              </button>
+            )}
+          </HeaderAction>
         </div>
       </div>
 

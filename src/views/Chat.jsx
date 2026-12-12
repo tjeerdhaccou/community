@@ -623,6 +623,7 @@ export default function Chat() {
     <div className={`view-chat ${mobileThread ? 'view-chat--thread' : ''}`}>
       {/* ── Gesprekkenlijst + zoeken ─────────────────────────────────────── */}
       <aside className={`chat-list ${rail ? 'chat-list--rail' : ''}`}>
+        <div className="view-header chat-list__title"><h1>Chat</h1></div>
         {chatOn && !rail && <PushBanner />}
         <div className="chat-list__search">
           {rail && (

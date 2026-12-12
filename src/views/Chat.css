@@ -575,3 +575,11 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
   border-radius: 9999px; background: var(--accent-blue); color: #fff;
   font-size: var(--fs-11); font-weight: var(--weight-bold);
 }
+
+/* Phone: the chat list starts with the page title, like every other page. On
+   desktop the list is a side panel next to the conversation and has none. */
+.chat-list__title { display: none; }
+@media (max-width: 768px) {
+  /* Same spot as the title on other pages: the chat view itself runs edge to edge. */
+  .chat-list__title { display: block; margin-bottom: 14px; padding: 20px 16px 0; }
+}

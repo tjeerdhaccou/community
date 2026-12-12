@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import HeaderAction from '../components/HeaderAction'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useMembers } from '../hooks/useMembers'
@@ -18,7 +19,7 @@ import LightQuotaBanner from '../components/LightQuotaBanner'
 
 const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000
 
-export default function Members() {
+export default function Members({ embedded = false, actionsEl = null }) {
   const { project, role } = useProject()
   const { user, isPlatformAdmin, isOrgAdmin, orgMemberships } = useAuth()
   // Alleen org/platform admins mogen project-admins promoveren/demoteren of verwijderen
@@ -73,17 +74,19 @@ export default function Members() {
 
   return (
     <div className="view-members">
-      <div className="view-header">
+      <div className={`view-header ${embedded ? 'view-header--embedded' : ''}`}>
         <div className="view-header__row">
           <div>
-            <h1>Leden</h1>
+            {!embedded && <h1>Leden</h1>}
             <p className="view-header__subtitle">{active.length} leden{guests.length > 0 && canDo(role, 'invite_members') ? ` · ${guests.length} geïnteresseerd` : ''}{pendingInvites.length > 0 ? ` · ${pendingInvites.length} uitgenodigd` : ''}</p>
           </div>
-          {canDo(role, 'invite_members') && (
-            <button className="btn-primary" onClick={() => setShowInvite(true)}>
-              <i className="fa-solid fa-user-plus" /> Uitnodigen
-            </button>
-          )}
+          <HeaderAction embedded={embedded} actionsEl={actionsEl}>
+            {canDo(role, 'invite_members') && (
+              <button className="btn-primary" onClick={() => setShowInvite(true)}>
+                <i className="fa-solid fa-user-plus" /> Uitnodigen
+              </button>
+            )}
+          </HeaderAction>
         </div>
       </div>
 

@@ -9,7 +9,7 @@ import IntakeQuestionEditor from '../components/IntakeQuestionEditor'
 import IntakeResponseDetail from '../components/IntakeResponseDetail'
 import ImageCropper from '../components/ImageCropper'
 
-export default function Ledenwerving() {
+export default function Ledenwerving({ embedded = false }) {
   const { project } = useProject()
   const { questions, addQuestion, updateQuestion, deleteQuestion, reorderQuestions } = useIntakeQuestions(project?.id)
   const { responses, pending, invited, joined, rejected, updateStatus } = useIntakeResponses(project?.id, project?.name, getProjectBaseUrl(project))
@@ -67,10 +67,10 @@ export default function Ledenwerving() {
 
   return (
     <div className="view-ledenwerving">
-      <div className="view-header">
+      <div className={`view-header ${embedded ? 'view-header--embedded' : ''}`}>
         <div className="view-header__row">
           <div>
-            <h1>Ledenwerving</h1>
+            {!embedded && <h1>Ledenwerving</h1>}
             <p className="view-header__subtitle">
               {pending.length > 0 ? `${pending.length} nieuwe aanmeldingen` : 'Beheer je aanmeldformulier en aanmeldingen'}
             </p>
