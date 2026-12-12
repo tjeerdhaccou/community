@@ -5,7 +5,7 @@ import { useProject } from '../contexts/ProjectContext'
 import { signOut } from '../lib/auth'
 import { isProjectDomain } from '../lib/subdomain'
 import { useSidebarSignals } from '../hooks/useSidebarSignals'
-import { NAV_SECTIONS, isNavItemVisible } from '../lib/navigation'
+import { NAV_SECTIONS, isNavItemVisible, resolveNavItem } from '../lib/navigation'
 
 export default function Sidebar() {
   const { profile, isOrgAdmin, primaryOrgId, primaryOrgSlug } = useAuth()
@@ -49,6 +49,7 @@ export default function Sidebar() {
   function renderNavItem(item) {
     // Zichtbaarheid komt uit één gedeelde bron (lib/navigation.js), ook voor de mobiele onderbalk.
     if (!isNavItemVisible(item, { role, featureEnabled, onboardingActive })) return null
+    item = resolveNavItem(item, { role, featureEnabled, onboardingActive })
     // Item-key: 'to' als het een route is, anders 'dispatchEvent' of label
     // (voor niet-route items zoals Support).
     const key = item.to ?? item.dispatchEvent ?? item.label

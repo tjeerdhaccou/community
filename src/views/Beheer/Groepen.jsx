@@ -30,7 +30,7 @@ function wgIcon(icon) {
  * hun commissie; doelgroepen zijn segmenten zonder extra rechten.
  * Zichtbaar voor moderator+ (manage_workgroups).
  */
-export default function Groepen() {
+export default function Groepen({ embedded = false }) {
   const { role, featureEnabled } = useProject()
   const {
     allWorkgroups, workgroupIdsByProfile, loading,
@@ -89,7 +89,7 @@ export default function Groepen() {
       <div style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
           <h2 style={{ fontSize: 'var(--type-title)', fontWeight: 700 }}>{title}</h2>
-          <span style={{ fontSize: 'var(--type-caption)', fontWeight: 600, color: 'var(--text-tertiary)' }}>{hint}</span>
+          <span className="groepen-sectie__uitleg">{hint}</span>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {list.map(wg => (
@@ -120,7 +120,7 @@ export default function Groepen() {
     <div className="view-groepen">
       <div className="view-header">
         <div className="view-header__row">
-          <h1>Groepen</h1>
+          {embedded ? <span /> : <h1>Groepen</h1>}
           <button className="btn-primary" onClick={() => { setEditing(null); setModalOpen(true) }}>
             <i className="fa-solid fa-plus" /> Nieuwe groep
           </button>
