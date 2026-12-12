@@ -363,7 +363,10 @@
    :has() is ondersteund vanaf Safari 15.4 / Chrome 105. */
 @media (max-width: 768px) {
   .main-content:has(> .view-chat) { padding: 0 !important; }
-  .main-content:has(> .view-chat) > .main-topbar { display: none; }
+  /* The top bar takes no room on a phone (its buttons live in the More sheet), but
+     it must stay in the page: the notification list and the search open from it.
+     Only the demo banner would take height here, so that one is hidden. */
+  .main-content:has(> .view-chat) > .main-topbar > .demo-banner { display: none; }
   .view-chat {
     height: calc(100dvh - 62px - max(0px, env(safe-area-inset-bottom) - 6px));
     min-height: 0;
@@ -583,3 +586,6 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
   /* Same spot as the title on other pages: the chat view itself runs edge to edge. */
   .chat-list__title { display: block; margin-bottom: 14px; padding: 20px 16px 0; }
 }
+
+/* An empty list explains itself in a sentence: regular weight, like other hints. */
+.chat-convs__empty { font-weight: var(--weight-regular); }
