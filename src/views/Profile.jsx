@@ -585,7 +585,7 @@ export default function Profile() {
           <h3 className="profile-section__title">
             <i className="fa-solid fa-shield-halved" /> Privacy & gegevens
           </h3>
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 16 }}>
+          <p style={{ fontSize: 'var(--type-text)', color: 'var(--text-secondary)', marginBottom: 16 }}>
             Op grond van de AVG heb je recht op inzage en verwijdering van je gegevens.
             Lees onze <a href="/privacy">privacyverklaring</a>.
           </p>
@@ -620,7 +620,7 @@ export default function Profile() {
               <p style={{ fontWeight: 600, color: 'var(--accent-red)', marginBottom: 8 }}>
                 Weet je het zeker?
               </p>
-              <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginBottom: 16 }}>
+              <p style={{ fontSize: 'var(--type-text)', color: 'var(--text-secondary)', marginBottom: 16 }}>
                 Al je berichten, reacties, nieuwsberichten en lidmaatschappen worden permanent verwijderd.
                 Dit kan niet ongedaan worden gemaakt.
               </p>

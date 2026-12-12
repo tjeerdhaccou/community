@@ -21,7 +21,7 @@
   background: var(--bg-surface);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: var(--fs-14);
+  font-size: var(--type-control);
   font-weight: var(--weight-semibold);
   padding: 10px 16px;
   border-radius: var(--radius-full);
@@ -120,7 +120,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 17px;
+  font-size: var(--type-text);
 }
 .sc-head__on {
   position: absolute;
@@ -134,13 +134,14 @@
 }
 .sc-head__txt { min-width: 0; }
 .sc-head__title {
-  font-size: 16px;
+  font-size: var(--type-title);
   font-weight: var(--weight-bold);
   color: var(--text-primary);
 }
 .sc-head__sub {
-  font-size: var(--fs-12h);
-  color: var(--text-tertiary);
+  font-size: var(--type-text);
+  font-weight: var(--weight-regular);
+  color: var(--text-primary);
   margin-top: 2px;
 }
 .sc-head__close {
@@ -153,7 +154,7 @@
   color: var(--text-tertiary);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 16px;
+  font-size: var(--type-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -173,7 +174,8 @@
 }
 .sc-hint {
   text-align: center;
-  font-size: var(--fs-13);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
   color: var(--text-tertiary);
   margin: auto;
 }
@@ -183,7 +185,7 @@
 
 .sc-bubble {
   padding: 10px 13px;
-  font-size: var(--fs-14);
+  font-size: var(--type-text);
   line-height: var(--leading-normal);
   border-radius: var(--radius-lg);
   word-break: break-word;
@@ -221,7 +223,7 @@
 }
 .sc-icon:hover { background: var(--bg-hover); color: var(--text-secondary); }
 .sc-filechip {
-  display: flex; align-items: center; gap: 8px; font-size: var(--fs-13); color: var(--text-secondary);
+  display: flex; align-items: center; gap: 8px; font-size: var(--type-control); color: var(--text-secondary);
   background: var(--bg-page); border-radius: var(--radius-sm); padding: 7px 10px;
 }
 .sc-filechip__name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -237,7 +239,7 @@
 .sc-emoji button:hover { background: var(--bg-hover); }
 .sc-bubble__text { white-space: pre-wrap; }
 .sc-att {
-  display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-13h);
+  display: inline-flex; align-items: center; gap: 8px; font-size: var(--type-caption); font-weight: var(--weight-semibold);
   color: inherit; text-decoration: underline; word-break: break-all;
 }
 .sc-att--loading { opacity: .7; text-decoration: none; }
@@ -253,7 +255,7 @@
   border-radius: var(--radius-full);
   padding: 0 16px;
   font-family: inherit;
-  font-size: var(--fs-14);
+  font-size: var(--type-control);
   color: var(--text-primary);
   outline: none;
   transition: border-color 150ms, box-shadow 150ms;
@@ -272,7 +274,7 @@
   border-radius: var(--radius-full);
   background: var(--accent-cta);
   color: var(--accent-on-cta);
-  font-size: 16px;
+  font-size: var(--type-text);
   cursor: pointer;
   display: flex;
   align-items: center;

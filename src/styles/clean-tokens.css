@@ -66,9 +66,9 @@
   --doodle-pattern:      url('/doodle-pattern.svg');
 
   --text-primary:        #1A1A2E;   /* Headings, primary content — near-black with blue hint */
-  --text-secondary:      #5A5F72;   /* Body text, descriptions */
+  --text-secondary:      #6B7080;   /* Body text, descriptions */
   --text-tertiary:       #6B7080;   /* Labels, meta info, timestamps */
-  --text-faint:          #7A8090;   /* Inactive icons, chevrons, placeholders */
+  --text-faint:          #6B7080;   /* Inactive icons, chevrons, placeholders */
   --text-disabled:       #CDD1DB;   /* Disabled text & controls */
 
   --border-default:      #F0F1F4;   /* Dividers, list separators */
@@ -122,12 +122,24 @@
   /* Type scale — derived from Clean's Dynamic Type support */
   --text-hero:           36px;      /* Page title on large screens */
   --text-title:          28px;      /* Section/view title */
-  --text-heading:        20px;      /* Card heading, project name */
-  --text-subheading:     17px;      /* List item title, to-do name */
-  --text-body:           15px;      /* Body text, notes, descriptions */
-  --text-small:          13px;      /* Meta text, timestamps, secondary info */
+  --text-heading:        var(--type-title);      /* Card heading, project name */
+  --text-subheading:     var(--type-title);      /* List item title, to-do name */
+  --text-body:           var(--type-text);      /* Body text, notes, descriptions */
+  --text-small:          var(--type-caption);      /* Meta text, timestamps, secondary info */
   --text-tiny:           11px;      /* Tags, pills, badges */
   --text-micro:          10px;      /* Overline labels, all-caps section headers */
+
+  /* Text roles. The app has five kinds of text and nothing in between:
+     page title (serif, set per view), title, text, caption and label.
+     Controls (buttons, tabs, fields) share one size. Three weights only:
+     regular for text, semibold for captions and controls, bold for titles. */
+  --type-title:   16px;
+  --type-text:    15px;
+  --type-caption: 13px;
+  --type-control: 14px;
+  --text-caption: var(--type-caption);
+  --text-body-sm: var(--type-text);
+  --text-h3:      var(--type-title);
 
   /* Small-size scale. Every small font-size in the app points at one of these,
      so phones can lift them in one place (see the media query at the bottom). */
@@ -139,7 +151,7 @@
 
   /* Font weights */
   --weight-regular:      400;
-  --weight-medium:       500;
+  --weight-medium:       600;   /* no in-between weight: medium reads as semibold */
   --weight-semibold:     600;
   --weight-bold:         700;
 
@@ -278,9 +290,9 @@
   --bg-selected:         #E9E7E3;
 
   --text-primary:        #1A1A2E;
-  --text-secondary:      #5A5F72;
+  --text-secondary:      #6B7080;
   --text-tertiary:       #6B7080;
-  --text-faint:          #7A8090;
+  --text-faint:          #6B7080;
   --text-disabled:       #CDD1DB;
 
   --border-default:      #EBE4DC;
@@ -326,9 +338,9 @@
   --bg-selected:         #3A3A4C;
 
   --text-primary:        #F5F5F7;
-  --text-secondary:      #A1A1A6;
+  --text-secondary:      #8E8E93;
   --text-tertiary:       #8E8E93;
-  --text-faint:          #77777C;
+  --text-faint:          #8E8E93;
   --text-disabled:       #3A3A3C;
 
   --border-default:      #38383A;
@@ -361,9 +373,9 @@
   --bg-selected:         #EDE8E0;
 
   --text-primary:        #130F33;   /* Invested Blue — nooit puur zwart */
-  --text-secondary:      #57536A;
+  --text-secondary:      #6E6A80;
   --text-tertiary:       #6E6A80;
-  --text-faint:          #807C92;
+  --text-faint:          #6E6A80;
   --text-disabled:       #CFC9D6;
 
   --border-default:      #ECE8E1;
@@ -467,9 +479,9 @@
   --bg-selected:         #2E2858;
 
   --text-primary:        #F3F0EB;   /* Inspiring Off-White */
-  --text-secondary:      #A8A4C0;
+  --text-secondary:      #9792B2;
   --text-tertiary:       #9792B2;
-  --text-faint:          #7F7AA0;
+  --text-faint:          #9792B2;
   --text-disabled:       #423D63;
 
   --border-default:      #2B2459;
@@ -571,8 +583,10 @@
    16px on inputs also stops iOS from zooming in on focus. */
 @media (max-width: 768px) {
   :root {
-    --text-body:  16px;
-    --text-small: 14px;
+    --type-title:   18px;
+    --type-text:    17px;
+    --type-caption: 15px;
+    --type-control: 16px;
     --text-tiny:  12px;
     --text-micro: 12px;
     --fs-10: 12px;  --fs-11: 12px;  --fs-11h: 12.5px;

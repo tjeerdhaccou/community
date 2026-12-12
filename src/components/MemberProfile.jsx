@@ -754,12 +754,12 @@ function DossierRequests({ profileId, projectId }) {
             )}
           </div>
           {form.type === 'identity_check' && (
-            <p style={{ fontSize: 13, color: 'var(--text-secondary)', margin: 0 }}>
+            <p style={{ fontSize: 'var(--type-caption)', color: 'var(--text-secondary)', margin: 0 }}>
               Het lid uploadt niets. Je laat het identiteitsbewijs tonen in een videogesprek of op locatie en legt daarna alleen de uitkomst vast.
             </p>
           )}
           {!isReviewer && (
-            <p style={{ fontSize: 13, color: 'var(--text-tertiary)', margin: 0 }}>
+            <p style={{ fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)', margin: 0 }}>
               Financiële verzoeken en identiteitscontroles kunnen alleen door beoordelaars van dit project worden aangemaakt.
             </p>
           )}
@@ -813,14 +813,14 @@ function DossierRequests({ profileId, projectId }) {
                     )}
                   </div>
                   {req.review_note && (
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
+                    <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-secondary)', marginTop: 2 }}>
                       Notitie: {req.review_note}
                     </div>
                   )}
 
                   {/* Identiteitscontrole: uitkomst vastleggen, geen bestand */}
                   {req.type === 'identity_check' && req.status === 'approved' && (
-                    <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 4 }}>
+                    <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-secondary)', marginTop: 4 }}>
                       Gecontroleerd op {formatDateNl(req.identity_checked_on)} door {req.reviewer?.full_name || 'een beoordelaar'}: {identityDocumentLabel(req.identity_document_type).toLowerCase()}, geldig tot {formatDateNl(req.identity_valid_until)}.
                     </div>
                   )}
@@ -832,16 +832,16 @@ function DossierRequests({ profileId, projectId }) {
                             <select value={idForm.documentType} onChange={e => setIdForm(f => ({ ...f, documentType: e.target.value }))} aria-label="Soort document">
                               {IDENTITY_DOCUMENT_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                             </select>
-                            <label style={{ fontSize: 12, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <label style={{ fontSize: 'var(--fs-12)', display: 'flex', flexDirection: 'column', gap: 2 }}>
                               Geldig tot
                               <input type="date" value={idForm.validUntil} onChange={e => setIdForm(f => ({ ...f, validUntil: e.target.value }))} />
                             </label>
-                            <label style={{ fontSize: 12, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <label style={{ fontSize: 'var(--fs-12)', display: 'flex', flexDirection: 'column', gap: 2 }}>
                               Gecontroleerd op
                               <input type="date" value={idForm.checkedOn} max={new Date().toISOString().slice(0, 10)} onChange={e => setIdForm(f => ({ ...f, checkedOn: e.target.value }))} />
                             </label>
                           </div>
-                          <p style={{ fontSize: 12, color: 'var(--text-tertiary)', margin: 0 }}>
+                          <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)', margin: 0 }}>
                             Leg geen BSN of documentnummer vast en bewaar geen kopie of schermafbeelding.
                           </p>
                           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -868,7 +868,7 @@ function DossierRequests({ profileId, projectId }) {
                   {req.status === 'submitted' && (
                     <div style={{ marginTop: 8 }}>
                       {!req.response_file && req.response_file_id && (
-                        <p style={{ fontSize: 12, color: 'var(--text-tertiary)', margin: '0 0 8px' }}>
+                        <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)', margin: '0 0 8px' }}>
                           Het lid heeft een bestand ingediend. Alleen beoordelaars van dit project kunnen het inzien.
                         </p>
                       )}
@@ -888,7 +888,7 @@ function DossierRequests({ profileId, projectId }) {
                             placeholder="Notitie (optioneel)"
                             value={reviewNote}
                             onChange={e => setReviewNote(e.target.value)}
-                            style={{ flex: 1, fontSize: 13 }}
+                            style={{ flex: 1, fontSize: 'var(--type-caption)' }}
                           />
                           <button className="btn-primary btn-sm" onClick={() => handleReview(req.id, true)}>
                             <i className="fa-solid fa-check" /> Goedkeuren
@@ -1021,7 +1021,7 @@ function DossierRemovalRequests({ profileId, onFileRemoved }) {
               </button>
             </div>
             <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <p style={{ margin: 0, fontSize: 14, color: 'var(--text-secondary)' }}>
+              <p style={{ margin: 0, fontSize: 'var(--type-text)', color: 'var(--text-secondary)' }}>
                 Leg uit waarom je dit verwijderingsverzoek afwijst. Het lid ziet deze uitleg.
               </p>
               <div className="form-group">

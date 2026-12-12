@@ -23,7 +23,7 @@ export default function AudienceSelector({
 
   return (
     <div className="form-group">
-      <label style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '6px', display: 'block' }}>
+      <label style={{ fontSize: 'var(--type-caption)', color: 'var(--color-text-secondary)', marginBottom: '6px', display: 'block' }}>
         {label}
       </label>
       <div className="post-tag-select">

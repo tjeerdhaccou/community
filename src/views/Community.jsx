@@ -148,7 +148,7 @@ export default function Community() {
                 className={`tag-filter__pill ${activeTag === `wg:${wg.id}` ? 'tag-filter__pill--active' : ''}`}
                 onClick={() => setActiveTag(`wg:${wg.id}`)}
               >
-                <i className="fa-solid fa-users" style={{ marginRight: '5px', fontSize: '11px' }} /> {wg.name}
+                <i className="fa-solid fa-users" style={{ marginRight: '5px', fontSize: 'var(--fs-12)' }} /> {wg.name}
               </button>
             ))}
           </>
