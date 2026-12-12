@@ -613,8 +613,9 @@ export default function Chat() {
   }
 
   // Tabs only where there are two kinds to choose from and the list is not the
-  // collapsed rail, which shows avatars of both.
-  const tabbed = chatOn && !rail
+  // collapsed desktop rail, which shows avatars of both.
+  // The rail only exists on desktop (see Chat.css): on a phone the list is always full.
+  const tabbed = chatOn && (isNarrow || !rail)
   const directUnread = directThreads.reduce((n, t) => n + (t.unread || 0), 0)
   const groupUnread = groupThreads.reduce((n, t) => n + (t.unread || 0), 0)
 
