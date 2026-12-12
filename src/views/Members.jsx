@@ -72,34 +72,40 @@ export default function Members({ embedded = false, actionsEl = null }) {
       || (p?.company || '').toLowerCase().includes(q)
   })
 
+  const inviteButton = canDo(role, 'invite_members') && (
+    <button className="btn-primary" onClick={() => setShowInvite(true)}>
+      <i className="fa-solid fa-user-plus" /> Uitnodigen
+    </button>
+  )
+  // Searching ten names by eye is quicker than typing.
+  const showSearch = active.length >= 10 || !!search
+
   return (
     <div className="view-members">
-      <div className={`view-header ${embedded ? 'view-header--embedded' : ''}`}>
-        <div className="view-header__row">
-          <div>
-            {!embedded && <h1>Leden</h1>}
-            <p className="view-header__subtitle">{active.length} leden{guests.length > 0 && canDo(role, 'invite_members') ? ` · ${guests.length} geïnteresseerd` : ''}{pendingInvites.length > 0 ? ` · ${pendingInvites.length} uitgenodigd` : ''}</p>
+      {/* No count line here: the filter pills below carry the numbers. Inside the
+          Leden page the wrapper shows the title; the button goes into its title row. */}
+      {embedded ? (
+        <HeaderAction embedded actionsEl={actionsEl}>{inviteButton}</HeaderAction>
+      ) : (
+        <div className="view-header">
+          <div className="view-header__row">
+            <h1>Leden</h1>
+            {inviteButton}
           </div>
-          <HeaderAction embedded={embedded} actionsEl={actionsEl}>
-            {canDo(role, 'invite_members') && (
-              <button className="btn-primary" onClick={() => setShowInvite(true)}>
-                <i className="fa-solid fa-user-plus" /> Uitnodigen
-              </button>
-            )}
-          </HeaderAction>
         </div>
-      </div>
+      )}
 
       {/* Search */}
+      {showSearch && (
       <div className="members-search">
         <i className="fa-solid fa-magnifying-glass members-search__icon" />
         <input
           type="text"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Zoek op naam of bedrijf..."
+          placeholder="Zoek op naam"
           className="members-search__input"
-          aria-label="Zoeken"
+          aria-label="Zoek op naam"
         />
         {search && (
           <button className="members-search__clear" onClick={() => setSearch('')} aria-label="Sluiten">
@@ -107,6 +113,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
           </button>
         )}
       </div>
+      )}
 
       {/* Filter pills */}
       <CollapsibleTagFilter>
@@ -115,9 +122,6 @@ export default function Members({ embedded = false, actionsEl = null }) {
           ...(guests.length > 0 && canDo(role, 'invite_members') ? [{ key: 'pending', label: `Geïnteresseerden (${guests.length})` }] : []),
           ...(pendingInvites.length > 0 ? [{ key: 'invited', label: `Uitgenodigd (${pendingInvites.length})` }] : []),
           ...(unreviewedUploadCount > 0 && canReviewUploads ? [{ key: 'uploads', label: `Nieuwe uploads (${unreviewedUploadCount})` }] : []),
-          { key: 'admin', label: 'Admins' },
-          { key: 'moderator', label: 'Moderators' },
-          { key: 'member', label: 'Leden' },
           ...(aspirants.length > 0 ? [{ key: 'aspirant', label: `Aspirant-leden (${aspirants.length})` }] : []),
           ...(intakeResponses.length > 0 && canDo(role, 'invite_members') ? [{ key: 'intake', label: `Aanmeldingen (${intakeResponses.length})` }] : []),
         ].map(f => (
@@ -129,29 +133,21 @@ export default function Members({ embedded = false, actionsEl = null }) {
             {f.label}
           </button>
         ))}
+        {/* Groups follow in the same row; the role is a label on each member. */}
+        {commissies.map(c => (
+          <button
+            key={c.id}
+            className={`tag-filter__pill ${filter === `wg:${c.id}` ? 'tag-filter__pill--active' : ''}`}
+            onClick={() => setFilter(filter === `wg:${c.id}` ? 'all' : `wg:${c.id}`)}
+          >
+            {c.name}
+          </button>
+        ))}
       </CollapsibleTagFilter>
 
-      {/* Groepen op een eigen regel, zodat ze niet tussen de rollen door lopen */}
-      {commissies.length > 0 && (
-        <div className="members-groups-filter">
-          <span className="tag-filter__label">Groepen</span>
-          <CollapsibleTagFilter>
-            {commissies.map(c => (
-              <button
-                key={c.id}
-                className={`tag-filter__pill ${filter === `wg:${c.id}` ? 'tag-filter__pill--active' : ''}`}
-                onClick={() => setFilter(filter === `wg:${c.id}` ? 'all' : `wg:${c.id}`)}
-              >
-                {c.name}
-              </button>
-            ))}
-          </CollapsibleTagFilter>
-        </div>
-      )}
-
-      {/* buuur light: stand van de gratis leden (toont niets als er geen grens geldt) */}
+      {/* buuur light: the card only when the group is nearly full or full; otherwise a small line under the list. */}
       {canDo(role, 'invite_members') && (
-        <LightQuotaBanner projectId={project?.id} memberCount={active.length} canRequest={role === 'admin'} />
+        <LightQuotaBanner placement="top" projectId={project?.id} memberCount={active.length} canRequest={role === 'admin'} />
       )}
 
       {/* Geïnteresseerden banner */}
@@ -300,6 +296,10 @@ export default function Members({ embedded = false, actionsEl = null }) {
             )
           })}
         </div>
+      )}
+
+      {filter === 'all' && !loading && canDo(role, 'invite_members') && (
+        <LightQuotaBanner placement="bottom" projectId={project?.id} memberCount={active.length} canRequest={false} />
       )}
 
       {selectedMember && (

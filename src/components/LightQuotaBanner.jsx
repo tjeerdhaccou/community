@@ -12,7 +12,7 @@ import { LIGHT_PLAN } from '../lib/constants'
  * `memberCount` is alleen een signaal om opnieuw op te halen als de ledenlijst
  * verandert; de telling zelf komt uit de database.
  */
-export default function LightQuotaBanner({ projectId, memberCount, canRequest }) {
+export default function LightQuotaBanner({ projectId, memberCount, canRequest, placement }) {
   const [quota, setQuota] = useState(null)
   const [interval, setInterval] = useState('month')
   const [busy, setBusy] = useState(false)
@@ -33,6 +33,15 @@ export default function LightQuotaBanner({ projectId, memberCount, canRequest })
   const full = used >= limit
   const near = !full && used >= limit - 2
   const price = `€ ${LIGHT_PLAN.monthly} per maand of € ${LIGHT_PLAN.yearly} per jaar (incl. btw)`
+
+  // On the members page the card would sit above the list all the time. There it
+  // only shows when it matters (nearly full, full, or a request is pending); until
+  // then a small line under the list gives the count.
+  const urgent = full || near || !!requestedAt
+  if (placement === 'top' && !urgent) return null
+  if (placement === 'bottom') {
+    return urgent ? null : <p className="light-quota-line">{used} van {limit} gratis leden</p>
+  }
 
   async function handleRequest() {
     setBusy(true)
