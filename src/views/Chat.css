@@ -555,3 +555,14 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
 .chat-input::placeholder { color: var(--text-tertiary); opacity: 1; }
 .chat-foot .chat-icon { color: var(--text-secondary); }
 .chat-send:disabled { opacity: .4; }
+
+/* ── Phones: lift the composer off the bottom edge ─────────────────────────
+   Without viewport-fit=cover, env(safe-area-inset-bottom) is 0, so in the
+   installed app the field sat right on the home indicator. Give it fixed
+   room; with the keyboard open the tighter padding above still applies. */
+@media (max-width: 768px) {
+  html body.chat-thread-open:not(.chat-kb-open) .chat-foot { padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 8px)); }
+}
+@media (max-width: 768px) and (display-mode: standalone) {
+  html body.chat-thread-open:not(.chat-kb-open) .chat-foot { padding-bottom: max(36px, calc(env(safe-area-inset-bottom) + 10px)); }
+}
