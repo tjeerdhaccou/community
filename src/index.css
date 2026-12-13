@@ -12842,7 +12842,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .main-topbar .notification-dropdown {
     position: fixed; z-index: 400;
     top: auto; bottom: 0; left: 0; right: 0;
-    width: auto; max-height: 76dvh;
+    width: auto; min-height: 66dvh; max-height: 86dvh;
     border-radius: 24px 24px 0 0;
     box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
     padding-bottom: env(safe-area-inset-bottom);
