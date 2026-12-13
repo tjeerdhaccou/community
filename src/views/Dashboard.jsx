@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
+import DateBlock from '../components/DateBlock'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useRoadmap } from '../hooks/useRoadmap'
-import { ROLE_LABELS, timeAgo, POST_TAG_COLORS } from '../lib/constants'
+import { ROLE_LABELS, timeAgo } from '../lib/constants'
 import { canDo } from '../lib/permissions'
 import { safeStorage } from '../lib/safeStorage'
 import Skeleton from '../components/Skeleton'
@@ -144,7 +145,6 @@ export default function Dashboard() {
   if (loading) return <Skeleton.Page rows={5} />
   if (!project) return <div className="empty-state"><p>Project niet gevonden</p></div>
 
-  const MONTHS_SHORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
 
   // Alle "actie vereist" items in één geordende lijst zodat ze samen bovenaan
   // renderen. Volgorde = urgentie: geld eerst, dan profiel/documenten, dan
@@ -275,7 +275,7 @@ export default function Dashboard() {
           <span className="dash-stat__value">{feed.stats.members}</span>
           <span className="dash-stat__label">Leden</span>
         </div>
-        <div className="dash-stat" onClick={() => navigate(`${basePath}/updates`)} role="button" tabIndex={0}>
+        <div className="dash-stat" onClick={() => navigate(`${basePath}/community?filter=team`)} role="button" tabIndex={0}>
           <i className="fa-solid fa-bullhorn dash-stat__icon" style={{ color: navColor('updates') }} />
           <span className="dash-stat__value">{feed.stats.updates}</span>
           <span className="dash-stat__label">Nieuws</span>
@@ -354,80 +354,82 @@ export default function Dashboard() {
           toch niet afvinken, en het leidt af van waar de demo over gaat. */}
       {!readOnly && <MemberWelcome />}
 
-      {/* Activity feed grid */}
-      <div className="dash-feed">
-        {/* Next event */}
+      {/* What is going on: the same rows as on the board and Events, each group
+          under a plain grey heading. A row opens the item, a heading its page. */}
+      <div className="dash-list">
         {feed.nextEvent && (
-          <div className="dash-card dash-card--event" onClick={() => navigate(`${basePath}/events?open=${feed.nextEvent.id}`)} role="button" tabIndex={0}>
-            <div className="dash-card__content">
-              <span className="dash-card__label"><i className="fa-solid fa-calendar-check" style={{ color: navColor('events') }} /> Eerstvolgende event</span>
-              <h3 className="dash-card__title">{feed.nextEvent.title}</h3>
-              <span className="dash-card__meta">
-                {(() => {
-                  const d = new Date(feed.nextEvent.date)
-                  return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]} · ${d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}`
-                })()}
-                {feed.nextEvent.location && ` · ${feed.nextEvent.location}`}
+          <section className="dash-list__sec">
+            <button type="button" className="dash-list__head" onClick={() => navigate(`${basePath}/events`)}>
+              Binnenkort <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+            </button>
+            <button type="button" className="feed-event dash-list__row" onClick={() => navigate(`${basePath}/events?open=${feed.nextEvent.id}`)}>
+              <DateBlock date={feed.nextEvent.date} />
+              <span className="feed-event__body">
+                <strong>{feed.nextEvent.title}</strong>
+                <span>
+                  {new Date(feed.nextEvent.date).toLocaleDateString('nl-NL', { weekday: 'short' })} {new Date(feed.nextEvent.date).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}
+                  {feed.nextEvent.location ? ` · ${feed.nextEvent.location.split(',')[0].trim()}` : ''}
+                </span>
               </span>
-            </div>
-            <i className="fa-solid fa-arrow-right dash-card__arrow" />
-          </div>
+              <i className="fa-solid fa-chevron-right feed-event__chev" aria-hidden="true" />
+            </button>
+          </section>
         )}
 
-        {/* Latest update */}
         {feed.latestUpdate && (
-          <div className="dash-card dash-card--update" onClick={() => navigate(`${basePath}/updates`)} role="button" tabIndex={0}>
-            <div className="dash-card__content">
-              <span className="dash-card__label"><i className="fa-solid fa-bullhorn" style={{ color: navColor('updates') }} /> Laatste nieuws</span>
-              <h3 className="dash-card__title">{feed.latestUpdate.title}</h3>
-              <span className="dash-card__meta">
-                {feed.latestUpdate.author?.full_name} · {timeAgo(feed.latestUpdate.created_at)}
+          <section className="dash-list__sec">
+            <button type="button" className="dash-list__head" onClick={() => navigate(`${basePath}/community?filter=team`)}>
+              Laatste update <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+            </button>
+            <button type="button" className="feed-event dash-list__row" onClick={() => navigate(`${basePath}/community?filter=team&item=${feed.latestUpdate.id}`)}>
+              <span className="dash-list__tile" style={{ '--tile-c': 'var(--accent-blue)' }}><i className="fa-solid fa-bullhorn" aria-hidden="true" /></span>
+              <span className="feed-event__body">
+                <strong>{feed.latestUpdate.title}</strong>
+                <span>{feed.latestUpdate.author?.full_name} · {timeAgo(feed.latestUpdate.created_at)}</span>
               </span>
-            </div>
-            <i className="fa-solid fa-arrow-right dash-card__arrow" />
-          </div>
+              <i className="fa-solid fa-chevron-right feed-event__chev" aria-hidden="true" />
+            </button>
+          </section>
         )}
 
-        {/* Latest prikbord posts */}
         {feed.latestPosts.length > 0 && (
-          <div className="dash-card dash-card--posts" onClick={() => navigate(`${basePath}/community`)} role="button" tabIndex={0}>
-            <div className="dash-card__content">
-              <span className="dash-card__label"><i className="fa-solid fa-thumbtack" style={{ color: navColor('community') }} /> Prikbord</span>
-              <div className="dash-posts-list">
-                {feed.latestPosts.map(p => (
-                  <div key={p.id} className="dash-post-item">
-                    {p.author?.avatar_url
-                      ? <img src={p.author.avatar_url} alt="" className="dash-post-item__avatar" />
-                      : <div className="dash-post-item__avatar dash-post-item__avatar--placeholder">{(p.author?.full_name || 'U')[0]}</div>
-                    }
-                    <span className="dash-post-item__text">{p.text}</span>
-                    {p.tag && <span className="dash-post-item__tag" style={{ color: POST_TAG_COLORS[p.tag]?.color }}>{p.tag}</span>}
-                  </div>
-                ))}
-              </div>
-            </div>
-            <i className="fa-solid fa-arrow-right dash-card__arrow" />
-          </div>
+          <section className="dash-list__sec">
+            <button type="button" className="dash-list__head" onClick={() => navigate(`${basePath}/community`)}>
+              Prikbord <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+            </button>
+            {feed.latestPosts.map(p => (
+              <button key={p.id} type="button" className="dash-list__post" onClick={() => navigate(`${basePath}/community`)}>
+                {p.author?.avatar_url
+                  ? <img src={p.author.avatar_url} alt="" className="dash-list__avatar" />
+                  : <span className="dash-list__avatar dash-list__avatar--placeholder">{(p.author?.full_name || 'U')[0]}</span>}
+                <span className="dash-list__post-body">
+                  <span className="dash-list__post-text">{p.text}</span>
+                  <span className="dash-list__post-meta">{p.author?.full_name}{p.tag ? ` · ${p.tag}` : ''}</span>
+                </span>
+              </button>
+            ))}
+          </section>
         )}
 
-        {/* New members */}
         {feed.newMembers.length > 0 && (
-          <div className="dash-card dash-card--members" onClick={() => navigate(`${basePath}/members`)} role="button" tabIndex={0}>
-            <div className="dash-card__content">
-              <span className="dash-card__label"><i className="fa-solid fa-users" style={{ color: navColor('members') }} /> Nieuwste leden</span>
-              <div className="dash-members-avatars">
-                {feed.newMembers.slice(0, 8).map(m => (
+          <section className="dash-list__sec">
+            <button type="button" className="dash-list__head" onClick={() => navigate(`${basePath}/members`)}>
+              Nieuwste leden <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+            </button>
+            <button type="button" className="dash-list__members" onClick={() => navigate(`${basePath}/members`)}>
+              <span className="dash-list__stack">
+                {feed.newMembers.slice(0, 6).map(m => (
                   m.profile?.avatar_url
-                    ? <img key={m.id} src={m.profile.avatar_url} alt={m.profile.full_name} className="dash-member-avatar" title={m.profile.full_name} />
-                    : <div key={m.id} className="dash-member-avatar dash-member-avatar--placeholder" title={m.profile?.full_name}>{(m.profile?.full_name || '?')[0]}</div>
+                    ? <img key={m.id} src={m.profile.avatar_url} alt="" className="dash-list__avatar" title={m.profile.full_name} />
+                    : <span key={m.id} className="dash-list__avatar dash-list__avatar--placeholder" title={m.profile?.full_name}>{(m.profile?.full_name || '?')[0]}</span>
                 ))}
-                {feed.newMembers.length > 8 && (
-                  <div className="dash-member-avatar dash-member-avatar--more">+{feed.newMembers.length - 8}</div>
-                )}
-              </div>
-            </div>
-            <i className="fa-solid fa-arrow-right dash-card__arrow" />
-          </div>
+              </span>
+              <span className="dash-list__members-text">
+                {feed.newMembers.slice(0, 2).map(m => (m.profile?.full_name || '').split(' ')[0]).filter(Boolean).join(', ')}
+                {feed.newMembers.length > 2 ? ` en ${feed.newMembers.length - 2} anderen` : ''}
+              </span>
+            </button>
+          </section>
         )}
       </div>
 

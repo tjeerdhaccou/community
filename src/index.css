@@ -12721,3 +12721,36 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .feed-card__time { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .feed-card__group i { font-size: var(--fs-12); }
 .feed-card__tag { flex: none; }
+
+/* ===== Dashboard list =====
+   The blocks under the week use the same rows as the board and Events: a grey
+   heading that opens the page, then rows with a date or icon tile. */
+.dash-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.dash-list__sec { display: flex; flex-direction: column; }
+.dash-list__head {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  margin: 14px 0 2px; padding: 4px 4px; border: none; background: none; cursor: pointer; font-family: inherit;
+  font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary);
+}
+.dash-list__head i { font-size: var(--fs-11); }
+.dash-list__row { border-bottom: none; }
+.dash-list__tile {
+  flex: none; width: 52px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--tile-c, var(--accent-blue)) 12%, var(--bg-surface)); color: var(--tile-c, var(--accent-blue)); font-size: 20px;
+}
+.dash-list__post, .dash-list__members {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 4px; border: none; background: none; cursor: pointer;
+  font-family: inherit; color: inherit; text-align: left;
+}
+.dash-list__avatar {
+  width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-14); font-weight: var(--weight-bold);
+}
+.dash-list__avatar--placeholder { background: var(--bg-hover); color: var(--text-tertiary); }
+.dash-list__post-body { display: flex; flex-direction: column; min-width: 0; }
+.dash-list__post-text { font-size: var(--type-text); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-list__post-meta { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.dash-list__stack { display: flex; flex: none; }
+.dash-list__stack .dash-list__avatar { border: 2px solid var(--bg-surface); margin-left: -8px; }
+.dash-list__stack .dash-list__avatar:first-child { margin-left: 0; }
+.dash-list__members-text { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); min-width: 0; }
