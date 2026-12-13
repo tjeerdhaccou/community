@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
 import { usePosts } from '../hooks/usePosts'
+import { useUpdates } from '../hooks/useUpdates'
 import { useWorkgroups } from '../hooks/useWorkgroups'
 import { useEvents } from '../hooks/useEvents'
 import { markSeen } from '../hooks/useUnreadIndicators'
@@ -11,32 +12,72 @@ import { promptDemoSignup } from '../lib/demo'
 import PostCard from '../components/PostCard'
 import PostModal from '../components/PostModal'
 import PostDetail from '../components/PostDetail'
+import UpdateCard from '../components/UpdateCard'
+import UpdateModal from '../components/UpdateModal'
+import UpdateDetail from '../components/UpdateDetail'
+import { useToast } from '../components/Toast'
 import ConfirmModal from '../components/ConfirmModal'
 
 import { POST_TAGS } from '../lib/constants'
 import CollapsibleTagFilter from '../components/CollapsibleTagFilter'
-const FILTER_TAGS = ['Alles', ...POST_TAGS]
+const TEAM = 'Van het team'
 
 export default function Community() {
-  const { project, role, readOnly, featureEnabled } = useProject()
+  const { project, role, readOnly, featureEnabled, basePath } = useProject()
   const { profile } = useAuth()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const [searchParams, setSearchParams] = useSearchParams()
+  // One page for everything that is posted: messages from members (posts) and
+  // from the project team (updates, shown as "Van het team"), plus a card for a
+  // new event. The two keep their own tables, rights and windows; this page only
+  // shows them in one list. Either module can be off, and an advisor sees team
+  // messages only.
+  const boardOn = featureEnabled('board') && canDo(role, 'read_board') && role !== 'professional'
+  const teamOn = featureEnabled('updates')
+  const canPost = boardOn && canDo(role, 'post_on_board') && !readOnly
+  const canPublish = teamOn && canDo(role, 'publish_update') && !readOnly
+  const teamApi = useUpdates()
+  const { upcoming: upcomingEvents } = useEvents()
   const { posts, loading, createPost, toggleLike, toggleReaction, toggleFollow, votePoll, deletePost, updatePost, togglePin } = usePosts()
   // In de demo zijn schrijfacties read-only: toon in plaats daarvan de prompt.
   const guard = (fn) => readOnly ? () => promptDemoSignup() : fn
   const { myWorkgroups } = useWorkgroups()
-  const [activeTag, setActiveTag] = useState('Alles')
+  const [activeTag, setActiveTag] = useState(() => (searchParams.get('filter') === 'team' && teamOn ? TEAM : 'Alles'))
   const [modalOpen, setModalOpen] = useState(false)
+  const [composeAs, setComposeAs] = useState('post') // 'post' | 'team'
+  const [editingUpdate, setEditingUpdate] = useState(null)
+  const [selectedUpdateId, setSelectedUpdateId] = useState(null)
+  const [confirmDeleteUpdate, setConfirmDeleteUpdate] = useState(null)
   const [editPost, setEditPost] = useState(null) // post object for editing
   const [selectedPostId, setSelectedPostId] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null) // postId to delete
   const selectedPost = posts.find(p => p.id === selectedPostId) || null
   const isModerator = canDo(role, 'moderate_board')
 
-  const filtered = activeTag === 'Alles'
-    ? posts
-    : activeTag.startsWith('wg:')
-      ? posts.filter(p => p.workgroup_id === activeTag.slice(3))
-      : posts.filter(p => p.tag === activeTag)
+  const boardPosts = boardOn ? posts : []
+  // An advisor only sees team messages that are public.
+  const teamPosts = !teamOn ? [] : role === 'professional' ? teamApi.updates.filter(u => u.is_public) : teamApi.updates
+  const eventCards = featureEnabled('events')
+    ? upcomingEvents.filter(e => !e.visibility || e.visibility === 'public' || canDo(role, 'view_events'))
+    : []
+  const selectedUpdate = teamPosts.find(u => u.id === selectedUpdateId) || null
+
+  const items = (activeTag === 'Alles'
+    ? [
+        ...boardPosts.map(p => ({ kind: 'post', key: `p${p.id}`, at: p.created_at, pinned: !!p.is_pinned, post: p })),
+        ...teamPosts.map(u => ({ kind: 'team', key: `u${u.id}`, at: u.created_at, pinned: !!u.is_pinned, update: u })),
+        ...eventCards.map(e => ({ kind: 'event', key: `e${e.id}`, at: e.created_at || e.date, pinned: false, event: e })),
+      ]
+    : activeTag === TEAM
+      ? teamPosts.map(u => ({ kind: 'team', key: `u${u.id}`, at: u.created_at, pinned: !!u.is_pinned, update: u }))
+      : (activeTag.startsWith('wg:')
+          ? boardPosts.filter(p => p.workgroup_id === activeTag.slice(3))
+          : boardPosts.filter(p => p.tag === activeTag)
+        ).map(p => ({ kind: 'post', key: `p${p.id}`, at: p.created_at, pinned: !!p.is_pinned, post: p }))
+  ).sort((a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : (b.at || '').localeCompare(a.at || '')))
+  const listLoading = (boardOn && loading) || (teamOn && teamApi.loading)
+  const filterTags = ['Alles', ...(teamOn ? [TEAM] : []), ...(boardOn ? POST_TAGS : [])]
 
   const isGroupFilter = activeTag.startsWith('wg:')
   const activeFilterLabel = isGroupFilter
@@ -47,15 +88,26 @@ export default function Community() {
   // een nieuwe post bij komt terwijl die hier is — voorkomt dat een dot in
   // de sidebar verschijnt voor je eigen net-geposte bericht.
   useEffect(() => {
-    if (project?.id) markSeen(project.id, 'board')
-  }, [project?.id, posts.length])
+    if (!project?.id) return
+    if (boardOn) markSeen(project.id, 'board')
+    if (teamOn) markSeen(project.id, 'updates')
+  }, [project?.id, posts.length, teamApi.updates.length, boardOn, teamOn])
+
+  // Deep link: ?item=<id> (search, notifications, the old /updates address) opens a team message.
+  useEffect(() => {
+    const itemId = searchParams.get('item')
+    if (!itemId || teamApi.loading) return
+    if (teamApi.updates.some(u => u.id === itemId)) setSelectedUpdateId(itemId)
+    searchParams.delete('item')
+    setSearchParams(searchParams, { replace: true })
+  }, [searchParams, teamApi.loading, teamApi.updates, setSearchParams])
 
   // Populair: top 3 op interacties. Eerst deze week; is het zo lang stil
   // geweest, dan de afgelopen maand en anders alles. Zo staat de zijkolom er
   // altijd en blijven de berichten op een prettige breedte.
   const engagement = p => p.totalReactions + p.comment_count + p.like_count
   const DAY = 24 * 60 * 60 * 1000
-  const candidates = posts.filter(p => !p.is_pinned)
+  const candidates = boardPosts.filter(p => !p.is_pinned)
   const since = days => candidates.filter(p => Date.now() - new Date(p.created_at).getTime() < days * DAY)
   const [trendingTitle, trendingPool] =
     since(7).length > 0 ? ['Populair deze week', since(7)]
@@ -96,108 +148,139 @@ export default function Community() {
   function closeModal() {
     setModalOpen(false)
     setEditPost(null)
+    setEditingUpdate(null)
   }
+
+  function openComposer() {
+    setEditPost(null)
+    setEditingUpdate(null)
+    setComposeAs(canPost ? 'post' : 'team')
+    setModalOpen(true)
+  }
+
+  function handleEditUpdate(update) {
+    setSelectedUpdateId(null)
+    setEditingUpdate(update)
+    setComposeAs('team')
+    setModalOpen(true)
+  }
+
+  async function handleSaveUpdate(data) {
+    return data.id ? await teamApi.editUpdate(data.id, data) : await teamApi.createUpdate(data)
+  }
+
+  async function handleTogglePinUpdate(update) {
+    try {
+      await teamApi.togglePin(update.id, !!update.is_pinned)
+      toast.success(update.is_pinned ? 'Bericht losgemaakt' : 'Bericht vastgezet')
+    } catch (err) {
+      toast.error(err.message || 'Vastzetten mislukt')
+    }
+  }
+
+  // An admin removes any team message, others only their own.
+  const canDeleteUpdate = (update) => !!update && (role === 'admin' || update.author_id === profile?.id)
+
+  async function doDeleteUpdate() {
+    if (!confirmDeleteUpdate) return
+    try {
+      await teamApi.deleteUpdate(confirmDeleteUpdate.id)
+      if (selectedUpdateId === confirmDeleteUpdate.id) setSelectedUpdateId(null)
+      toast.success('Bericht verwijderd')
+    } catch (err) {
+      toast.error(err.message || 'Verwijderen mislukt')
+    } finally {
+      setConfirmDeleteUpdate(null)
+    }
+  }
+
+  // Who may post both ways chooses in the window itself.
+  const composeSwitch = canPost && canPublish && !editPost && !editingUpdate ? (
+    <div className="compose-switch" role="tablist" aria-label="Hoe plaats je dit bericht">
+      {[['post', 'Aan de groep'], ['team', 'Als projectteam']].map(([key, label]) => (
+        <button key={key} type="button" role="tab" aria-selected={composeAs === key}
+          className={`compose-switch__btn ${composeAs === key ? 'compose-switch__btn--on' : ''}`}
+          onClick={() => setComposeAs(key)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  ) : null
 
   return (
     <div className="view-community">
       <div className="view-header">
         <div className="view-header__row">
-          <h1>Prikbord</h1>
-          {canDo(role, 'post_on_board') && !readOnly && (
-            <button className="btn-primary" onClick={() => { setEditPost(null); setModalOpen(true) }}>
+          <h1>{boardOn ? 'Prikbord' : 'Projectnieuws'}</h1>
+          {(canPost || canPublish) && (
+            <button className="btn-primary" onClick={openComposer}>
               <i className="fa-solid fa-plus" /> Nieuw bericht
             </button>
           )}
         </div>
-        <p className="view-header__subtitle view-header__subtitle--uitleg">
-          Praat met je medeleden — stel een vraag, deel een idee of begin een gesprek.
-        </p>
       </div>
 
-      {/* Inline composer prompt */}
-      {canDo(role, 'post_on_board') && !readOnly && (
-        <div className="feed-composer-prompt" onClick={() => { setEditPost(null); setModalOpen(true) }}>
-          {profile?.avatar_url ? (
-            <img src={profile.avatar_url} alt="" className="feed-composer-prompt__avatar" />
-          ) : (
-            <div className="feed-composer-prompt__avatar feed-composer-prompt__avatar--placeholder">
-              {(profile?.full_name || 'U')[0]}
-            </div>
+      {filterTags.length > 1 && (
+        <CollapsibleTagFilter>
+          {filterTags.map(tag => (
+            <button
+              key={tag}
+              className={`tag-filter__pill ${activeTag === tag ? 'tag-filter__pill--active' : ''}`}
+              onClick={() => setActiveTag(tag)}
+            >
+              {tag}
+            </button>
+          ))}
+          {boardOn && myWorkgroups.length > 0 && (
+            <>
+              <span className="tag-filter__divider" aria-hidden="true" />
+              {myWorkgroups.map(wg => (
+                <button
+                  key={wg.id}
+                  className={`tag-filter__pill ${activeTag === `wg:${wg.id}` ? 'tag-filter__pill--active' : ''}`}
+                  onClick={() => setActiveTag(`wg:${wg.id}`)}
+                >
+                  <i className="fa-solid fa-users" style={{ marginRight: '5px', fontSize: 'var(--fs-12)' }} /> {wg.name}
+                </button>
+              ))}
+            </>
           )}
-          <span className="feed-composer-prompt__text">Wat wil je delen met de community?</span>
-          <div className="feed-composer-prompt__actions">
-            <i className="fa-solid fa-image" title="Afbeelding" />
-            <i className="fa-solid fa-square-poll-vertical" title="Peiling" />
-          </div>
-        </div>
+        </CollapsibleTagFilter>
       )}
-
-      {/* Tag filters — geen per-tag teller meer; 'nieuw'-signaal staat nu
-          in de sidebar (zie useUnreadIndicators) en verdwijnt bij bezoek. */}
-      <CollapsibleTagFilter>
-        {FILTER_TAGS.map(tag => (
-          <button
-            key={tag}
-            className={`tag-filter__pill ${activeTag === tag ? 'tag-filter__pill--active' : ''}`}
-            onClick={() => setActiveTag(tag)}
-          >
-            {tag}
-          </button>
-        ))}
-        {myWorkgroups.length > 0 && (
-          <>
-            <span className="tag-filter__divider" aria-hidden="true" />
-            {myWorkgroups.map(wg => (
-              <button
-                key={wg.id}
-                className={`tag-filter__pill ${activeTag === `wg:${wg.id}` ? 'tag-filter__pill--active' : ''}`}
-                onClick={() => setActiveTag(`wg:${wg.id}`)}
-              >
-                <i className="fa-solid fa-users" style={{ marginRight: '5px', fontSize: 'var(--fs-12)' }} /> {wg.name}
-              </button>
-            ))}
-          </>
-        )}
-      </CollapsibleTagFilter>
 
       <div className="feed-layout">
         {/* Main feed — single column */}
         <div className="feed-main">
-          {loading ? (
+          {listLoading ? (
             <div className="loading-inline"><p>Berichten laden...</p></div>
-          ) : filtered.length === 0 ? (
+          ) : items.length === 0 ? (
             <div className="feed-empty">
               <div className="feed-empty__icon">
                 <i className="fa-solid fa-thumbtack" />
               </div>
               <h3>
                 {activeTag === 'Alles'
-                  ? 'Het prikbord is nog leeg'
-                  : isGroupFilter
-                    ? `Nog geen berichten in ${activeFilterLabel}`
-                    : `Nog geen berichten met tag "${activeFilterLabel}"`
+                  ? 'Hier staat nog niets'
+                  : activeTag === TEAM
+                    ? 'Nog geen berichten van het projectteam'
+                    : isGroupFilter
+                      ? `Nog geen berichten in ${activeFilterLabel}`
+                      : `Nog geen berichten met tag "${activeFilterLabel}"`
                 }
               </h3>
-              <p>
-                {activeTag === 'Alles'
-                  ? 'Deel een vraag, idee of nieuwtje met de community.'
-                  : isGroupFilter
-                    ? 'Wees de eerste die iets deelt met deze groep!'
-                    : 'Wees de eerste die iets deelt in deze categorie!'
-                }
-              </p>
-              {canDo(role, 'post_on_board') && !readOnly && (
-                <button className="btn-primary" onClick={() => setModalOpen(true)}>
+              {canPost && activeTag !== TEAM && <p>Deel een vraag, idee of nieuwtje met de groep.</p>}
+              {(canPost || canPublish) && (
+                <button className="btn-primary" onClick={openComposer}>
                   <i className="fa-solid fa-pen" /> Eerste bericht plaatsen
                 </button>
               )}
             </div>
           ) : (
             <div className="feed-list">
-              {filtered.map(post => (
+              {items.map(item => item.kind === 'post' ? (
                 <PostCard
-                  key={post.id}
-                  post={post}
+                  key={item.key}
+                  post={item.post}
                   onReaction={guard(toggleReaction)}
                   onFollow={guard(toggleFollow)}
                   onVotePoll={guard(votePoll)}
@@ -206,8 +289,40 @@ export default function Community() {
                   onPin={togglePin}
                   canModerate={isModerator}
                   currentUserId={profile?.id}
-                  onClick={() => setSelectedPostId(post.id)}
+                  onClick={() => setSelectedPostId(item.post.id)}
                 />
+              ) : item.kind === 'team' ? (
+                <div key={item.key} className="feed-team">
+                  <span className="feed-team__label"><i className="fa-solid fa-bullhorn" aria-hidden="true" /> Van het team</span>
+                  <UpdateCard
+                    update={item.update}
+                    onEdit={canPublish ? handleEditUpdate : undefined}
+                    onTogglePin={canPublish ? handleTogglePinUpdate : undefined}
+                    onReaction={readOnly ? () => promptDemoSignup() : teamApi.toggleReaction}
+                    onClick={() => setSelectedUpdateId(item.update.id)}
+                  />
+                </div>
+              ) : (
+                <button
+                  key={item.key}
+                  type="button"
+                  className="feed-event"
+                  onClick={() => navigate(`${basePath}/events?open=${item.event.id}`)}
+                >
+                  <span className="feed-event__date">
+                    <b>{new Date(item.event.date).getDate()}</b>
+                    <small>{new Date(item.event.date).toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '')}</small>
+                  </span>
+                  <span className="feed-event__body">
+                    <small>Event</small>
+                    <strong>{item.event.title}</strong>
+                    <span>
+                      {new Date(item.event.date).toLocaleDateString('nl-NL', { weekday: 'short' })} {new Date(item.event.date).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}
+                      {item.event.location ? ` · ${item.event.location.split(',')[0].trim()}` : ''}
+                    </span>
+                  </span>
+                  <i className="fa-solid fa-chevron-right feed-event__chev" aria-hidden="true" />
+                </button>
               ))}
             </div>
           )}
@@ -239,15 +354,48 @@ export default function Community() {
               ))}
             </section>
           )}
-          {featureEnabled('events') && <UpcomingEvents />}
         </aside>
       </div>
 
-      {modalOpen && (
+      {modalOpen && composeAs === 'post' && (
         <PostModal
           onSave={handleSave}
           onClose={closeModal}
           editPost={editPost}
+          topSlot={composeSwitch}
+        />
+      )}
+
+      {modalOpen && composeAs === 'team' && (
+        <UpdateModal
+          update={editingUpdate}
+          onSave={handleSaveUpdate}
+          onClose={closeModal}
+          onDelete={canDeleteUpdate(editingUpdate) ? (u) => { closeModal(); setConfirmDeleteUpdate(u) } : undefined}
+          onAddAttachment={teamApi.addAttachment}
+          onRemoveAttachment={teamApi.removeAttachment}
+          topSlot={composeSwitch}
+        />
+      )}
+
+      {selectedUpdate && (
+        <UpdateDetail
+          update={selectedUpdate}
+          onClose={() => setSelectedUpdateId(null)}
+          onEdit={handleEditUpdate}
+          onTogglePin={canPublish ? handleTogglePinUpdate : undefined}
+          onReaction={readOnly ? () => promptDemoSignup() : teamApi.toggleReaction}
+          canEdit={canPublish}
+        />
+      )}
+
+      {confirmDeleteUpdate && (
+        <ConfirmModal
+          message={`Weet je zeker dat je het bericht "${confirmDeleteUpdate.title}" wilt verwijderen? Bijlagen en reacties worden ook verwijderd. Dit kan niet ongedaan worden gemaakt.`}
+          confirmLabel="Verwijderen"
+          danger
+          onConfirm={doDeleteUpdate}
+          onCancel={() => setConfirmDeleteUpdate(null)}
         />
       )}
 
@@ -276,42 +424,5 @@ export default function Community() {
         />
       )}
     </div>
-  )
-}
-
-// Eerstvolgende events in de zijkolom van het prikbord.
-function UpcomingEvents() {
-  const { role, basePath } = useProject()
-  const { upcoming } = useEvents()
-  const navigate = useNavigate()
-
-  const visible = upcoming
-    .filter(e => !e.visibility || e.visibility === 'public' || canDo(role, 'view_events'))
-    .slice(0, 3)
-  if (visible.length === 0) return null
-
-  return (
-    <section className="feed-sidebar__section">
-      <h3 className="feed-sidebar__title">
-        <i className="fa-solid fa-calendar-day" /> Binnenkort
-      </h3>
-      {visible.map(e => (
-        <div
-          key={e.id}
-          className="feed-trending-item"
-          onClick={() => navigate(`${basePath}/events?open=${e.id}`)}
-          role="button"
-          tabIndex={0}
-        >
-          <div className="feed-trending-item__content">
-            <p className="feed-trending-item__text">{e.title}</p>
-            <span className="feed-trending-item__meta">
-              {new Date(e.date).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' })}
-              {e.location ? ` · ${e.location.split(',')[0].trim()}` : ''}
-            </span>
-          </div>
-        </div>
-      ))}
-    </section>
   )
 }

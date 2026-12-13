@@ -25,8 +25,14 @@ export const NAV_SECTIONS = [
   {
     label: 'Actueel',
     items: [
-      { to: 'updates', icon: 'fa-solid fa-bullhorn', color: 'var(--clean-today, #F4B400)', bubble: 'coral', label: 'Projectnieuws', shortLabel: 'Nieuws', feature: 'updates' },
-      { to: 'community', icon: 'fa-solid fa-thumbtack', color: 'var(--nav-prikbord, #F09020)', bubble: 'green', label: 'Prikbord', action: 'read_board', membersOnly: true, feature: 'board' },
+      // One page for member posts (board) and messages from the project team
+      // (updates). Shown when either module is on; someone who cannot read the
+      // board (an advisor) gets team messages only, and the item says so.
+      {
+        to: 'community', icon: 'fa-solid fa-thumbtack', color: 'var(--nav-prikbord, #F09020)', bubble: 'green', label: 'Prikbord',
+        visible: (ctx) => canReadBoard(ctx) || ctx.featureEnabled('updates'),
+        labelFor: (ctx) => (canReadBoard(ctx) ? 'Prikbord' : 'Projectnieuws'),
+      },
       { to: 'events', icon: 'fa-solid fa-calendar-check', color: 'var(--clean-upcoming, #F09020)', bubble: 'amber', label: 'Events', feature: 'events' },
     ]
   },
@@ -79,9 +85,11 @@ export const ACCOUNT_ITEM = { to: 'profile', icon: 'fa-solid fa-circle-user', co
  * eerste vier zichtbare items komen in de balk, de rest onder "Meer". Chat
  * staat hoog: dat is waar leden het vaakst terugkomen.
  */
-export const MOBILE_PRIMARY_ORDER = ['', 'chat', 'updates', 'community', 'events', 'mijn-dossier', 'members']
+export const MOBILE_PRIMARY_ORDER = ['', 'chat', 'community', 'events', 'mijn-dossier', 'members']
 
 /** Zelfde regels als de sidebar: rol, professional-only, admin-only, module-toggles, custom `visible`. */
+const canReadBoard = (ctx) => ctx.featureEnabled('board') && canDo(ctx.role, 'read_board') && ctx.role !== 'professional'
+
 /** The item with its label for this user (labelFor), otherwise unchanged. */
 export function resolveNavItem(item, ctx) {
   return item.labelFor ? { ...item, label: item.labelFor(ctx) } : item

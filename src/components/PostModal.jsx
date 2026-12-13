@@ -8,7 +8,7 @@ import ImageCropper from './ImageCropper'
 
 const GUEST_TAG = 'Even voorstellen'
 
-export default function PostModal({ onSave, onClose, editPost }) {
+export default function PostModal({ onSave, onClose, editPost, topSlot = null }) {
   const { role } = useProject()
   const { myWorkgroups } = useWorkgroups()
   const isGuest = role === 'guest'
@@ -96,6 +96,7 @@ export default function PostModal({ onSave, onClose, editPost }) {
             <i className="fa-solid fa-xmark" />
           </button>
         </div>
+        {topSlot}
 
         <form onSubmit={handleSubmit} className="modal-form">
           {/* Guests: helper-tekst */}

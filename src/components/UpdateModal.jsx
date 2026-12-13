@@ -22,7 +22,7 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAttachment, onRemoveAttachment }) {
+export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAttachment, onRemoveAttachment, topSlot = null }) {
   const isEdit = !!update?.id
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -157,11 +157,12 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>{isEdit ? 'Nieuwsbericht bewerken' : 'Nieuws plaatsen'}</h2>
+          <h2>{isEdit ? 'Teambericht bewerken' : 'Nieuw bericht'}</h2>
           <button className="modal-close" onClick={onClose} aria-label="Sluiten">
             <i className="fa-solid fa-xmark" />
           </button>
         </div>
+        {topSlot}
 
         <form onSubmit={handleSubmit} className="modal-form">
           <div className="form-group">
@@ -171,7 +172,7 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              placeholder="Titel van het nieuwsbericht"
+              placeholder="Titel van het bericht"
               required
               autoFocus={!isTouchDevice}
             />
