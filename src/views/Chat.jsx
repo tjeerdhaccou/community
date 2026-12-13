@@ -353,14 +353,18 @@ export default function Chat() {
     // geschoven. Zo blijft de kop bovenin en de composer boven het toetsenbord.
     const vv = window.visualViewport
     const root = document.documentElement
+    // In the installed iOS app innerHeight shrinks with the keyboard too, so
+    // compare against the tallest viewport seen instead.
+    let full = 0
     function fit() {
       if (!vv) return
+      full = Math.max(full, vv.height, window.innerHeight)
       root.style.setProperty('--chat-vv-h', `${Math.round(vv.height)}px`)
       root.style.setProperty('--chat-vv-top', `${Math.round(vv.offsetTop)}px`)
       root.style.setProperty('--chat-vv-left', `${Math.round(vv.offsetLeft)}px`)
       root.style.setProperty('--chat-vv-w', `${Math.round(vv.width)}px`)
       // Toetsenbord open: het zichtbare deel is flink kleiner dan het venster.
-      document.body.classList.toggle('chat-kb-open', vv.height < window.innerHeight - 120)
+      document.body.classList.toggle('chat-kb-open', vv.height < full - 120)
       const el = bodyRef.current
       if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 200) el.scrollTop = el.scrollHeight
     }
