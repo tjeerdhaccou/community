@@ -1496,3 +1496,16 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   --tag-purple-bg: var(--fris-tag-purple-bg); --tag-purple-text: var(--fris-tag-purple-text);
   --tag-yellow-bg: var(--fris-tag-yellow-bg); --tag-yellow-text: var(--fris-tag-yellow-text);
 }
+
+/* Full colors for icons and colored circles (accentColor in lib/constants.js),
+   such as the notification icons: the same bright colors as the menu icons. */
+[data-look="fris"] {
+  --fris-accent-blue:   #2341FF;
+  --fris-accent-green:  #14C964;
+  --fris-accent-orange: #FF8A00;
+  --fris-accent-pink:   #FF2D78;
+  --fris-accent-yellow: #FFB800;
+  --fris-accent-purple: #8A3FFC;
+  --fris-accent-grey:   #8E93A3;
+}
+[data-look="fris"][data-theme="dark"] { --fris-accent-blue: #6B80FF; }

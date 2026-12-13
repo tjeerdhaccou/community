@@ -54,6 +54,14 @@ const TAG_HUE = {
   '#9ba1b0': 'grey',
 }
 
+// A Clean color as a full color (icons, colored circles). A look can swap each hue
+// for its own (fris: the bright menu colors, --fris-accent-<hue>).
+export function accentColor(hex) {
+  const c = hex || '#9ba1b0'
+  const hue = TAG_HUE[c.toLowerCase()]
+  return hue ? `var(--fris-accent-${hue}, ${c})` : c
+}
+
 export function tagStyle(hex) {
   const c = hex || '#9ba1b0'
   const hue = TAG_HUE[c.toLowerCase()]
