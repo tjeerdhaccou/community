@@ -84,7 +84,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
   })
 
   const inviteButton = canDo(role, 'invite_members') && (
-    <button className="btn-primary" onClick={() => setShowInvite(true)}>
+    <button className="btn-primary" onClick={() => setShowInvite(true)} aria-label="Uitnodigen">
       <i className="fa-solid fa-user-plus" /> Uitnodigen
     </button>
   )
