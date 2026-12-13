@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useGuardedNavigate } from '../lib/unsaved'
 import { useAuth } from '../contexts/AuthContext'
 import { useProject } from '../contexts/ProjectContext'
 import { signOut } from '../lib/auth'
@@ -10,7 +11,8 @@ import { NAV_SECTIONS, isNavItemVisible, resolveNavItem } from '../lib/navigatio
 export default function Sidebar() {
   const { profile, isOrgAdmin, primaryOrgId, primaryOrgSlug } = useAuth()
   const { project, role, basePath, featureEnabled, onboardingActive } = useProject()
-  const navigate = useNavigate()
+  // Asks first when the open page has changes that are not saved.
+  const navigate = useGuardedNavigate()
   const location = useLocation()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [openSections, setOpenSections] = useState({})

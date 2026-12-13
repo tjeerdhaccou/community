@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
+import { useUnsavedChanges } from '../lib/unsaved'
 import { useProject } from '../contexts/ProjectContext'
 import { supabase } from '../lib/supabase'
 import { uploadImage } from '../lib/storage'
@@ -39,6 +40,7 @@ export default function Settings() {
   const [publicDescription, setPublicDescription] = useState('')
   const [publicContactEmail, setPublicContactEmail] = useState('')
   const [saving, setSaving] = useState(false)
+  const [loadTick, setLoadTick] = useState(0) // raised when the fields are filled from the database
   const [saved, setSaved] = useState(false)
   const { questions, addQuestion, updateQuestion, deleteQuestion, reorderQuestions } = useIntakeQuestions(project?.id)
 
@@ -64,6 +66,7 @@ export default function Settings() {
       setSlug(project.slug || '')
       setPublicDescription(project.public_description || '')
       setPublicContactEmail(project.public_contact_email || '')
+      setLoadTick(t => t + 1)
     }
   }, [project])
 
@@ -143,11 +146,16 @@ export default function Settings() {
   const accentInvalid = !!appAccent && !parseHex(appAccent)
   const structureInvalid = !!appStructure && !parseHex(appStructure)
 
-  async function handleSave(e) {
+  function handleSave(e) {
     e.preventDefault()
+    saveSettings()
+  }
+
+  // Resolves to true when the settings were stored (also used by the unsaved-changes question).
+  async function saveSettings() {
     if (isLightProject && (accentInvalid || structureInvalid)) {
       alert('Een van de kleuren is geen geldige hexkleur, bijvoorbeeld #2F6BFF.')
-      return
+      return false
     }
     setSaving(true)
     setSaved(false)
@@ -183,9 +191,17 @@ export default function Settings() {
       setTimeout(() => setSaved(false), 3000)
       // Nieuwe stand doorgeven aan de rest van de app (kleuren, sidebar, Aan de slag).
       await refreshProject()
+      setLoadTick(t => t + 1) // what is on screen is now what is stored
     }
     setSaving(false)
+    return !error
   }
+
+  useUnsavedChanges(
+    { name, tagline, location, description, primaryColor, accentColor, appAccent, appStructure, logoUrl, coverImageUrl, intakeEnabled, intakeIntro, inviteIntro, isPublic, slug, publicDescription, publicContactEmail },
+    loadTick,
+    saveSettings,
+  )
 
   if (projectLoading) return <div className="loading-inline"><p>Laden...</p></div>
 

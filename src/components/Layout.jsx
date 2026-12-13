@@ -9,6 +9,7 @@ import ModalScrollLock from './ModalScrollLock'
 import DemoBanner from './DemoBanner'
 import { useTheme } from '../contexts/ThemeContext'
 import { useProject } from '../contexts/ProjectContext'
+import { UnsavedProvider } from '../lib/unsaved'
 
 // Alleen demobezoekers krijgen de rondleiding; de rest laadt de code niet.
 const DemoTour = lazy(() => import('./DemoTour'))
@@ -31,6 +32,7 @@ function ThemeToggle() {
 export default function Layout() {
   const { readOnly, featureEnabled } = useProject()
   return (
+    <UnsavedProvider>
     <div className={`app-layout ${readOnly ? 'app-layout--demo' : ''}`}>
       <a href="#main-content" className="skip-link">Ga naar inhoud</a>
       <Sidebar />
@@ -56,5 +58,6 @@ export default function Layout() {
       {readOnly && <Suspense fallback={null}><DemoTour /></Suspense>}
       <ModalScrollLock />
     </div>
+    </UnsavedProvider>
   )
 }

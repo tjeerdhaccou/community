@@ -576,7 +576,7 @@ export default function Chat() {
       <button
         key={t.id}
         type="button"
-        className={`chat-conv ${t.id === selectedId ? 'chat-conv--active' : ''} ${t.muted ? 'chat-conv--muted' : ''}`}
+        className={`chat-conv ${t.id === selectedId ? 'chat-conv--active' : ''} ${t.muted ? 'chat-conv--muted' : ''} ${t.unread > 0 ? 'chat-conv--unread' : ''}`}
         title={rail ? t.title : undefined}
         aria-label={rail ? `${t.title}${t.unread > 0 ? `, ${t.unread} ongelezen` : ''}` : undefined}
         data-tour={t.kind === 'group' ? 'chat-group' : undefined}
