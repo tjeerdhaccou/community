@@ -36,6 +36,7 @@ export default function Profile() {
   const [avatarPreview, setAvatarPreview] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const [photoNote, setPhotoNote] = useState('')
   const [saving, setSaving] = useState(false)
   const [loadTick, setLoadTick] = useState(0) // raised when the fields are filled from the database
   const [saved, setSaved] = useState(false)
@@ -107,18 +108,26 @@ export default function Profile() {
     }
   }
 
+  // Several photos at once; only as many as still fit in the six places.
   async function handleGalleryPhoto(e) {
-    const file = e.target.files?.[0]
-    if (!file || photoUrls.length >= 6) return
+    const files = Array.from(e.target.files || [])
+    if (photoRef.current) photoRef.current.value = ''
+    const room = 6 - photoUrls.length
+    if (!files.length || room <= 0) return
+    const take = files.slice(0, room)
+    setPhotoNote(files.length > room ? `Er passen er nog ${room}, dus de eerste ${room} zijn toegevoegd.` : '')
     setUploadingPhoto(true)
     try {
-      const url = await uploadImage(file)
-      setPhotoUrls(prev => [...prev, url])
-    } catch (err) {
-      console.error('Gallery photo upload failed:', err)
+      const results = await Promise.allSettled(take.map((f) => uploadImage(f)))
+      const urls = results.filter((r) => r.status === 'fulfilled').map((r) => r.value)
+      const failed = results.length - urls.length
+      if (failed) {
+        console.error('Gallery photo upload failed:', results.find((r) => r.status === 'rejected')?.reason)
+        setPhotoNote(failed === 1 ? 'Eén foto kon niet worden geüpload. Probeer hem opnieuw.' : `${failed} foto's konden niet worden geüpload. Probeer ze opnieuw.`)
+      }
+      if (urls.length) setPhotoUrls((prev) => [...prev, ...urls].slice(0, 6))
     } finally {
       setUploadingPhoto(false)
-      if (photoRef.current) photoRef.current.value = ''
     }
   }
 
@@ -330,7 +339,8 @@ export default function Profile() {
                 </button>
               )}
             </div>
-            <input ref={photoRef} type="file" accept="image/*" onChange={handleGalleryPhoto} style={{ display: 'none' }} />
+            <input ref={photoRef} type="file" accept="image/*" multiple onChange={handleGalleryPhoto} style={{ display: 'none' }} />
+            {photoNote && <p className="form-hint profile-photo-note">{photoNote}</p>}
           </div>
         </div>
 
