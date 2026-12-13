@@ -8,7 +8,7 @@ import { useWorkgroups } from '../hooks/useWorkgroups'
 import useIntakeResponses from '../hooks/useIntakeResponses'
 import useIntakeQuestions from '../hooks/useIntakeQuestions'
 import { canDo } from '../lib/permissions'
-import { ROLE_LABELS, ROLE_COLORS, PROFESSIONAL_LABELS, PROFESSIONAL_COLORS, FUNNEL_LABELS, FUNNEL_COLORS, tagStyle, funnelStyle } from '../lib/constants'
+import { ROLE_LABELS, ROLE_COLORS, PROFESSIONAL_LABELS, PROFESSIONAL_COLORS, FUNNEL_LABELS, tagStyle } from '../lib/constants'
 import { getIntakeUrl, getProjectBaseUrl } from '../lib/subdomain'
 import CollapsibleTagFilter from '../components/CollapsibleTagFilter'
 import MemberProfile from '../components/MemberProfile'
@@ -17,7 +17,6 @@ import IntakeResponseDetail from '../components/IntakeResponseDetail'
 import { useUnreviewedMemberUploads } from '../hooks/useUnreviewedMemberUploads'
 import LightQuotaBanner from '../components/LightQuotaBanner'
 
-const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000
 
 export default function Members({ embedded = false, actionsEl = null }) {
   const { project, role } = useProject()
@@ -546,11 +545,18 @@ function MemberRow({ membership, isMe, onClick, showFunnel, commissies = [], has
   const roleColor = ROLE_COLORS[membership.role] || '#9ba1b0'
   const proLabel = PROFESSIONAL_LABELS[p?.professional_type]
   const proColor = PROFESSIONAL_COLORS[p?.professional_type]
-  const isNew = Date.now() - new Date(membership.joined_at).getTime() < FOURTEEN_DAYS
-  const funnelColor = FUNNEL_COLORS[membership.funnel_stage]
   const funnelLabel = FUNNEL_LABELS[membership.funnel_stage]
-  // Tweede regel: bedrijf en commissies, gescheiden door een punt.
-  const meta = [p?.company, ...commissies.map(c => c.name)].filter(Boolean).join(' · ')
+  // At most one label: the kind of adviser, or the role when it is not the
+  // ordinary "Lid". Everything else goes into the grey line under the name:
+  // for admins the status (when it is past "Nieuw"), then company and groups.
+  const label = proLabel
+    ? { text: proLabel, style: tagStyle(proColor) }
+    : membership.role !== 'member' ? { text: ROLE_LABELS[membership.role], style: tagStyle(roleColor) } : null
+  const meta = [
+    showFunnel && membership.funnel_stage !== 'nieuw' ? funnelLabel : null,
+    p?.company,
+    ...commissies.map(c => c.name),
+  ].filter(Boolean).join(' · ')
 
   return (
     <div
@@ -580,14 +586,11 @@ function MemberRow({ membership, isMe, onClick, showFunnel, commissies = [], has
           {meta && <span className="member-row__meta">{meta}</span>}
         </div>
       </div>
-      <div className="member-row__right member-row__right--badges">
-        <span className="invite-role-badge" style={tagStyle(roleColor)}>{ROLE_LABELS[membership.role]}</span>
-        {proLabel && <span className="invite-role-badge" style={tagStyle(proColor)}>{proLabel}</span>}
-        {showFunnel && funnelLabel && membership.funnel_stage !== 'nieuw' && (
-          <span className="invite-role-badge" style={tagStyle(funnelColor)}>{funnelLabel}</span>
-        )}
-        {isNew && <span className="invite-role-badge member-card__badge--new">Nieuw</span>}
-      </div>
+      {label && (
+        <div className="member-row__right member-row__right--badges">
+          <span className="invite-role-badge" style={label.style}>{label.text}</span>
+        </div>
+      )}
     </div>
   )
 }
