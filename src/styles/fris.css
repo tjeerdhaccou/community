@@ -1427,3 +1427,19 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 [data-look="fris"] .main-content :is(.feed-event, .dash-list__post, .dash-list__members, .fris-week__row) {
   width: calc(100% + 2 * var(--row-inset)); max-width: none; box-sizing: border-box;
 }
+
+/* Search fields with an icon (.chat-search) inside a form, such as the member picker
+   in Nieuwe groep: the generic form-field style above would give the input its own
+   grey pill inside the field. The wrapper is the field, the input stays bare. */
+[data-look="fris"] .chat-search input,
+[data-look="fris"] .chat-search input:hover,
+[data-look="fris"] .chat-search input:focus {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+[data-look="fris"] .chat-search:focus-within { box-shadow: 0 0 0 2px var(--border-subtle); }
+/* In a window the search field has the same height and inner space as the other fields. */
+[data-look="fris"] .chat-search--modal { height: 48px; padding: 0 18px; gap: 10px; }
