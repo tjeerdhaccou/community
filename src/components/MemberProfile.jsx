@@ -339,7 +339,9 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
                       {showRoleMenu && createPortal(
                         <div ref={roleMenuRef} className="member-profile__role-menu member-profile__role-menu--portal" style={(() => {
                           const r = roleBtnRef.current?.getBoundingClientRect()
-                          return r ? { top: r.bottom + 4, left: r.left } : {}
+                          // The button sits at the right edge, so the menu hangs from its
+                          // right side: opening to the right ran off a phone screen.
+                          return r ? { top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) } : {}
                         })()}>
                           {ROLES.filter(r => r !== 'guest' && r !== role && (r !== 'admin' || canAssignAdminRole)).map(r => (
                             <button key={r} onClick={() => handleRoleChange(r)}>
