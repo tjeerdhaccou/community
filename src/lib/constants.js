@@ -325,6 +325,7 @@ export function timeAgo(dateStr) {
   if (diff < 60) return 'Zojuist'
   if (diff < 3600) return `${Math.floor(diff / 60)} min geleden`
   if (diff < 86400) return `${Math.floor(diff / 3600)} uur geleden`
+  if (diff < 172800) return 'Gisteren'
   if (diff < 604800) return `${Math.floor(diff / 86400)} dagen geleden`
   return new Date(dateStr).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })
 }

@@ -12754,3 +12754,40 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .dash-list__stack .dash-list__avatar { border: 2px solid var(--bg-surface); margin-left: -8px; }
 .dash-list__stack .dash-list__avatar:first-child { margin-left: 0; }
 .dash-list__members-text { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); min-width: 0; }
+
+/* ===== Notifications on the phone: a sheet from the bottom =====
+   Like the forms: it slides up from the bottom edge over a dimmed page, with a
+   close button; tapping the backdrop also closes it. Desktop keeps the dropdown
+   under the bell, without backdrop or close button. */
+.notification-backdrop,
+.notification-dropdown__close { display: none; }
+@media (max-width: 768px) {
+  .notification-backdrop {
+    display: block;
+    position: fixed; inset: 0; z-index: 399;
+    background: rgba(0, 0, 0, 0.4);
+    animation: modal-backdrop-in 320ms ease-out backwards;
+  }
+  .notification-bell .notification-dropdown,
+  .main-topbar .notification-dropdown {
+    position: fixed; z-index: 400;
+    top: auto; bottom: 0; left: 0; right: 0;
+    width: auto; max-height: 76dvh;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: modal-slide-up 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .notification-dropdown__header { gap: 12px; }
+  .notification-dropdown__header h3 { margin-right: auto; font-size: var(--type-title); }
+  .notification-dropdown__close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; flex-shrink: 0;
+    border: none; border-radius: 999px;
+    background: var(--bg-hover); color: var(--text-secondary);
+    font-size: 16px; cursor: pointer;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .notification-backdrop, .notification-dropdown { animation: none; }
+}

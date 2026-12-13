@@ -80,8 +80,10 @@ export default function NotificationBell() {
         )}
       </button>
 
+      {/* Phone: a dimmed backdrop behind the list, which there is a sheet from the bottom. */}
+      {open && <div className="notification-backdrop" onClick={() => setOpen(false)} aria-hidden="true" />}
       {open && (
-        <div className="notification-dropdown">
+        <div className="notification-dropdown" role="dialog" aria-label="Meldingen">
           <div className="notification-dropdown__header">
             <h3>Meldingen</h3>
             {unreadCount > 0 && (
@@ -89,6 +91,9 @@ export default function NotificationBell() {
                 Alles gelezen
               </button>
             )}
+            <button className="notification-dropdown__close" onClick={() => setOpen(false)} aria-label="Sluiten">
+              <i className="fa-solid fa-xmark" />
+            </button>
           </div>
 
           <div className="notification-dropdown__list">
