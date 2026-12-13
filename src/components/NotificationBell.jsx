@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useNotifications } from '../hooks/useNotifications'
 import { useProject } from '../contexts/ProjectContext'
-import { NOTIFICATION_CONFIG, timeAgo } from '../lib/constants'
+import { NOTIFICATION_CONFIG, timeAgo, accentColor } from '../lib/constants'
 
 export default function NotificationBell() {
   const { project, basePath } = useProject()
@@ -129,7 +129,7 @@ function NotificationItem({ notification, onClick }) {
         {notification.actor?.avatar_url ? (
           <img src={notification.actor.avatar_url} alt={notification.actor.full_name || ''} />
         ) : (
-          <div className="notification-item__avatar-placeholder" style={{ background: config.color }}>
+          <div className="notification-item__avatar-placeholder" style={{ background: accentColor(config.color) }}>
             {notification.actor ? initials : <i className={config.icon} />}
           </div>
         )}
@@ -144,7 +144,7 @@ function NotificationItem({ notification, onClick }) {
       </div>
 
       <div className="notification-item__indicator">
-        <i className={config.icon} style={{ color: config.color }} />
+        <i className={config.icon} style={{ color: accentColor(config.color) }} />
         {!notification.is_read && <span className="notification-item__dot" />}
       </div>
     </div>
