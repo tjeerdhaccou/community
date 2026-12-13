@@ -18,7 +18,7 @@ const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() ==
  * Weekstrip van de "Fris"-look: maandag t/m zondag van deze week, een stip op
  * dagen met een event, en onder de strip wat er op de gekozen dag gepland staat.
  */
-export default function FrisWeek({ projectId, basePath }) {
+export default function FrisWeek({ projectId, basePath, onOpenEvent }) {
   const navigate = useNavigate()
   const today = useMemo(() => new Date(), [])
   const monday = useMemo(() => startOfWeek(today), [today])
@@ -91,7 +91,7 @@ export default function FrisWeek({ projectId, basePath }) {
               type="button"
               className="fris-week__row"
               style={{ '--fris-delay': `${i * 50}ms` }}
-              onClick={() => navigate(`${basePath}/events?open=${e.id}`)}
+              onClick={() => (onOpenEvent ? onOpenEvent(e.id) : navigate(`${basePath}/events?open=${e.id}`))}
             >
               <i className="fa-solid fa-calendar-check fris-week__ic" style={{ color: navColor('events') }} aria-hidden="true" />
               <span className="fris-week__title">{e.title}</span>
