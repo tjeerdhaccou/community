@@ -1387,3 +1387,43 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 .fris-week__strip { touch-action: pan-y; animation: fris-week-in 320ms var(--fris-ease-enter, ease-out) backwards; }
 @keyframes fris-week-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .fris-week__strip { animation: none; } }
+
+/* ===== One left edge =====
+   Everything in a page lines up with the page title: list rows, date blocks,
+   avatars, headings, photos. A row keeps room for its hover background by
+   reaching out by --row-inset and padding back in by the same amount, so its
+   content still starts on the page edge. New rows: add them to this list
+   instead of giving them their own side padding. */
+:root { --row-inset: 12px; }
+[data-look="fris"] .main-content :is(
+  .feed-card, .feed-event, .event-card, .update-card, .member-row,
+  .fris-week__row, .dash-list__post, .dash-list__members
+) {
+  margin-left: calc(-1 * var(--row-inset));
+  margin-right: calc(-1 * var(--row-inset));
+  padding-left: var(--row-inset);
+  padding-right: var(--row-inset);
+}
+/* Inside an update the photo and the text have no extra indent of their own. */
+[data-look="fris"] .main-content .update-card__image { padding-left: 0; padding-right: 0; }
+[data-look="fris"] .main-content .update-card__body { padding-left: 0; padding-right: 0; }
+/* Headings and small lines between the rows start on the edge too. */
+[data-look="fris"] .main-content :is(.events-feed__group-label, .dash-list__head, .fris-week__range, .light-quota-line) {
+  padding-left: 0; margin-left: 0;
+}
+/* The dotted line under a row stays on the page edge too, not under the
+   reach-out for the hover background. */
+[data-look="fris"] .main-content :is(
+  .feed-card, .feed-event, .event-card, .update-card, .member-row,
+  .fris-week__row, .dash-list__post, .dash-list__members
+) { position: relative; border-bottom-color: transparent; }
+[data-look="fris"] .main-content :is(
+  .feed-card, .feed-event, .event-card, .update-card, .member-row, .fris-week__row
+)::after {
+  content: ''; position: absolute; left: var(--row-inset); right: var(--row-inset); bottom: 0;
+  border-bottom: var(--fris-dot); pointer-events: none;
+}
+/* Rows that are buttons have width: 100%; with the reach-out they need the extra width too. */
+[data-look="fris"] .main-content :is(.feed-event, .dash-list__post, .dash-list__members, .fris-week__row) {
+  width: calc(100% + 2 * var(--row-inset)); max-width: none; box-sizing: border-box;
+}
