@@ -24,6 +24,8 @@ import { useSidebarSignals } from '../hooks/useSidebarSignals'
 import { usePendingProposals } from '../hooks/useProposals'
 import { timeLeft } from '../lib/decisions'
 import FrisGreeting from '../components/FrisGreeting'
+import PageSearch from '../components/PageSearch'
+import PageBell from '../components/PageBell'
 import FrisWeek from '../components/FrisWeek'
 import { InstallCard } from '../components/AppInstall'
 
@@ -283,6 +285,10 @@ export default function Dashboard() {
             <i className="fa-solid fa-circle-info" /> Over dit project
           </button>
         )}
+        <div className="view-header__tools dash-header__tools">
+          <PageSearch />
+          <PageBell />
+        </div>
       </div>}
 
       {/* Stats row — meteen onder de header voor projectcontext in één oogopslag */}

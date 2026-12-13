@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useGuardedNavigate } from '../lib/unsaved'
 import { useProject } from '../contexts/ProjectContext'
 import { useSidebarSignals } from '../hooks/useSidebarSignals'
-import { NAV_SECTIONS, ACCOUNT_ITEM, MOBILE_PRIMARY_ORDER, isNavItemVisible, resolveNavItem } from '../lib/navigation'
+import { NAV_SECTIONS, ACCOUNT_ITEM, MY_SETTINGS_ITEM, MOBILE_PRIMARY_ORDER, isNavItemVisible, resolveNavItem } from '../lib/navigation'
 import { useBodyScrollLock } from '../lib/scrollLock'
 
 const PRIMARY_SLOTS = 4 // + "Meer" = 5 items in de balk
@@ -21,21 +21,6 @@ export default function BottomNav() {
   const navigate = useGuardedNavigate()
   const { actions, unread } = useSidebarSignals()
   const [moreOpen, setMoreOpen] = useState(false)
-  // Search, notifications and the theme switch live in the More sheet on a phone;
-  // the top bar that holds them on desktop is hidden there. NotificationBell
-  // stays mounted and reports its unread count.
-  const [unreadNotifs, setUnreadNotifs] = useState(() => (typeof window !== 'undefined' && window.__unreadNotifications) || 0)
-  useEffect(() => {
-    const onCount = (e) => setUnreadNotifs(e.detail || 0)
-    window.addEventListener('notifications-unread', onCount)
-    return () => window.removeEventListener('notifications-unread', onCount)
-  }, [])
-  function openFromSheet(eventName) {
-    setMoreOpen(false)
-    // After the sheet has closed, so its scroll lock and backdrop are gone.
-    setTimeout(() => window.dispatchEvent(new CustomEvent(eventName)), 60)
-  }
-
   const ctx = useMemo(() => ({ role, featureEnabled, onboardingActive }), [role, featureEnabled, onboardingActive])
 
   // Zichtbare secties + items, in sidebar-volgorde.
@@ -77,7 +62,7 @@ export default function BottomNav() {
     if (to === '') return location.pathname === (basePath || '/') || location.pathname === basePath + '/'
     return location.pathname.startsWith(`${basePath}/${to}`)
   }
-  const moreActive = !primary.some((i) => isActive(i.to)) && (moreSections.some((s) => s.items.some((i) => isActive(i.to))) || isActive(ACCOUNT_ITEM.to))
+  const moreActive = !primary.some((i) => isActive(i.to)) && (moreSections.some((s) => s.items.some((i) => isActive(i.to))) || isActive(ACCOUNT_ITEM.to) || isActive(MY_SETTINGS_ITEM.to))
 
   function go(item) {
     setMoreOpen(false)
@@ -138,7 +123,7 @@ export default function BottomNav() {
         >
           <span className="bottom-nav-item__ic">
             <i className="fa-solid fa-ellipsis" aria-hidden="true" />
-            {(moreHasSignal || unreadNotifs > 0) && !moreOpen && <span className="bottom-nav-dot" aria-label="Nieuw" />}
+            {moreHasSignal && !moreOpen && <span className="bottom-nav-dot" aria-label="Nieuw" />}
           </span>
           <span className="bottom-nav-item__label">Meer</span>
         </button>
@@ -172,21 +157,15 @@ export default function BottomNav() {
             <div className="bottom-more__group">
               <div className="bottom-more__label">Jij</div>
               <div className="bottom-more__list">
-                <button type="button" className="bottom-more__item" onClick={() => openFromSheet('open-notifications')}>
-                  <span className="bottom-more__ic" style={{ '--nav-c': 'var(--clean-today, #F4B400)', '--nav-bub-bg': 'var(--nav-bub-neutral-bg)', '--nav-bub-glyph': 'var(--nav-bub-neutral-glyph)' }}>
-                    <i className="fa-solid fa-bell" aria-hidden="true" />
-                  </span>
-                  <span className="bottom-more__txt">Meldingen</span>
-                  {unreadNotifs > 0 && <span className="bottom-more__badge">{unreadNotifs > 9 ? '9+' : unreadNotifs}</span>}
-                  <i className="fa-solid fa-chevron-right bottom-more__chev" aria-hidden="true" />
-                </button>
-                <button type="button" className={`bottom-more__item ${isActive(ACCOUNT_ITEM.to) ? 'bottom-more__item--active' : ''}`} onClick={() => go(ACCOUNT_ITEM)}>
-                  <span className="bottom-more__ic" style={{ '--nav-c': ACCOUNT_ITEM.color, '--nav-bub-bg': 'var(--nav-bub-neutral-bg)', '--nav-bub-glyph': 'var(--nav-bub-neutral-glyph)' }}>
-                    <i className={ACCOUNT_ITEM.icon} aria-hidden="true" />
-                  </span>
-                  <span className="bottom-more__txt">{ACCOUNT_ITEM.label}</span>
-                  <i className="fa-solid fa-chevron-right bottom-more__chev" aria-hidden="true" />
-                </button>
+                {[ACCOUNT_ITEM, MY_SETTINGS_ITEM].map((item) => (
+                  <button key={item.to} type="button" className={`bottom-more__item ${isActive(item.to) ? 'bottom-more__item--active' : ''}`} onClick={() => go(item)}>
+                    <span className="bottom-more__ic" style={{ '--nav-c': item.color, '--nav-bub-bg': 'var(--nav-bub-neutral-bg)', '--nav-bub-glyph': 'var(--nav-bub-neutral-glyph)' }}>
+                      <i className={item.icon} aria-hidden="true" />
+                    </span>
+                    <span className="bottom-more__txt">{item.label}</span>
+                    <i className="fa-solid fa-chevron-right bottom-more__chev" aria-hidden="true" />
+                  </button>
+                ))}
               </div>
             </div>
           </div>

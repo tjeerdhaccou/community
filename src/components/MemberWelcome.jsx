@@ -67,7 +67,7 @@ export default function MemberWelcome() {
       icon: 'fa-solid fa-bell',
       title: 'Stel je meldingen in',
       desc: 'Bepaal waarover je een e-mail wilt ontvangen.',
-      path: `${basePath}/profile#notif-section`,
+      path: `${basePath}/instellingen#notif-section`,
     },
   ]
 

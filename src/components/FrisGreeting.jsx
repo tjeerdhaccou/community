@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import PageSearch from './PageSearch'
+import PageBell from './PageBell'
 import { navColor } from '../lib/navigation'
 
 const DAYS_LONG = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag']
@@ -71,7 +72,10 @@ export default function FrisGreeting({ projectName, firstName, basePath, signatu
     <header className="fris-greeting">
       <div className="fris-greeting__top">
         <span className="fris-greeting__project">{projectName}</span>
-        <PageSearch />
+        <div className="view-header__tools">
+          <PageSearch />
+          <PageBell />
+        </div>
       </div>
       <div className="fris-greeting__day">
         <h1 className="fris-greeting__weekday">
