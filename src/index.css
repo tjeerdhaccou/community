@@ -12343,7 +12343,6 @@ html.more-open .sc-fab-wrap { display: none !important; }
    Daar scrolt de hele kaart en staat niets vast. */
 @media (max-width: 768px) {
   .modal-overlay > .event-detail-card--tabbed { height: 100dvh; display: block; overflow-y: auto; }
-  .event-detail-card--tabbed .modal-detail-actions { position: static; }
   .event-detail-card--tabbed .event-detail-topbar { padding: 4px 16px 12px; }
   .event-detail-card--tabbed .event-detail-topbar h2 { font-size: 22px; }
   .event-detail-card--tabbed .event-tabs { position: static; }
@@ -12525,12 +12524,6 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 
 /* Board: a message from the project team in the list, and a card for an event. */
 .feed-team { display: flex; flex-direction: column; gap: 6px; }
-.feed-team__label {
-  align-self: flex-start; margin-left: 12px; display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 10px; border-radius: 9999px;
-  background: var(--text-primary); color: var(--bg-surface);
-  font-size: var(--fs-11); font-weight: var(--weight-semibold);
-}
 .feed-event {
   display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
   padding: 14px 16px; border: none; border-radius: var(--radius-md, 12px);
@@ -12580,4 +12573,18 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .modal-overlay,
   .modal-overlay > :is(.modal-card, .update-detail-card, .event-detail-card, .post-detail-card),
   [data-look="fris"] .modal-overlay > .modal-card { animation: none; }
+}
+
+/* Opened card (event, message, update, intake response): the buttons top right
+   are round, filled and dark enough to find at a glance, and they stay in view
+   while you scroll. */
+.modal-detail-actions { gap: 8px; padding: 12px 16px; }
+.modal-detail-actions button {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--bg-hover); color: var(--text-primary); font-size: 17px;
+}
+.modal-detail-actions button:hover { background: var(--border-default); }
+.modal-detail-actions button > i { font-weight: 900; }
+@media (max-width: 768px) {
+  .modal-overlay .modal-detail-actions { position: sticky; top: 0; z-index: 5; }
 }
