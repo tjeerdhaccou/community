@@ -4906,6 +4906,7 @@ select.input {
 .member-profile__role-menu--portal {
   position: fixed;
   z-index: 10000;
+  max-width: calc(100vw - 16px);
 }
 .member-profile__role-menu button {
   display: flex;
