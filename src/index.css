@@ -1385,6 +1385,7 @@ select.input {
 }
 .view-header__tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .page-search-btn { display: none; }
+.view-header .btn-primary.chat-new-head { display: none; }
 .profile-weergave { margin-bottom: 8px; }
 .profile-weergave__hint { font-size: var(--type-caption); color: var(--text-tertiary); margin: 0; }
 .view-header__actions {
@@ -12878,4 +12879,6 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .view-header .btn-primary:has(> .fa-plus) > .fa-plus { font-size: 17px; margin: 0; }
   .fris-greeting__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .chat-list__title .view-header__row { width: 100%; }
+  .view-header .btn-primary.chat-new-head { display: flex; }
+  .chat-list__search .chat-new { display: none; }
 }
