@@ -12351,6 +12351,8 @@ html.more-open .sc-fab-wrap { display: none !important; }
 @media (max-width: 768px) {
   /* Events: tabs en chips onder elkaar; de chiprij mag de rij niet oprekken. */
   .events-filter-row { flex-direction: column; align-items: stretch; gap: 12px; }
+  /* The tabs stay as wide as their labels, not the full row. */
+  .events-filter-row .seg-tabs { align-self: flex-start; max-width: 100%; }
   .events-filter-row .tag-filter-wrap--scroll { min-width: 0; width: calc(100% + 32px); }
   .tag-filter-wrap--scroll { min-width: 0; max-width: calc(100% + 32px); }
 }
