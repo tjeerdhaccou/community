@@ -33,6 +33,28 @@ export default function NotificationBell() {
     window.dispatchEvent(new CustomEvent('notifications-unread', { detail: unreadCount }))
   }, [unreadCount])
 
+  // Phone: the backdrop cannot reach the status bar strip, which iOS paints in
+  // the page colour. While the sheet is open, give that strip the dimmed colour
+  // so it does not stay a light bar above a grey page.
+  useEffect(() => {
+    if (!open || !window.matchMedia('(max-width: 768px)').matches) return
+    const html = document.documentElement
+    const body = document.body
+    const meta = document.querySelector('meta[name="theme-color"]')
+    const prev = { html: html.style.backgroundColor, body: body.style.backgroundColor, meta: meta?.content }
+    const bg = getComputedStyle(body).backgroundColor
+    const rgb = (bg.match(/[\d.]+/g) || [255, 255, 255]).slice(0, 3).map(Number)
+    const dim = `rgb(${rgb.map((v) => Math.round(v * 0.6)).join(', ')})`
+    body.style.backgroundColor = bg
+    html.style.backgroundColor = dim
+    if (meta) meta.content = dim
+    return () => {
+      html.style.backgroundColor = prev.html
+      body.style.backgroundColor = prev.body
+      if (meta && prev.meta) meta.content = prev.meta
+    }
+  }, [open])
+
   // Close on Escape
   useEffect(() => {
     if (!open) return
