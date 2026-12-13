@@ -82,7 +82,15 @@ export default function Community() {
         ).map(p => ({ kind: 'post', key: `p${p.id}`, at: p.created_at, pinned: !!p.is_pinned, post: p }))
   ).sort((a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : (b.at || '').localeCompare(a.at || '')))
   const listLoading = (boardOn && loading) || (teamOn && teamApi.loading)
-  const filterTags = ['Alles', ...(teamOn ? [TEAM] : []), ...(boardOn ? POST_TAGS : [])]
+  // Only filters that have something behind them. The active filter stays visible,
+  // so a filter that just emptied (last post deleted) can still be seen and left.
+  const keep = (key, has) => has || activeTag === key
+  const filterTags = [
+    'Alles',
+    ...(teamOn && keep(TEAM, teamPosts.length > 0) ? [TEAM] : []),
+    ...(boardOn ? POST_TAGS.filter(t => keep(t, boardPosts.some(p => p.tag === t))) : []),
+  ]
+  const filterGroups = boardOn ? myWorkgroups.filter(wg => keep(`wg:${wg.id}`, boardPosts.some(p => p.workgroup_id === wg.id))) : []
 
   const isGroupFilter = activeTag.startsWith('wg:')
   const activeFilterLabel = isGroupFilter
@@ -225,7 +233,7 @@ export default function Community() {
         </div>
       </div>
 
-      {filterTags.length > 1 && (
+      {(filterTags.length > 1 || filterGroups.length > 0) && (
         <CollapsibleTagFilter>
           {filterTags.map(tag => (
             <button
@@ -236,10 +244,10 @@ export default function Community() {
               {tag}
             </button>
           ))}
-          {boardOn && myWorkgroups.length > 0 && (
+          {filterGroups.length > 0 && (
             <>
               <span className="tag-filter__divider" aria-hidden="true" />
-              {myWorkgroups.map(wg => (
+              {filterGroups.map(wg => (
                 <button
                   key={wg.id}
                   className={`tag-filter__pill ${activeTag === `wg:${wg.id}` ? 'tag-filter__pill--active' : ''}`}

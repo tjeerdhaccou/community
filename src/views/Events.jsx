@@ -122,6 +122,20 @@ export default function Events() {
 
   const dateGroups = useMemo(() => groupByDate(filteredUpcoming), [filteredUpcoming])
 
+  // Switching tab drops a type filter that has nothing in the other tab.
+  function switchTab(next) {
+    const inTab = next === 'past' ? visiblePast : visibleUpcoming
+    if (typeFilter !== 'alles' && !inTab.some(e => e.event_type === typeFilter)) setTypeFilter('alles')
+    setTab(next)
+  }
+
+  // Only the types that occur in the open tab (Aankomend or Afgelopen), plus the
+  // active one so it can still be left.
+  const filterTypes = useMemo(() => {
+    const inTab = tab === 'past' ? visiblePast : visibleUpcoming
+    return FILTER_TYPES.filter(t => t.key === 'alles' || t.key === typeFilter || inTab.some(e => e.event_type === t.key))
+  }, [tab, visiblePast, visibleUpcoming, typeFilter])
+
   function handleEdit(event) {
     setSelectedEvent(null)
     setEditingEvent(event)
@@ -167,17 +181,17 @@ export default function Events() {
       {/* Tabs + type filter on one row */}
       <div className="events-filter-row">
         <div className="seg-tabs">
-          <button className={`seg-tab ${tab === 'upcoming' ? 'seg-tab--active' : ''}`} onClick={() => setTab('upcoming')}>
+          <button className={`seg-tab ${tab === 'upcoming' ? 'seg-tab--active' : ''}`} onClick={() => switchTab('upcoming')}>
             Aankomend {visibleUpcoming.length > 0 && <span className="seg-tab__count">{visibleUpcoming.length}</span>}
           </button>
-          <button className={`seg-tab ${tab === 'past' ? 'seg-tab--active' : ''}`} onClick={() => setTab('past')}>
+          <button className={`seg-tab ${tab === 'past' ? 'seg-tab--active' : ''}`} onClick={() => switchTab('past')}>
             Afgelopen
           </button>
         </div>
 
-        {(visibleUpcoming.length > 0 || visiblePast.length > 0) && (
+        {filterTypes.length > 1 && (
           <CollapsibleTagFilter>
-            {FILTER_TYPES.map(t => (
+            {filterTypes.map(t => (
               <button
                 key={t.key}
                 className={`tag-filter__pill ${typeFilter === t.key ? 'tag-filter__pill--active' : ''}`}
