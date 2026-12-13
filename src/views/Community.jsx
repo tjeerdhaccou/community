@@ -20,7 +20,8 @@ import ConfirmModal from '../components/ConfirmModal'
 
 import { POST_TAGS } from '../lib/constants'
 import CollapsibleTagFilter from '../components/CollapsibleTagFilter'
-const TEAM = 'Van het team'
+// Filter for messages from the project team (the `updates` table).
+const TEAM = 'Update'
 
 export default function Community() {
   const { project, role, readOnly, featureEnabled, basePath } = useProject()
@@ -29,7 +30,7 @@ export default function Community() {
   const toast = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
   // One page for everything that is posted: messages from members (posts) and
-  // from the project team (updates, shown as "Van het team"), plus a card for a
+  // from the project team (updates, filter "Update"), plus a card for a
   // new event. The two keep their own tables, rights and windows; this page only
   // shows them in one list. Either module can be off, and an advisor sees team
   // messages only.
@@ -262,7 +263,7 @@ export default function Community() {
                 {activeTag === 'Alles'
                   ? 'Hier staat nog niets'
                   : activeTag === TEAM
-                    ? 'Nog geen berichten van het projectteam'
+                    ? 'Nog geen updates'
                     : isGroupFilter
                       ? `Nog geen berichten in ${activeFilterLabel}`
                       : `Nog geen berichten met tag "${activeFilterLabel}"`
@@ -293,7 +294,6 @@ export default function Community() {
                 />
               ) : item.kind === 'team' ? (
                 <div key={item.key} className="feed-team">
-                  <span className="feed-team__label"><i className="fa-solid fa-bullhorn" aria-hidden="true" /> Van het team</span>
                   <UpdateCard
                     update={item.update}
                     onEdit={canPublish ? handleEditUpdate : undefined}
