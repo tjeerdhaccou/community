@@ -12552,3 +12552,32 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   font-size: var(--type-control); font-weight: var(--weight-semibold); color: var(--text-tertiary);
 }
 .compose-switch__btn--on { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+
+/* Event detail on a phone: one gutter. Date, title, tabs, photo, text, numbers
+   and buttons all start 16px from the edge; before, the photo and the text sat
+   at 32px and the tabs at 46px. */
+@media (max-width: 768px) {
+  .event-detail-card--tabbed .event-tabs { padding: 0 16px; gap: 24px; }
+  .event-detail-card--tabbed .event-tab { padding: 12px 0; }
+  .event-detail-card--tabbed .event-detail-image { padding: 0; margin-bottom: 16px; }
+  .event-detail-card--tabbed .event-detail-desc { padding: 0; background: none; border-radius: 0; }
+}
+
+/* ===== Windows arrive, they do not just appear =====
+   Phone: a sheet that slides up from the bottom edge, the way sheets do on iOS
+   and Android, while the backdrop fades in. Desktop: the backdrop fades and the
+   card rises a little. Quick and decelerating, so it never makes you wait; off
+   for people who ask for reduced motion. */
+@keyframes modal-backdrop-in { from { background-color: rgba(0, 0, 0, 0); } }
+.modal-overlay { animation: modal-backdrop-in 220ms ease-out backwards; }
+@media (max-width: 640px) {
+  .modal-overlay > :is(.modal-card, .update-detail-card, .event-detail-card, .post-detail-card):not(.modal-card--confirm),
+  [data-look="fris"] .modal-overlay > .modal-card:not(.modal-card--confirm) {
+    animation: modal-sheet-up 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay,
+  .modal-overlay > :is(.modal-card, .update-detail-card, .event-detail-card, .post-detail-card),
+  [data-look="fris"] .modal-overlay > .modal-card { animation: none; }
+}
