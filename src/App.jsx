@@ -27,6 +27,7 @@ const BesluitDetail = lazy(() => import('./views/BesluitDetail'))
 const ProfessionalUpdates = lazy(() => import('./views/ProfessionalUpdates'))
 const AdviseurTeam = lazy(() => import('./views/AdviseurTeam'))
 const Profile = lazy(() => import('./views/Profile'))
+const MySettings = lazy(() => import('./views/MySettings'))
 const ProfileIntake = lazy(() => import('./views/ProfileIntake'))
 const DocumentArchive = lazy(() => import('./views/DocumentArchive'))
 const DocumentShare = lazy(() => import('./views/DocumentShare'))
@@ -453,6 +454,7 @@ function NormalRoutes() {
         <Route path="members" element={<FeatureRoute feature="members"><Leden /></FeatureRoute>} />
         <Route path="ledenwerving" element={<FeatureRoute feature="ledenwerving"><Ledenwerving /></FeatureRoute>} />
         <Route path="profile" element={<Profile />} />
+        <Route path="instellingen" element={<MySettings />} />
         <Route path="profiel-intake/:token" element={<ProfileIntake />} />
         <Route path="aan-de-slag" element={<Onboarding />} />
         <Route path="groepen" element={<Groepen />} />
@@ -561,6 +563,7 @@ function ProjectSubdomainApp({ slug, initialProject }) {
           <Route path="groepen" element={<Groepen />} />
           <Route path="settings" element={<Settings />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="instellingen" element={<MySettings />} />
           <Route path="profiel-intake/:token" element={<ProfileIntake />} />
           <Route path="ledenwerving" element={<FeatureRoute feature="ledenwerving"><Ledenwerving /></FeatureRoute>} />
           <Route path="page-builder" element={<FeatureRoute feature="page_builder"><PageBuilder /></FeatureRoute>} />

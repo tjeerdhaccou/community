@@ -185,10 +185,10 @@ export default function Sidebar() {
             </div>
             <div
               className="sidebar-user-menu-item"
-              onClick={() => { setUserMenuOpen(false); navigate(`${basePath}/profile`); setTimeout(() => document.getElementById('notif-section')?.scrollIntoView({ behavior: 'smooth' }), 100) }}
+              onClick={() => { setUserMenuOpen(false); navigate(`${basePath}/instellingen`) }}
             >
-              <i className="fa-solid fa-bell" />
-              <span>Meldingen</span>
+              <i className="fa-solid fa-sliders" />
+              <span>Instellingen</span>
             </div>
             <div className="sidebar-user-menu-divider" />
             <div className="sidebar-user-menu-item sidebar-user-menu-item--danger" onClick={handleSignOut}>
