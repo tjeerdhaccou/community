@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useGuardedNavigate } from '../lib/unsaved'
 import { useProject } from '../contexts/ProjectContext'
 import { useSidebarSignals } from '../hooks/useSidebarSignals'
 import { NAV_SECTIONS, ACCOUNT_ITEM, MOBILE_PRIMARY_ORDER, isNavItemVisible, resolveNavItem } from '../lib/navigation'
@@ -17,7 +18,8 @@ const PRIMARY_SLOTS = 4 // + "Meer" = 5 items in de balk
 export default function BottomNav() {
   const { role, basePath, featureEnabled, onboardingActive } = useProject()
   const location = useLocation()
-  const navigate = useNavigate()
+  // Asks first when the open page has changes that are not saved.
+  const navigate = useGuardedNavigate()
   const { actions, unread } = useSidebarSignals()
   const [moreOpen, setMoreOpen] = useState(false)
   const { dark, toggleDark } = useTheme()
