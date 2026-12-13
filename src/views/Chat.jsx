@@ -631,7 +631,18 @@ export default function Chat() {
       {/* ── Gesprekkenlijst + zoeken ─────────────────────────────────────── */}
       <aside className={`chat-list ${rail ? 'chat-list--rail' : ''}`}>
         <div className="view-header chat-list__title">
-          <div className="view-header__row"><h1>Chat</h1><PageSearch /></div>
+          <div className="view-header__row">
+            <h1>Chat</h1>
+            <div className="view-header__tools">
+              <PageSearch />
+              {/* Phone: the + sits in the title row, as on every other page. */}
+              {chatOn && (
+                <button type="button" className="btn-primary chat-new-head" onClick={() => openChatModal('direct')}>
+                  <i className="fa-solid fa-plus" aria-hidden="true" /> Nieuw gesprek
+                </button>
+              )}
+            </div>
+          </div>
         </div>
         {chatOn && !rail && <PushBanner />}
         <div className="chat-list__search">
