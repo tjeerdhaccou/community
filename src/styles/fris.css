@@ -1458,3 +1458,41 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   color: #fff;
 }
 [data-look="fris"] .event-card--v2 .event-card__rsvp-btn--going:hover { filter: brightness(0.95); }
+
+/* ============================================================================
+   Tags in the bright menu colors
+   A light tint of the menu color with the text in that color, a shade darker
+   where the bright color alone reads poorly (green, orange, yellow). Feeds the
+   --tag-* tokens (post, update and status tags) and --fris-tag-* (role, adviser,
+   status and type tags built with tagStyle in lib/constants.js).
+   ============================================================================ */
+[data-look="fris"] {
+  --fris-tag-blue-bg:    rgba(35, 65, 255, 0.10);   --fris-tag-blue-text:   #2341FF;
+  --fris-tag-green-bg:   rgba(20, 201, 100, 0.15);  --fris-tag-green-text:  #0A9A4A;
+  --fris-tag-orange-bg:  rgba(255, 138, 0, 0.15);   --fris-tag-orange-text: #D96F00;
+  --fris-tag-red-bg:     rgba(255, 59, 48, 0.12);   --fris-tag-red-text:    #E5281D;
+  --fris-tag-pink-bg:    rgba(255, 45, 120, 0.12);  --fris-tag-pink-text:   #E8176A;
+  --fris-tag-purple-bg:  rgba(138, 63, 252, 0.12);  --fris-tag-purple-text: #7A2EF0;
+  --fris-tag-yellow-bg:  rgba(255, 193, 7, 0.20);   --fris-tag-yellow-text: #A87A00;
+  --fris-tag-grey-bg:    rgba(120, 125, 140, 0.12); --fris-tag-grey-text:   #6B7080;
+}
+[data-look="fris"][data-theme="dark"] {
+  --fris-tag-blue-bg:    rgba(107, 128, 255, 0.20); --fris-tag-blue-text:   #9AA8FF;
+  --fris-tag-green-bg:   rgba(20, 201, 100, 0.20);  --fris-tag-green-text:  #45E08E;
+  --fris-tag-orange-bg:  rgba(255, 138, 0, 0.20);   --fris-tag-orange-text: #FFAA4D;
+  --fris-tag-red-bg:     rgba(255, 59, 48, 0.20);   --fris-tag-red-text:    #FF7D74;
+  --fris-tag-pink-bg:    rgba(255, 45, 120, 0.20);  --fris-tag-pink-text:   #FF72A6;
+  --fris-tag-purple-bg:  rgba(138, 63, 252, 0.22);  --fris-tag-purple-text: #B892FF;
+  --fris-tag-yellow-bg:  rgba(255, 193, 7, 0.18);   --fris-tag-yellow-text: #FFD25A;
+  --fris-tag-grey-bg:    rgba(255, 255, 255, 0.08); --fris-tag-grey-text:   #B0B4C0;
+}
+[data-look="fris"],
+[data-look="fris"][data-theme="dark"] {
+  --tag-blue-bg:   var(--fris-tag-blue-bg);   --tag-blue-text:   var(--fris-tag-blue-text);
+  --tag-green-bg:  var(--fris-tag-green-bg);  --tag-green-text:  var(--fris-tag-green-text);
+  --tag-orange-bg: var(--fris-tag-orange-bg); --tag-orange-text: var(--fris-tag-orange-text);
+  --tag-red-bg:    var(--fris-tag-red-bg);    --tag-red-text:    var(--fris-tag-red-text);
+  --tag-pink-bg:   var(--fris-tag-pink-bg);   --tag-pink-text:   var(--fris-tag-pink-text);
+  --tag-purple-bg: var(--fris-tag-purple-bg); --tag-purple-text: var(--fris-tag-purple-text);
+  --tag-yellow-bg: var(--fris-tag-yellow-bg); --tag-yellow-text: var(--fris-tag-yellow-text);
+}

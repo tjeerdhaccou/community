@@ -41,9 +41,27 @@ export const UPDATE_TAG_ICONS = {
  * (het 8-cijferige hex-trucje dat overal al gebruikt werd). Met branding wint
  * --tag-brand-*: één tint van de structuurkleur voor alle labels.
  */
+// Which palette hue each Clean color belongs to. A look can then give every hue its
+// own tint (fris: the bright menu colors, --fris-tag-<hue>-*); without one the Clean
+// color itself is used, as before.
+const TAG_HUE = {
+  '#4a90d9': 'blue', '#2d8cff': 'blue',
+  '#3bd269': 'green',
+  '#f09020': 'orange',
+  '#f23578': 'pink',
+  '#f4b400': 'yellow', '#c9a96e': 'yellow',
+  '#7b5ea7': 'purple',
+  '#9ba1b0': 'grey',
+}
+
 export function tagStyle(hex) {
   const c = hex || '#9ba1b0'
-  return { background: `var(--tag-brand-bg, ${c}14)`, color: `var(--tag-brand-text, ${c})` }
+  const hue = TAG_HUE[c.toLowerCase()]
+  if (!hue) return { background: `var(--tag-brand-bg, ${c}14)`, color: `var(--tag-brand-text, ${c})` }
+  return {
+    background: `var(--tag-brand-bg, var(--fris-tag-${hue}-bg, ${c}14))`,
+    color: `var(--tag-brand-text, var(--fris-tag-${hue}-text, ${c}))`,
+  }
 }
 
 export const FUNNEL_ORDER = ['nieuw', 'orienterend', 'aspirant_koper', 'koper', 'bewoner']
@@ -56,7 +74,11 @@ export function funnelStyle(stage) {
   const step = FUNNEL_ORDER.indexOf(stage) + 1
   const c = FUNNEL_COLORS[stage] || '#9ba1b0'
   if (step === 0) return tagStyle(c)
-  return { background: `var(--scale-${step}-bg, ${c}14)`, color: `var(--scale-${step}-text, ${c})` }
+  const hue = TAG_HUE[c.toLowerCase()] || 'grey'
+  return {
+    background: `var(--scale-${step}-bg, var(--fris-tag-${hue}-bg, ${c}14))`,
+    color: `var(--scale-${step}-text, var(--fris-tag-${hue}-text, ${c}))`,
+  }
 }
 
 // ===== Role definitions =====
