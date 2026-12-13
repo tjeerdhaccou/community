@@ -12512,12 +12512,13 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
     height: var(--search-vvh, 100%); box-sizing: border-box;
     display: flex; flex-direction: column; align-items: stretch;
     border-radius: 0;
-    padding: env(safe-area-inset-top) 0 max(12px, env(safe-area-inset-bottom));
+    /* Without the keyboard the field sits where the bottom menu was. */
+    padding: env(safe-area-inset-top) 0 max(22px, calc(env(safe-area-inset-bottom) + 10px));
     background: var(--bg-page, var(--bg-surface));
     animation: global-search-in 180ms ease both;
   }
-  /* With the field focused the keyboard is up: no home-indicator room needed. */
-  .main-topbar .global-search--open:focus-within { padding-bottom: 8px; }
+  /* With the keyboard up the field rests on it. */
+  .main-topbar .global-search--open[data-keyboard] { padding-bottom: 8px; }
   .main-topbar .global-search--open .global-search-dropdown {
     position: static; flex: 1; min-height: 0;
     width: auto; max-height: none;
