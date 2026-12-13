@@ -63,9 +63,15 @@
   100% { transform: none; }
 }
 
-/* Elke view komt zacht binnen bij navigatie (de Outlet mount opnieuw). */
+/* Elke view komt zacht binnen bij navigatie (de Outlet mount opnieuw).
+   With top instead of transform: a transform makes the view the frame for
+   position: fixed, so a window opened during the animation (an event opened from
+   a link) sits inside the view and jumps sideways when the animation ends.
+   :where keeps position low, so a view that sets its own (the chat thread) wins. */
+@keyframes fris-rise-view { from { opacity: 0; top: 12px; } to { opacity: 1; top: 0; } }
+:where([data-look="fris"] .main-content > *:not(.main-topbar)) { position: relative; }
 [data-look="fris"] .main-content > *:not(.main-topbar) {
-  animation: fris-rise var(--fris-dur-enter) var(--fris-ease-enter) backwards;
+  animation: fris-rise-view var(--fris-dur-enter) var(--fris-ease-enter) backwards;
 }
 
 /* Dashboard: de blokken na elkaar */
