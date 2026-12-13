@@ -577,10 +577,12 @@
 [data-look="fris"] .tag-filter__pill:active { transform: scale(0.95); }
 
 [data-look="fris"] .seg-tabs { gap: 2px; padding: 4px; border-radius: 999px; background: var(--fris-fill); display: inline-flex; }
-[data-look="fris"] .seg-tab { border-radius: 999px; color: var(--text-secondary); transition: background-color 220ms, color 200ms, box-shadow 220ms, transform var(--fris-dur-press) var(--ease-spring); }
+/* The white pill switches at once: fading it out on one tab and in on the
+   other, plus a press scale inside a scrolling row, flickered on iOS. */
+[data-look="fris"] .seg-tabs { width: fit-content; }
+[data-look="fris"] .seg-tab { border-radius: 999px; color: var(--text-secondary); transition: color 160ms; }
 [data-look="fris"] .seg-tab:hover { background: transparent; }
 [data-look="fris"] .seg-tab--active { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 1px 3px rgba(26, 26, 46, 0.08); }
-[data-look="fris"] .seg-tab:active { transform: scale(0.95); }
 /* Mobiel: de pil blijft één regel en scrollt zijwaarts als hij te breed is.
    Twee regels in een pilvorm (Projectdossier, Mijn dossier) braken de vorm. */
 @media (max-width: 768px) {
