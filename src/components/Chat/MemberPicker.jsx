@@ -13,7 +13,7 @@ const CHAT_ROLES = ['member', 'moderator', 'admin']
  *   mode="single"  → onPick(profileId)
  *   mode="multi"   → selected: Set, onToggle(profileId)
  */
-export default function MemberPicker({ mode = 'single', excludeIds = [], selected, onPick, onToggle, autoFocus = true }) {
+export default function MemberPicker({ mode = 'single', excludeIds = [], selected, onPick, onToggle, autoFocus = true, actions = null }) {
   const { members, loading } = useMembers()
   const [query, setQuery] = useState('')
 
@@ -38,6 +38,8 @@ export default function MemberPicker({ mode = 'single', excludeIds = [], selecte
           aria-label="Zoek een lid"
         />
       </div>
+      {/* Rows above the members, such as "Nieuwe groep" in the new-conversation window. */}
+      {actions}
       <div className="mpick__list" role={mode === 'multi' ? 'group' : 'listbox'}>
         {loading ? (
           <div className="mpick__empty">Leden laden…</div>
