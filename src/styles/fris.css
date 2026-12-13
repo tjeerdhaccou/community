@@ -1449,3 +1449,12 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 [data-look="fris"] .chat-search:focus-within { box-shadow: 0 0 0 2px var(--border-subtle); }
 /* In a window the search field has the same height and inner space as the other fields. */
 [data-look="fris"] .chat-search--modal { height: 48px; padding: 0 18px; gap: 10px; }
+
+/* Aangemeld on an event card: the bright buuur green, filled, like Aanwezig in the
+   event window (.rsvp-btn--going), instead of the muted tag green. */
+[data-look="fris"] .event-card--v2 .event-card__rsvp-btn--going,
+[data-look="fris"] .event-card--v2 .event-card__rsvp-btn--going:hover {
+  background: var(--accent-green);
+  color: #fff;
+}
+[data-look="fris"] .event-card--v2 .event-card__rsvp-btn--going:hover { filter: brightness(0.95); }
