@@ -8597,7 +8597,20 @@ select.input {
 .global-search--open {
   background: var(--bg-hover, #F2F3F6);
 }
-.global-search-backdrop { display: none; }
+.global-search-row { display: contents; }
+.global-search-bar__icon, .global-search-clear, .global-search-close, .global-search-hint { display: none; }
+.global-search-dropdown--hint { display: none; }
+.global-search-kinds {
+  display: flex; gap: 6px; flex: none;
+  padding: 10px 12px 2px; overflow-x: auto; scrollbar-width: none;
+}
+.global-search-kind {
+  flex: none; padding: 6px 12px; border: none; border-radius: 999px;
+  background: var(--bg-hover); color: var(--text-secondary);
+  font: inherit; font-size: var(--type-caption); font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.global-search-kind--active { background: var(--text-primary); color: var(--bg-surface); }
 /* The native clear button of type=search doubles the close cross. */
 .global-search-bar input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .global-search-trigger {
@@ -12490,40 +12503,57 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .main-topbar .notification-bell__trigger,
   .main-topbar .global-search:not(.global-search--open) { display: none; }
   .main-topbar .notification-bell { position: static; }
-  /* Search sits just above the bottom menu (the thumb is there), results open
-     upwards as a sheet. --search-lift and --search-room come from GlobalSearch:
-     above the menu, or above the keyboard once it is open. */
+  /* Search fills the screen, like search in the Claude app: results on top,
+     filter chips and the field at the bottom, resting on the keyboard.
+     --search-top and --search-vvh (the visible viewport) come from GlobalSearch. */
   .main-topbar .global-search--open {
-    position: fixed; z-index: 401;
-    top: auto; left: 8px; right: 8px;
-    bottom: var(--search-lift, calc(84px + env(safe-area-inset-bottom)));
-    height: 48px; padding: 0 6px;
-    /* The surface is a ::before so the backdrop (a child, for tap-to-close)
-       can sit between the page and the bar. No transform or translate here:
-       that would make the bar the containing block of the fixed children. */
-    background: none; box-shadow: none;
-    animation: global-search-in 220ms var(--ease-default, ease) both;
+    position: fixed; z-index: 1000;
+    left: 0; right: 0; top: var(--search-top, 0); bottom: auto;
+    height: var(--search-vvh, 100%); box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: stretch;
+    border-radius: 0;
+    padding: env(safe-area-inset-top) 0 max(12px, env(safe-area-inset-bottom));
+    background: var(--bg-page, var(--bg-surface));
+    animation: global-search-in 180ms ease both;
   }
-  .main-topbar .global-search--open::before {
-    content: ''; position: absolute; inset: 0; z-index: 1;
-    border-radius: inherit;
-    background: var(--bg-surface); box-shadow: var(--shadow-lg);
+  /* With the field focused the keyboard is up: no home-indicator room needed. */
+  .main-topbar .global-search--open:focus-within { padding-bottom: 8px; }
+  .main-topbar .global-search--open .global-search-dropdown {
+    position: static; flex: 1; min-height: 0;
+    width: auto; max-height: none;
+    display: flex; flex-direction: column;
+    background: transparent; box-shadow: none; border-radius: 0;
   }
-  .main-topbar .global-search--open > .global-search-trigger,
-  .main-topbar .global-search--open > .global-search-bar { position: relative; z-index: 2; }
-  .main-topbar .global-search--open .global-search-bar { flex: 1; width: auto; }
-  .main-topbar .global-search-dropdown {
-    position: fixed; z-index: 401;
-    top: auto; left: 8px; right: 8px;
-    bottom: calc(var(--search-lift, calc(84px + env(safe-area-inset-bottom))) + 56px);
-    max-height: min(70dvh, calc(var(--search-room, 60dvh) - env(safe-area-inset-top)));
-    border-radius: 24px; z-index: 3;
-    animation: global-search-in 220ms var(--ease-default, ease) both;
+  .main-topbar .global-search--open .global-search-results { flex: 1; min-height: 0; padding: 8px 8px 4px; }
+  .main-topbar .global-search--open .global-search-kinds { order: 2; padding: 8px 16px 2px; }
+  .main-topbar .global-search--open .global-search-dropdown--hint { display: flex; }
+  .main-topbar .global-search-hint {
+    display: flex; flex: 1; align-items: flex-end; justify-content: center;
+    padding: 24px 32px 16px; text-align: center;
+    color: var(--text-tertiary); font-size: var(--type-control);
   }
-  .main-topbar .global-search-backdrop {
-    display: block; position: fixed; inset: 0; z-index: 0;
-    background: rgba(10, 10, 20, 0.32);
-    animation: modal-backdrop-in 200ms ease both;
+  .main-topbar .global-search--open .global-search-row {
+    display: flex; align-items: center; gap: 8px; flex: none;
+    padding: 8px 12px 0;
+  }
+  .main-topbar .global-search--open .global-search-trigger { display: none; }
+  .main-topbar .global-search--open .global-search-bar {
+    flex: 1; width: auto; min-width: 0; height: 48px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 6px 0 16px; border-radius: 999px;
+    background: var(--bg-hover);
+  }
+  .main-topbar .global-search--open .global-search-bar__icon { display: block; color: var(--text-tertiary); font-size: 16px; }
+  .main-topbar .global-search--open .global-search-bar input { flex: 1; min-width: 0; padding: 0; font-size: 16px; background: transparent; border: none; box-shadow: none; }
+  .main-topbar .global-search--open .global-search-clear {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; flex: none;
+    border: none; background: none; color: var(--text-tertiary); font-size: 17px;
+  }
+  .main-topbar .global-search--open .global-search-close {
+    display: flex; align-items: center; justify-content: center;
+    width: 48px; height: 48px; flex: none; border-radius: 50%;
+    border: none; background: var(--bg-hover); color: var(--text-primary); font-size: 18px;
   }
   .main-topbar .notification-dropdown {
     position: fixed; z-index: 400;

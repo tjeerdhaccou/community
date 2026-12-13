@@ -24,6 +24,15 @@ function snippet(text, q, size = 90) {
   return (from > 0 ? '…' : '') + flat.slice(from, from + size) + (from + size < flat.length ? '…' : '')
 }
 
+// Which filter chip each result list belongs to.
+const KINDS = [
+  { key: 'prikbord', label: 'Prikbord', lists: ['posts', 'comments', 'updates', 'proUpdates'] },
+  { key: 'events', label: 'Events', lists: ['events', 'decisions'] },
+  { key: 'leden', label: 'Leden', lists: ['members'] },
+  { key: 'chats', label: 'Chats', lists: ['groups', 'messages'] },
+  { key: 'documenten', label: 'Documenten', lists: ['documents', 'meetingFiles'] },
+]
+
 const EMPTY = { data: [] }
 const none = Promise.resolve(EMPTY)
 
@@ -35,6 +44,7 @@ export default function GlobalSearch() {
   const [results, setResults] = useState(null)
   const [loading, setLoading] = useState(false)
   const [open, setOpen] = useState(false)
+  const [kind, setKind] = useState('alle')
   const inputRef = useRef(null)
   const timerRef = useRef(null)
   const seqRef = useRef(0)
@@ -120,6 +130,14 @@ export default function GlobalSearch() {
     setOpen(false)
     setQuery('')
     setResults(null)
+    setKind('alle')
+  }
+
+  function clearQuery() {
+    setQuery('')
+    setResults(null)
+    setKind('alle')
+    inputRef.current?.focus()
   }
 
   function goTo(path) {
@@ -134,34 +152,23 @@ export default function GlobalSearch() {
     return () => window.removeEventListener('open-global-search', onOpen)
   }, [])
 
-  // Phone: the bar sits just above the bottom menu, or above the keyboard once
-  // that is open. Fixed elements follow the layout viewport, so measure both.
+  // Phone: search fills the visible screen, so the bar rests on the keyboard.
+  // Fixed elements follow the layout viewport, so follow the visual one.
   useEffect(() => {
     if (!open) return
-    const mq = window.matchMedia('(max-width: 768px)')
     const vv = window.visualViewport
     function place() {
       const el = rootRef.current
-      if (!el) return
-      if (!mq.matches) { el.style.removeProperty('--search-lift'); el.style.removeProperty('--search-room'); return }
-      const nav = document.querySelector('.bottom-nav')
-      const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight
-      const navLift = window.innerHeight - navTop + 10
-      const vvTop = vv ? vv.offsetTop : 0
-      const vvBottom = vv ? vv.offsetTop + vv.height : window.innerHeight
-      const kbLift = window.innerHeight - vvBottom + 10
-      const lift = Math.max(navLift, kbLift)
-      el.style.setProperty('--search-lift', `${Math.round(lift)}px`)
-      el.style.setProperty('--search-room', `${Math.round(window.innerHeight - lift - 58 - vvTop - 12)}px`)
+      if (!el || !vv) return
+      el.style.setProperty('--search-top', `${Math.round(vv.offsetTop)}px`)
+      el.style.setProperty('--search-vvh', `${Math.round(Math.min(vv.height, window.innerHeight))}px`)
     }
     place()
     vv?.addEventListener('resize', place)
     vv?.addEventListener('scroll', place)
-    window.addEventListener('resize', place)
     return () => {
       vv?.removeEventListener('resize', place)
       vv?.removeEventListener('scroll', place)
-      window.removeEventListener('resize', place)
     }
   }, [open])
 
@@ -179,6 +186,10 @@ export default function GlobalSearch() {
   }, [open])
 
   const totalResults = results ? Object.values(results).reduce((sum, arr) => sum + arr.length, 0) : 0
+  const kindsFound = results ? KINDS.filter(k => k.lists.some(l => results[l].length > 0)) : []
+  // A chip only makes sense with more than one kind; a chosen chip stays.
+  const activeKind = kindsFound.some(k => k.key === kind) ? kind : 'alle'
+  const shown = (list) => results[list].length > 0 && (activeKind === 'alle' || KINDS.find(k => k.key === activeKind).lists.includes(list))
   const q = cleanTerm(query)
   const canManageGroups = canDo(role, 'manage_workgroups')
   const boardOn = featureEnabled('board') && canDo(role, 'read_board') && role !== 'professional'
@@ -192,19 +203,23 @@ export default function GlobalSearch() {
 
   return (
     <div ref={rootRef} className={`global-search ${open ? 'global-search--open' : ''}`}>
-      {open && <div className="global-search-backdrop" onClick={handleClose} aria-hidden="true" />}
-      <button className="global-search-trigger" onClick={open ? handleClose : handleOpen} title="Zoeken (Ctrl+K)" aria-label={open ? 'Zoeken sluiten' : 'Zoeken'}>
-        <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-magnifying-glass'}`} />
-      </button>
-
-      <div className="global-search-bar">
-        <input ref={inputRef} type="search" enterKeyHint="search" value={query} onChange={handleInput}
-          placeholder="Zoek in berichten, events, leden..." aria-label="Zoeken" />
-      </div>
-
-      {open && (results || loading) && (
-        <div className="global-search-dropdown">
+      {open && (
+        <div className={`global-search-dropdown ${results || loading ? '' : 'global-search-dropdown--hint'}`}>
+          {!results && !loading && (
+            <div className="global-search-hint">Zoek in het prikbord, events, leden, je chats en documenten.</div>
+          )}
           {loading && !results && <div className="global-search-loading">Zoeken...</div>}
+
+          {kindsFound.length > 1 && (
+            <div className="global-search-kinds" role="group" aria-label="Soort">
+              {[{ key: 'alle', label: 'Alles' }, ...kindsFound].map(k => (
+                <button key={k.key} type="button"
+                  className={`global-search-kind ${activeKind === k.key ? 'global-search-kind--active' : ''}`}
+                  aria-pressed={activeKind === k.key}
+                  onClick={() => setKind(k.key)}>{k.label}</button>
+              ))}
+            </div>
+          )}
 
           {results && (
             <div className="global-search-results">
@@ -214,14 +229,14 @@ export default function GlobalSearch() {
                 </div>
               ) : (
                 <>
-                  {results.posts.length > 0 && (
+                  {shown('posts') && (
                     <SearchSection title="Prikbord" icon="fa-solid fa-thumbtack">
                       {results.posts.map(p => (
                         <SearchItem key={p.id} title={snippet(p.text, q, 70)} subtitle={p.author?.full_name} time={p.created_at} onClick={() => goTo(`${basePath}/community?post=${p.id}`)} />
                       ))}
                     </SearchSection>
                   )}
-                  {results.comments.length > 0 && (
+                  {shown('comments') && (
                     <SearchSection title="Reacties" icon="fa-solid fa-comment">
                       {results.comments.map(c => (
                         <SearchItem key={c.id} title={snippet(c.text, q, 70)}
@@ -231,28 +246,28 @@ export default function GlobalSearch() {
                       ))}
                     </SearchSection>
                   )}
-                  {results.events.length > 0 && (
+                  {shown('events') && (
                     <SearchSection title="Events" icon="fa-solid fa-calendar">
                       {results.events.map(e => (
                         <SearchItem key={e.id} title={e.title} subtitle={e.location} meta={formatDate(e.date)} onClick={() => goTo(`${basePath}/events?open=${e.id}`)} />
                       ))}
                     </SearchSection>
                   )}
-                  {results.members.length > 0 && (
+                  {shown('members') && (
                     <SearchSection title="Leden" icon="fa-solid fa-user">
                       {results.members.map(m => (
                         <SearchItem key={m.id} title={m.profile?.full_name || 'Onbekend'} subtitle={m.profile?.company} onClick={() => goTo(`${basePath}/members?lid=${m.profile?.id}`)} />
                       ))}
                     </SearchSection>
                   )}
-                  {results.groups.length > 0 && (
+                  {shown('groups') && (
                     <SearchSection title="Groepen en chats" icon="fa-solid fa-people-group">
                       {results.groups.map(g => (
                         <SearchItem key={g.id} title={g.isChat ? g.title : g.name} subtitle={snippet(g.isChat ? g.topic : g.description, q, 80)} meta={g.isChat ? 'Groepschat' : 'Groep'} onClick={() => goTo(groupPath(g))} />
                       ))}
                     </SearchSection>
                   )}
-                  {results.messages.length > 0 && (
+                  {shown('messages') && (
                     <SearchSection title="Berichten in je chats" icon="fa-solid fa-message">
                       {results.messages.map(m => (
                         <SearchItem key={m.id} title={snippet(m.body, q, 70)}
@@ -261,21 +276,21 @@ export default function GlobalSearch() {
                       ))}
                     </SearchSection>
                   )}
-                  {results.updates.length > 0 && (
+                  {shown('updates') && (
                     <SearchSection title="Projectnieuws" icon="fa-solid fa-bullhorn">
                       {results.updates.map(u => (
                         <SearchItem key={u.id} title={u.title} subtitle={snippet(u.body, q)} time={u.created_at} onClick={() => goTo(`${basePath}/updates?item=${u.id}`)} />
                       ))}
                     </SearchSection>
                   )}
-                  {results.decisions.length > 0 && (
+                  {shown('decisions') && (
                     <SearchSection title="Vergaderbesluiten" icon="fa-solid fa-gavel">
                       {results.decisions.map(d => (
                         <SearchItem key={d.id} title={d.text} subtitle={d.meeting?.title ? `Vergadering: ${d.meeting.title}` : ''} time={d.created_at} onClick={() => goTo(d.meeting?.id ? `${basePath}/events?open=${d.meeting.id}` : `${basePath}/events`)} />
                       ))}
                     </SearchSection>
                   )}
-                  {results.documents.length > 0 && (
+                  {shown('documents') && (
                     <SearchSection title="Documenten" icon="fa-solid fa-folder">
                       {results.documents.map(d => (
                         <SearchItem key={d.id} title={d.title} subtitle={d.file_name}
@@ -283,7 +298,7 @@ export default function GlobalSearch() {
                       ))}
                     </SearchSection>
                   )}
-                  {results.meetingFiles.length > 0 && (
+                  {shown('meetingFiles') && (
                     <SearchSection title="Vergader-bestanden" icon="fa-solid fa-paperclip">
                       {results.meetingFiles.map(f => (
                         <SearchItem key={f.id} title={f.file_name}
@@ -292,7 +307,7 @@ export default function GlobalSearch() {
                       ))}
                     </SearchSection>
                   )}
-                  {results.proUpdates.length > 0 && (
+                  {shown('proUpdates') && (
                     <SearchSection title="Updates van adviseurs" icon="fa-solid fa-hard-hat">
                       {results.proUpdates.map(u => (
                         <SearchItem key={u.id} title={u.title} subtitle={snippet(u.body, q)} time={u.created_at} onClick={() => goTo(`${basePath}/pro-updates`)} />
@@ -305,6 +320,27 @@ export default function GlobalSearch() {
           )}
         </div>
       )}
+
+      <div className="global-search-row">
+        <button className="global-search-trigger" onClick={open ? handleClose : handleOpen} title="Zoeken (Ctrl+K)" aria-label={open ? 'Zoeken sluiten' : 'Zoeken'}>
+          <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-magnifying-glass'}`} />
+        </button>
+        <div className="global-search-bar">
+          <i className="fa-solid fa-magnifying-glass global-search-bar__icon" aria-hidden="true" />
+          <input ref={inputRef} type="search" enterKeyHint="search" value={query} onChange={handleInput}
+            placeholder="Zoeken" aria-label="Zoeken" />
+          {query && (
+            <button type="button" className="global-search-clear" onClick={clearQuery} aria-label="Zoekterm wissen">
+              <i className="fa-solid fa-circle-xmark" />
+            </button>
+          )}
+        </div>
+        {open && (
+          <button type="button" className="global-search-close" onClick={handleClose} aria-label="Zoeken sluiten">
+            <i className="fa-solid fa-xmark" />
+          </button>
+        )}
+      </div>
     </div>
   )
 }
