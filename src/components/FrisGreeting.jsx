@@ -39,7 +39,7 @@ function eventLead(date, now) {
  * samenvat wat er voor deze persoon klaarstaat. Elk onderdeel van de zin is
  * een knop naar de plek waar het hoort.
  */
-export default function FrisGreeting({ projectName, firstName, basePath, signatureCount, docRequests, paymentCount, unread, nextEvent }) {
+export default function FrisGreeting({ projectName, firstName, basePath, signatureCount, docRequests, paymentCount, unread, nextEvent, onOpenEvent }) {
   const navigate = useNavigate()
   const now = new Date()
   const go = (to) => navigate(to === '' ? (basePath || '/') : `${basePath}/${to}`)
@@ -90,7 +90,7 @@ export default function FrisGreeting({ projectName, firstName, basePath, signatu
               type="button"
               className="fris-chip"
               style={{ '--fris-delay': `${360 + chips.length * 100}ms` }}
-              onClick={() => navigate(`${basePath}/events?open=${nextEvent.id}`)}
+              onClick={() => (onOpenEvent ? onOpenEvent(nextEvent.id) : navigate(`${basePath}/events?open=${nextEvent.id}`))}
             >
               <i className="fa-solid fa-calendar-check fris-chip__ic" style={{ color: navColor('events') }} aria-hidden="true" />
               {nextEvent.title}

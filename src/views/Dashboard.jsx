@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react'
 import DateBlock from '../components/DateBlock'
+import EventDetail from '../components/EventDetail'
+import UpdateDetail from '../components/UpdateDetail'
+import { useEvents } from '../hooks/useEvents'
+import { useUpdates } from '../hooks/useUpdates'
+import { promptDemoSignup } from '../lib/demo'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
@@ -24,6 +29,22 @@ import { InstallCard } from '../components/AppInstall'
 
 export default function Dashboard() {
   const { project, role, loading, basePath, onboardingActive, readOnly, featureEnabled } = useProject()
+  // An event or update tapped on the dashboard opens here, over the dashboard,
+  // instead of first jumping to its own page and opening there.
+  const [openEventId, setOpenEventId] = useState(null)
+  const [openUpdateId, setOpenUpdateId] = useState(null)
+  const eventsApi = useEvents()
+  const updatesApi = useUpdates()
+  const openEvent = openEventId ? eventsApi.events.find(e => e.id === openEventId) : null
+  const openUpdate = openUpdateId ? updatesApi.updates.find(u => u.id === openUpdateId) : null
+  // If the list has loaded and the item is not in it (another filter or rights),
+  // fall back to its own page.
+  useEffect(() => {
+    if (openEventId && !eventsApi.loading && !openEvent) { setOpenEventId(null); navigate(`${basePath}/events?open=${openEventId}`) }
+  }, [openEventId, eventsApi.loading, openEvent]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (openUpdateId && !updatesApi.loading && !openUpdate) { setOpenUpdateId(null); navigate(`${basePath}/community?filter=team&item=${openUpdateId}`) }
+  }, [openUpdateId, updatesApi.loading, openUpdate]) // eslint-disable-line react-hooks/exhaustive-deps
   const { profile, isPlatformAdmin } = useAuth()
   const navigate = useNavigate()
 
@@ -243,9 +264,10 @@ export default function Dashboard() {
           paymentCount={feed.paymentRequests.length}
           unread={unread}
           nextEvent={feed.nextEvent}
+          onOpenEvent={setOpenEventId}
         />
       )}
-      {look === 'fris' && <FrisWeek projectId={project.id} basePath={basePath} />}
+      {look === 'fris' && <FrisWeek projectId={project.id} basePath={basePath} onOpenEvent={setOpenEventId} />}
 
       {/* Header with project info */}
       {look !== 'fris' && <div className="dash-header">
@@ -362,7 +384,7 @@ export default function Dashboard() {
             <button type="button" className="dash-list__head" onClick={() => navigate(`${basePath}/events`)}>
               Binnenkort <i className="fa-solid fa-chevron-right" aria-hidden="true" />
             </button>
-            <button type="button" className="feed-event dash-list__row" onClick={() => navigate(`${basePath}/events?open=${feed.nextEvent.id}`)}>
+            <button type="button" className="feed-event dash-list__row" onClick={() => setOpenEventId(feed.nextEvent.id)}>
               <DateBlock date={feed.nextEvent.date} />
               <span className="feed-event__body">
                 <strong>{feed.nextEvent.title}</strong>
@@ -381,7 +403,7 @@ export default function Dashboard() {
             <button type="button" className="dash-list__head" onClick={() => navigate(`${basePath}/community?filter=team`)}>
               Laatste update <i className="fa-solid fa-chevron-right" aria-hidden="true" />
             </button>
-            <button type="button" className="feed-event dash-list__row" onClick={() => navigate(`${basePath}/community?filter=team&item=${feed.latestUpdate.id}`)}>
+            <button type="button" className="feed-event dash-list__row" onClick={() => setOpenUpdateId(feed.latestUpdate.id)}>
               <span className="dash-list__tile" style={{ '--tile-c': 'var(--accent-blue)' }}><i className="fa-solid fa-bullhorn" aria-hidden="true" /></span>
               <span className="feed-event__body">
                 <strong>{feed.latestUpdate.title}</strong>
@@ -432,6 +454,18 @@ export default function Dashboard() {
           </section>
         )}
       </div>
+
+      {openEvent && (
+        <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : eventsApi.rsvp} />
+      )}
+      {openUpdate && (
+        <UpdateDetail
+          update={openUpdate}
+          onClose={() => setOpenUpdateId(null)}
+          onReaction={readOnly ? () => promptDemoSignup() : updatesApi.toggleReaction}
+          canEdit={false}
+        />
+      )}
 
       {/* Project info modal */}
       {infoOpen && (
