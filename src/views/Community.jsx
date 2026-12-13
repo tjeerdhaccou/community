@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
 import { usePosts } from '../hooks/usePosts'
@@ -16,6 +16,7 @@ import UpdateCard from '../components/UpdateCard'
 import DateBlock from '../components/DateBlock'
 import UpdateModal from '../components/UpdateModal'
 import UpdateDetail from '../components/UpdateDetail'
+import EventDetail from '../components/EventDetail'
 import { useToast } from '../components/Toast'
 import ConfirmModal from '../components/ConfirmModal'
 
@@ -25,9 +26,8 @@ import CollapsibleTagFilter from '../components/CollapsibleTagFilter'
 const TEAM = 'Update'
 
 export default function Community() {
-  const { project, role, readOnly, featureEnabled, basePath } = useProject()
+  const { project, role, readOnly, featureEnabled } = useProject()
   const { profile } = useAuth()
-  const navigate = useNavigate()
   const toast = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
   // One page for everything that is posted: messages from members (posts) and
@@ -40,7 +40,10 @@ export default function Community() {
   const canPost = boardOn && canDo(role, 'post_on_board') && !readOnly
   const canPublish = teamOn && canDo(role, 'publish_update') && !readOnly
   const teamApi = useUpdates()
-  const { upcoming: upcomingEvents } = useEvents()
+  const { events: allEvents, upcoming: upcomingEvents, rsvp } = useEvents()
+  // Events open in place, like on the dashboard, instead of loading the Events page first.
+  const [openEventId, setOpenEventId] = useState(null)
+  const openEvent = openEventId ? allEvents.find(e => e.id === openEventId) : null
   const { posts, loading, createPost, toggleLike, toggleReaction, toggleFollow, votePoll, deletePost, updatePost, togglePin } = usePosts()
   // In de demo zijn schrijfacties read-only: toon in plaats daarvan de prompt.
   const guard = (fn) => readOnly ? () => promptDemoSignup() : fn
@@ -308,7 +311,7 @@ export default function Community() {
                   key={item.key}
                   type="button"
                   className="feed-event"
-                  onClick={() => navigate(`${basePath}/events?open=${item.event.id}`)}
+                  onClick={() => setOpenEventId(item.event.id)}
                 >
                   <DateBlock date={item.event.date} />
                   <span className="feed-event__body">
@@ -373,6 +376,10 @@ export default function Community() {
           onRemoveAttachment={teamApi.removeAttachment}
           topSlot={composeSwitch}
         />
+      )}
+
+      {openEvent && (
+        <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : rsvp} />
       )}
 
       {selectedUpdate && (
