@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
@@ -122,8 +123,9 @@ export default function GlobalSearch() {
   }
 
   function handleOpen() {
-    setOpen(true)
-    setTimeout(() => inputRef.current?.focus(), 100)
+    // Render the open state now and focus in the same tap, so iOS opens the keyboard.
+    flushSync(() => setOpen(true))
+    inputRef.current?.focus()
   }
 
   function handleClose() {
@@ -157,9 +159,13 @@ export default function GlobalSearch() {
   useEffect(() => {
     if (!open) return
     const vv = window.visualViewport
+    // The tallest visible height seen so far: well below it means the keyboard is up.
+    let full = 0
     function place() {
       const el = rootRef.current
       if (!el || !vv) return
+      full = Math.max(full, vv.height)
+      el.toggleAttribute('data-keyboard', vv.height < full - 150)
       el.style.setProperty('--search-top', `${Math.round(vv.offsetTop)}px`)
       el.style.setProperty('--search-vvh', `${Math.round(Math.min(vv.height, window.innerHeight))}px`)
     }

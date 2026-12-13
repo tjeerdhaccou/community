@@ -34,6 +34,9 @@ export default function BottomNav() {
   }, [])
   function openFromSheet(eventName) {
     setMoreOpen(false)
+    // Search focuses its field in this same tap: iOS only opens the keyboard
+    // for a focus inside a user gesture, so it cannot wait.
+    if (eventName === 'open-global-search') { window.dispatchEvent(new CustomEvent(eventName)); return }
     // After the sheet has closed, so its scroll lock and backdrop are gone.
     setTimeout(() => window.dispatchEvent(new CustomEvent(eventName)), 60)
   }
