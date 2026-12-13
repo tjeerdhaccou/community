@@ -208,12 +208,11 @@ export default function Chat() {
   const [selectedId, setSelectedId] = useState(null)
   // The list shows one kind at a time: direct conversations or groups. The demo
   // starts on groups, where its tour points.
-  const [listTab, setListTab] = useState(readOnly ? 'groepen' : 'direct')
+  const [listTab, setListTab] = useState('alles') // 'alles' | 'direct' | 'groepen'
   const [mobileThread, setMobileThread] = useState(false)
   const [draft, setDraft] = useState('')
   const [file, setFile] = useState(null)
   const [showEmoji, setShowEmoji] = useState(false)
-  const [showNewMenu, setShowNewMenu] = useState(false)
   const [modal, setModal] = useState(null) // 'direct' | 'group' | 'info' | null
   const [confirm, setConfirm] = useState(null) // { message, onConfirm }
   const [discoverOpen, setDiscoverOpen] = useState(true)
@@ -236,7 +235,6 @@ export default function Chat() {
   // Demo: berichten verschijnen alleen lokaal in het gesprek, er wordt niets opgeslagen.
   const [demoSent, setDemoSent] = useState({})
   const fileRef = useRef(null)
-  const newMenuRef = useRef(null)
 
   const selected = useMemo(() => allThreads.find((t) => t.id === selectedId) || null, [allThreads, selectedId])
 
@@ -280,8 +278,6 @@ export default function Chat() {
   useEffect(() => {
     if (!selectedId && allThreads.length > 0) {
       setSelectedId(allThreads[0].id)
-      // The list opens on the tab of the conversation that is shown.
-      if (!readOnly) setListTab(allThreads[0].kind === 'group' ? 'groepen' : 'direct')
     }
   }, [allThreads, selectedId])
 
@@ -401,17 +397,8 @@ export default function Chat() {
     el.style.overflowY = hoogte < max ? 'hidden' : 'auto'
   }, [draft])
 
-  // Nieuw-menu sluiten bij klik buiten.
-  useEffect(() => {
-    if (!showNewMenu) return
-    function onDoc(e) { if (newMenuRef.current && !newMenuRef.current.contains(e.target)) setShowNewMenu(false) }
-    document.addEventListener('mousedown', onDoc)
-    return () => document.removeEventListener('mousedown', onDoc)
-  }, [showNewMenu])
 
   function openThread(id) {
-    const t = allThreads.find((x) => x.id === id)
-    if (t) setListTab(t.kind === 'group' ? 'groepen' : 'direct')
     setSelectedId(id)
     setMobileThread(true)
     setShowEmoji(false)
@@ -616,6 +603,8 @@ export default function Chat() {
   // collapsed desktop rail, which shows avatars of both.
   // The rail only exists on desktop (see Chat.css): on a phone the list is always full.
   const tabbed = chatOn && (isNarrow || !rail)
+  // Alles: every conversation in one list, the most recent first.
+  const everything = [...directThreads, ...groupThreads].sort((a, b) => (b.last_message_at || '').localeCompare(a.last_message_at || ''))
   const directUnread = directThreads.reduce((n, t) => n + (t.unread || 0), 0)
   const groupUnread = groupThreads.reduce((n, t) => n + (t.unread || 0), 0)
 
@@ -646,24 +635,10 @@ export default function Chat() {
             )}
           </div>
           {chatOn && (
-            <div className="chat-new" ref={newMenuRef}>
-              <button type="button" className="chat-new__btn" onClick={() => setShowNewMenu((s) => !s)} aria-label="Nieuw gesprek" aria-expanded={showNewMenu}>
+            <div className="chat-new">
+              <button type="button" className="chat-new__btn" onClick={() => openChatModal('direct')} aria-label="Nieuw gesprek">
                 <i className="fa-solid fa-plus" aria-hidden="true" />
               </button>
-              {showNewMenu && (
-                <div className="chat-new__menu" role="menu">
-                  <button type="button" role="menuitem" onClick={() => { setShowNewMenu(false); openChatModal('direct') }}>
-                    <span className="chat-new__ic"><i className="fa-regular fa-user" aria-hidden="true" /></span>
-                    <span><b>Bericht aan een lid</b><small>Kies iemand uit het project</small></span>
-                  </button>
-                  {canCreateGroup && (
-                    <button type="button" role="menuitem" onClick={() => { setShowNewMenu(false); openChatModal('group') }}>
-                      <span className="chat-new__ic"><i className="fa-solid fa-user-group" aria-hidden="true" /></span>
-                      <span><b>Nieuwe groep</b><small>Rond een thema, open of besloten</small></span>
-                    </button>
-                  )}
-                </div>
-              )}
             </div>
           )}
           {look === 'fris' && (
@@ -698,7 +673,7 @@ export default function Chat() {
           <div className="chat-convs">
             {tabbed && (
               <div className="tag-filter chat-tabs" role="tablist" aria-label="Soort gesprek">
-                {[['direct', 'Direct', directUnread], ['groepen', 'Groepen', groupUnread]].map(([key, label, n]) => (
+                {[['alles', 'Alles', 0], ['direct', 'Direct', directUnread], ['groepen', 'Groepen', groupUnread]].map(([key, label, n]) => (
                   <button
                     key={key}
                     type="button"
@@ -712,6 +687,11 @@ export default function Chat() {
                   </button>
                 ))}
               </div>
+            )}
+            {tabbed && listTab === 'alles' && (
+              everything.length === 0
+                ? <p className="chat-convs__empty">Je gesprekken verschijnen hier. Begin er een met de plus-knop.</p>
+                : everything.map(renderConv)
             )}
             {(!tabbed || listTab === 'direct') && (
               <>
@@ -730,7 +710,11 @@ export default function Chat() {
                     {canCreateGroup ? 'Start een groep rond een thema via de plus-knop.' : 'Je zit nog in geen groep.'}
                   </p>
                 ) : groupThreads.map(renderConv)}
+              </>
+            )}
 
+            {chatOn && (!tabbed || listTab !== 'direct') && (
+              <>
                 {chat.discover.length > 0 && (
                   <>
                     <button type="button" className="chat-convs__label chat-convs__label--btn" onClick={() => setDiscoverOpen((o) => !o)} aria-expanded={discoverOpen}>
@@ -956,6 +940,7 @@ export default function Chat() {
           excludeIds={[me]}
           onPick={handleStartDirect}
           onClose={() => setModal(null)}
+          onNewGroup={canCreateGroup ? () => setModal('group') : undefined}
         />
       )}
       {modal === 'group' && (
