@@ -1373,3 +1373,17 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 [data-look="fris"] .event-card--v2 { padding: 16px 4px; }
 @media (max-width: 768px) { [data-look="fris"] .event-card--v2 { padding: 16px 4px; gap: 14px; } }
 [data-look="fris"] .events-feed__group-label { letter-spacing: 0; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); padding-left: 4px; }
+
+/* Week strip: a line above with the range and arrows, and the strip itself
+   slides in from the side when you swipe to the next seven days. */
+.fris-week__nav { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
+.fris-week__range { flex: 1; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); padding-left: 4px; }
+.fris-week__arrow {
+  width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; color: var(--text-secondary);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: var(--fs-13);
+}
+.fris-week__arrow:hover:not(:disabled) { background: var(--bg-hover); }
+.fris-week__arrow:disabled { opacity: 0.3; cursor: default; }
+.fris-week__strip { touch-action: pan-y; animation: fris-week-in 320ms var(--fris-ease-enter, ease-out) backwards; }
+@keyframes fris-week-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fris-week__strip { animation: none; } }
