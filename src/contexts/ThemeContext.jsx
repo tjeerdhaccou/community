@@ -35,9 +35,28 @@ export function ThemeProvider({ children, projectBranding, scope }) {
     ? (next) => {
         safeStorage.setItem(storageKey, next ? 'dark' : 'light')
         setDarkState(next)
+        setModeState(next ? 'dark' : 'light')
       }
     : () => {}
   const toggleDark = () => setDark(!dark)
+
+  // Weergave in Mijn profiel: automatisch (follow the device), licht or donker.
+  const [mode, setModeState] = useState(() => {
+    const stored = storageKey ? safeStorage.getItem(storageKey) : null
+    return stored === 'dark' ? 'dark' : stored === 'light' ? 'light' : 'auto'
+  })
+  const setMode = storageKey
+    ? (next) => {
+        if (next === 'auto') {
+          safeStorage.removeItem(storageKey)
+          setDarkState(deviceWantsDark())
+        } else {
+          safeStorage.setItem(storageKey, next)
+          setDarkState(next === 'dark')
+        }
+        setModeState(next)
+      }
+    : () => {}
 
   // Fris is de vaste look bovenop de Clean-stijl, voor elk project en elke
   // organisatie. Bij het CrowdBuilding-thema valt hij weg: die huisstijl blijft
@@ -106,7 +125,7 @@ export function ThemeProvider({ children, projectBranding, scope }) {
   }, [projectBranding?.app_accent_color, projectBranding?.app_structure_color, dark])
 
   return (
-    <ThemeContext.Provider value={{ dark, setDark, toggleDark, style, scoped: !!storageKey, look }}>
+    <ThemeContext.Provider value={{ dark, setDark, toggleDark, mode, setMode, style, scoped: !!storageKey, look }}>
       {children}
     </ThemeContext.Provider>
   )

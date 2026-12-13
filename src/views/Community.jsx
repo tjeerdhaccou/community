@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -241,11 +242,14 @@ export default function Community() {
       <div className="view-header">
         <div className="view-header__row">
           <h1>{boardOn ? 'Prikbord' : 'Projectnieuws'}</h1>
-          {(canPost || canPublish) && (
-            <button className="btn-primary" onClick={openComposer}>
-              <i className="fa-solid fa-plus" /> Nieuw bericht
-            </button>
-          )}
+          <div className="view-header__tools">
+            <PageSearch />
+            {(canPost || canPublish) && (
+              <button className="btn-primary" onClick={openComposer}>
+                <i className="fa-solid fa-plus" /> Nieuw bericht
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
