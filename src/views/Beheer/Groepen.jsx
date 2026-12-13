@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import HeaderAction from '../../components/HeaderAction'
 import { useProject } from '../../contexts/ProjectContext'
 import { canDo } from '../../lib/permissions'
@@ -44,6 +45,15 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
   const [editing, setEditing] = useState(null)
   const [expandedId, setExpandedId] = useState(null)
   const [confirmDel, setConfirmDel] = useState(null)
+  // Deep link: ?groep=<id> (search) opens that group.
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    const id = searchParams.get('groep')
+    if (!id || loading) return
+    if (allWorkgroups.some(w => w.id === id)) setExpandedId(id)
+    searchParams.delete('groep')
+    setSearchParams(searchParams, { replace: true })
+  }, [searchParams, loading, allWorkgroups, setSearchParams])
 
   const canManage = canDo(role, 'manage_workgroups')
   // Wat een commissie extra kan, hangt af van de module Besluiten.

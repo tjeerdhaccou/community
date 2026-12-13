@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, Fragment } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { useProject } from '../contexts/ProjectContext'
@@ -276,14 +277,19 @@ export default function Chat() {
   }, [chatOn]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ?thread=<id> deeplink (e-mails, notificaties) → selecteren.
+  // Also reacts to the address changing while Chat is open (search from the chat page).
+  const location = useLocation()
+  const navigate = useNavigate()
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
+    const params = new URLSearchParams(location.search)
     const t = params.get('thread')
     if (t && allThreads.some((x) => x.id === t)) {
       setSelectedId(t); setMobileThread(true)
-      const url = new URL(window.location.href); url.searchParams.delete('thread'); window.history.replaceState({}, '', url)
+      params.delete('thread')
+      const rest = params.toString()
+      navigate({ search: rest ? `?${rest}` : '' }, { replace: true })
     }
-  }, [allThreads])
+  }, [allThreads, location.search]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Standaard het nieuwste gesprek kiezen zodra er data is (desktop).
   useEffect(() => {

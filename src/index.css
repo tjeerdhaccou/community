@@ -8597,6 +8597,9 @@ select.input {
 .global-search--open {
   background: var(--bg-hover, #F2F3F6);
 }
+.global-search-backdrop { display: none; }
+/* The native clear button of type=search doubles the close cross. */
+.global-search-bar input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .global-search-trigger {
   width: 36px;
   height: 36px;
@@ -8696,6 +8699,7 @@ select.input {
 }
 .search-section { padding: 8px 0; }
 .search-section__title {
+  margin: 0;
   display: flex; align-items: center; gap: 8px;
   font-size: var(--type-caption); font-weight: var(--weight-semibold);
   color: var(--text-tertiary);
@@ -12486,14 +12490,41 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .main-topbar .notification-bell__trigger,
   .main-topbar .global-search:not(.global-search--open) { display: none; }
   .main-topbar .notification-bell { position: static; }
+  /* Search sits just above the bottom menu (the thumb is there), results open
+     upwards as a sheet. --search-lift and --search-room come from GlobalSearch:
+     above the menu, or above the keyboard once it is open. */
   .main-topbar .global-search--open {
-    position: fixed; z-index: 400;
-    top: max(8px, env(safe-area-inset-top)); left: 8px; right: 8px;
+    position: fixed; z-index: 401;
+    top: auto; left: 8px; right: 8px;
+    bottom: var(--search-lift, calc(84px + env(safe-area-inset-bottom)));
     height: 48px; padding: 0 6px;
+    /* The surface is a ::before so the backdrop (a child, for tap-to-close)
+       can sit between the page and the bar. No transform or translate here:
+       that would make the bar the containing block of the fixed children. */
+    background: none; box-shadow: none;
+    animation: global-search-in 220ms var(--ease-default, ease) both;
+  }
+  .main-topbar .global-search--open::before {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    border-radius: inherit;
     background: var(--bg-surface); box-shadow: var(--shadow-lg);
   }
+  .main-topbar .global-search--open > .global-search-trigger,
+  .main-topbar .global-search--open > .global-search-bar { position: relative; z-index: 2; }
   .main-topbar .global-search--open .global-search-bar { flex: 1; width: auto; }
-  .main-topbar .global-search-dropdown { top: calc(max(8px, env(safe-area-inset-top)) + 56px); }
+  .main-topbar .global-search-dropdown {
+    position: fixed; z-index: 401;
+    top: auto; left: 8px; right: 8px;
+    bottom: calc(var(--search-lift, calc(84px + env(safe-area-inset-bottom))) + 56px);
+    max-height: min(70dvh, calc(var(--search-room, 60dvh) - env(safe-area-inset-top)));
+    border-radius: 24px; z-index: 3;
+    animation: global-search-in 220ms var(--ease-default, ease) both;
+  }
+  .main-topbar .global-search-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 0;
+    background: rgba(10, 10, 20, 0.32);
+    animation: modal-backdrop-in 200ms ease both;
+  }
   .main-topbar .notification-dropdown {
     position: fixed; z-index: 400;
     top: max(12px, env(safe-area-inset-top)); left: 8px; right: 8px;
@@ -12564,6 +12595,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
    motion. The slide uses `translate`, not `transform`: the phone rule above pins
    `transform: none !important`, and an important declaration beats an animation. */
 @keyframes modal-backdrop-in { from { background-color: rgba(0, 0, 0, 0); } }
+@keyframes global-search-in { from { opacity: 0; } }
 @keyframes modal-slide-up { from { translate: 0 100%; } to { translate: 0 0; } }
 .modal-overlay { animation: modal-backdrop-in 320ms ease-out backwards; }
 @media (max-width: 768px) {

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import HeaderAction from '../components/HeaderAction'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -50,6 +51,16 @@ export default function Members({ embedded = false, actionsEl = null }) {
   // Derive selectedMember from members list, zo blijft 'ie in sync na role-updates
   const selectedMember = selectedMemberId ? members.find(m => m.id === selectedMemberId) : null
   const setSelectedMember = (m) => setSelectedMemberId(m?.id ?? null)
+  // Deep link: ?lid=<profile id> (search) opens that member's profile.
+  const [searchParams, setSearchParams] = useSearchParams()
+  useEffect(() => {
+    const lid = searchParams.get('lid')
+    if (!lid || members.length === 0) return
+    const m = members.find(x => x.profile_id === lid || x.profile?.id === lid)
+    if (m) setSelectedMemberId(m.id)
+    searchParams.delete('lid')
+    setSearchParams(searchParams, { replace: true })
+  }, [searchParams, members, setSearchParams])
   const [showInvite, setShowInvite] = useState(false)
   const [rejectTarget, setRejectTarget] = useState(null)
   const [selectedIntake, setSelectedIntake] = useState(null)
