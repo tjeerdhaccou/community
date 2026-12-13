@@ -12658,6 +12658,24 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
     height: 100dvh;
     border-radius: 0 !important;
   }
+
+  /* An opened message, event or update is a large sheet: almost the full
+     height, so long text and replies have room, but a strip of the page stays
+     visible above it (tap it to close), the same language as the forms. While
+     you type a reply it takes the full screen, like a form. */
+  .modal-overlay > :is(.post-detail-card, .event-detail-card, .update-detail-card) {
+    height: 92dvh;
+    max-height: 92dvh !important;
+    align-self: flex-end;
+    border-radius: 24px 24px 0 0 !important;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+    transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .modal-overlay > :is(.post-detail-card, .event-detail-card, .update-detail-card):has(:is(textarea, input[type="text"]):focus) {
+    height: 100dvh;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-overlay,
