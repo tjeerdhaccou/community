@@ -56,8 +56,8 @@ export const TOUR_MISSIONS = [
   {
     id: 'updates',
     icon: 'fa-solid fa-bullhorn',
-    path: 'updates',
-    target: '.updates-list .update-card',
+    path: 'community',
+    target: '.feed-list .update-card',
     title: 'Projectnieuws',
     brief: 'Het projectteam deelt de voortgang met alle leden tegelijk, met foto\'s en reacties.',
     pro: 'Eén bericht vervangt de rondmail en de losse nieuwsbrief.',

@@ -91,7 +91,7 @@ export default function Sidebar() {
         {item.to === 'chat' && actions.chat > 0 && (
           <span className="sidebar-badge">{actions.chat > 9 ? '9+' : actions.chat}</span>
         )}
-        {item.to === 'community' && unread.board && (
+        {item.to === 'community' && (unread.board || unread.updates) && (
           <span className="sidebar-dot" aria-label="Nieuwe berichten" title="Nieuwe berichten" />
         )}
         {item.to === 'updates' && unread.updates && (

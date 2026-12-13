@@ -101,7 +101,7 @@ export default function BottomNav() {
     return null
   }
   function dotFor(to) {
-    return (to === 'community' && unread.board) || (to === 'updates' && unread.updates) || (to === 'events' && unread.events)
+    return (to === 'community' && (unread.board || unread.updates)) || (to === 'events' && unread.events)
   }
   const activeSlot = moreActive || moreOpen ? primary.length : primary.findIndex((i) => isActive(i.to))
   const moreHasSignal = moreSections.some((s) => s.items.some((i) => badgeFor(i.to) || dotFor(i.to)))

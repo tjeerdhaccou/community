@@ -18,7 +18,6 @@ import { applyAppIdentity } from './lib/appIdentity'
 const Login = lazy(() => import('./views/Login'))
 const AuthCallback = lazy(() => import('./views/AuthCallback'))
 const Dashboard = lazy(() => import('./views/Dashboard'))
-const Updates = lazy(() => import('./views/Updates'))
 const Community = lazy(() => import('./views/Community'))
 const Events = lazy(() => import('./views/Events'))
 const Settings = lazy(() => import('./views/Settings'))
@@ -149,6 +148,23 @@ function ProjectShell() {
       </ProjectThemeWrapper>
     </ProjectProvider>
   )
+}
+
+// The board page shows member posts and team messages: open when either module is on.
+function BoardRoute({ children }) {
+  const { featureEnabled, basePath, loading } = useProject()
+  if (loading) return <div className="loading-page"><p>Laden...</p></div>
+  if (!featureEnabled('board') && !featureEnabled('updates')) return <Navigate to={basePath || '/'} replace />
+  return children
+}
+
+// Projectnieuws used to be its own page. Old links (mails, notifications,
+// bookmarks) land on the board with the team filter, keeping ?item=<id>.
+function UpdatesRedirect() {
+  const { basePath } = useProject()
+  const params = new URLSearchParams(window.location.search)
+  params.set('filter', 'team')
+  return <Navigate to={`${basePath}/community?${params.toString()}`} replace />
 }
 
 function FeatureRoute({ feature, children }) {
@@ -419,7 +435,7 @@ function NormalRoutes() {
       <Route path="/p/:slug/auth/callback" element={<AuthCallback />} />
       <Route path="/p/:slug" element={<AuthGuard><ProjectShell /></AuthGuard>}>
         <Route index element={<Dashboard />} />
-        <Route path="updates" element={<FeatureRoute feature="updates"><Updates /></FeatureRoute>} />
+        <Route path="updates" element={<UpdatesRedirect />} />
         <Route path="documenten" element={<DocumentenHub />} />
         <Route path="chat" element={<Chat />} />
         <Route path="mijn-documenten" element={<FeatureRoute feature="dossier"><MyDocuments /></FeatureRoute>} />
@@ -428,7 +444,7 @@ function NormalRoutes() {
         <Route path="pro-updates" element={<FeatureRoute feature="pro_updates"><ProfessionalUpdates /></FeatureRoute>} />
         <Route path="adviseurs" element={<FeatureRoute feature="team"><AdviseurTeam /></FeatureRoute>} />
         <Route path="organisatie" element={<Organisatie />} />
-        <Route path="community" element={<FeatureRoute feature="board"><Community /></FeatureRoute>} />
+        <Route path="community" element={<BoardRoute><Community /></BoardRoute>} />
         <Route path="events" element={<FeatureRoute feature="events"><Events /></FeatureRoute>} />
         <Route path="roadmap" element={<FeatureRoute feature="roadmap"><Roadmap /></FeatureRoute>} />
         <Route path="besluiten" element={<FeatureRoute feature="decisions"><Besluiten /></FeatureRoute>} />
@@ -525,7 +541,7 @@ function ProjectSubdomainApp({ slug, initialProject }) {
         {/* Authenticated project — all other paths */}
         <Route path="/*" element={<AuthGuard><ProjectShellSubdomain /></AuthGuard>}>
           <Route index element={<Dashboard />} />
-          <Route path="updates" element={<FeatureRoute feature="updates"><Updates /></FeatureRoute>} />
+          <Route path="updates" element={<UpdatesRedirect />} />
           <Route path="documenten" element={<DocumentenHub />} />
         <Route path="chat" element={<Chat />} />
           <Route path="mijn-documenten" element={<FeatureRoute feature="dossier"><MyDocuments /></FeatureRoute>} />
@@ -534,7 +550,7 @@ function ProjectSubdomainApp({ slug, initialProject }) {
           <Route path="pro-updates" element={<FeatureRoute feature="pro_updates"><ProfessionalUpdates /></FeatureRoute>} />
           <Route path="adviseurs" element={<FeatureRoute feature="team"><AdviseurTeam /></FeatureRoute>} />
           <Route path="organisatie" element={<Organisatie />} />
-          <Route path="community" element={<FeatureRoute feature="board"><Community /></FeatureRoute>} />
+          <Route path="community" element={<BoardRoute><Community /></BoardRoute>} />
           <Route path="events" element={<FeatureRoute feature="events"><Events /></FeatureRoute>} />
           <Route path="roadmap" element={<FeatureRoute feature="roadmap"><Roadmap /></FeatureRoute>} />
           <Route path="besluiten" element={<FeatureRoute feature="decisions"><Besluiten /></FeatureRoute>} />

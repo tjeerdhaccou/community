@@ -12522,3 +12522,33 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .light-quota-line { margin: 20px 4px 0; font-size: var(--type-caption); font-weight: var(--weight-regular); color: var(--text-tertiary); }
 /* A filter row with nothing but "Alle" filters nothing. */
 .view-members .tag-filter:has(> .tag-filter__pill:only-child) { display: none; }
+
+/* Board: a message from the project team in the list, and a card for an event. */
+.feed-team { display: flex; flex-direction: column; gap: 6px; }
+.feed-team__label {
+  align-self: flex-start; margin-left: 12px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 9999px;
+  background: var(--text-primary); color: var(--bg-surface);
+  font-size: var(--fs-11); font-weight: var(--weight-semibold);
+}
+.feed-event {
+  display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+  padding: 14px 16px; border: none; border-radius: var(--radius-md, 12px);
+  background: var(--bg-surface); box-shadow: var(--shadow-sm); cursor: pointer; font-family: inherit; color: inherit;
+}
+.feed-event__date { display: flex; flex-direction: column; align-items: center; width: 40px; flex: none; }
+.feed-event__date b { font-size: 22px; font-weight: var(--weight-bold); line-height: 1.1; }
+.feed-event__date small { font-size: var(--fs-12); font-weight: var(--weight-bold); color: var(--accent-red, #EF4444); }
+.feed-event__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.feed-event__body small, .feed-event__body span { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.feed-event__body strong { font-size: var(--type-title); font-weight: var(--weight-bold); }
+.feed-event__chev { color: var(--text-tertiary); font-size: var(--fs-13); }
+[data-look="fris"] .feed-event { background: transparent; box-shadow: none; border-radius: 0; border-bottom: var(--fris-dot); padding: 16px 4px; }
+
+/* New message: "to the group" or "as the project team". */
+.compose-switch { display: flex; margin: 0 24px 4px; padding: 4px; border-radius: 9999px; background: var(--bg-hover); }
+.compose-switch__btn {
+  flex: 1; padding: 9px 12px; border: none; border-radius: 9999px; background: transparent; cursor: pointer; font-family: inherit;
+  font-size: var(--type-control); font-weight: var(--weight-semibold); color: var(--text-tertiary);
+}
+.compose-switch__btn--on { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-sm); }
