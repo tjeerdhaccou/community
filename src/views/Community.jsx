@@ -48,7 +48,12 @@ export default function Community() {
   // In de demo zijn schrijfacties read-only: toon in plaats daarvan de prompt.
   const guard = (fn) => readOnly ? () => promptDemoSignup() : fn
   const { myWorkgroups } = useWorkgroups()
-  const [activeTag, setActiveTag] = useState(() => (searchParams.get('filter') === 'team' && teamOn ? TEAM : 'Alles'))
+  const [activeTag, setActiveTag] = useState(() => {
+    const f = searchParams.get('filter')
+    if (f === 'team' && teamOn) return TEAM
+    if (f?.startsWith('wg:') && boardOn) return f
+    return 'Alles'
+  })
   const [modalOpen, setModalOpen] = useState(false)
   const [composeAs, setComposeAs] = useState('post') // 'post' | 'team'
   const [editingUpdate, setEditingUpdate] = useState(null)
@@ -114,6 +119,17 @@ export default function Community() {
     searchParams.delete('item')
     setSearchParams(searchParams, { replace: true })
   }, [searchParams, teamApi.loading, teamApi.updates, setSearchParams])
+
+  // Deep link: ?post=<id> (search) opens a board post; ?filter=wg:<id> picks a group.
+  useEffect(() => {
+    const postId = searchParams.get('post')
+    const f = searchParams.get('filter')
+    if (f?.startsWith('wg:') && boardOn) setActiveTag(f)
+    if (!postId || loading) return
+    if (posts.some(p => p.id === postId)) setSelectedPostId(postId)
+    searchParams.delete('post')
+    setSearchParams(searchParams, { replace: true })
+  }, [searchParams, loading, posts, boardOn, setSearchParams])
 
   // Populair: top 3 op interacties. Eerst deze week; is het zo lang stil
   // geweest, dan de afgelopen maand en anders alles. Zo staat de zijkolom er

@@ -2,11 +2,34 @@ import { useState, useCallback, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
-import { timeAgo, formatFileSize, fileIcon, fileIconColor } from '../lib/constants'
+import { useAuth } from '../contexts/AuthContext'
+import { canDo } from '../lib/permissions'
+import { timeAgo, fileIcon, fileIconColor } from '../lib/constants'
 import { openProjectFile } from '../lib/storage'
 
+const LIMIT = 5
+
+// Characters that would break a PostgREST or() filter or act as wildcards.
+function cleanTerm(q) {
+  return q.trim().replace(/[,()%*\\]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+// A short piece of text around the first match, so you see why it matched.
+function snippet(text, q, size = 90) {
+  if (!text) return ''
+  const flat = text.replace(/\s+/g, ' ').trim()
+  const i = flat.toLowerCase().indexOf(q.toLowerCase())
+  if (i < 0 || flat.length <= size) return flat.slice(0, size)
+  const from = Math.max(0, i - 30)
+  return (from > 0 ? '…' : '') + flat.slice(from, from + size) + (from + size < flat.length ? '…' : '')
+}
+
+const EMPTY = { data: [] }
+const none = Promise.resolve(EMPTY)
+
 export default function GlobalSearch() {
-  const { project, basePath } = useProject()
+  const { project, basePath, role, featureEnabled } = useProject()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState(null)
@@ -14,35 +37,68 @@ export default function GlobalSearch() {
   const [open, setOpen] = useState(false)
   const inputRef = useRef(null)
   const timerRef = useRef(null)
+  const seqRef = useRef(0)
+  const rootRef = useRef(null)
 
   const projectId = project?.id
+  const userId = user?.id
 
-  const search = useCallback(async (q) => {
-    if (!q.trim() || !projectId) { setResults(null); return }
+  const search = useCallback(async (raw) => {
+    const q = cleanTerm(raw)
+    if (q.length < 2 || !projectId) { setResults(null); return }
+    const seq = ++seqRef.current
     setLoading(true)
 
-    const term = `%${q.trim()}%`
-    const [updates, decisions, documents, meetingFiles, proUpdates] = await Promise.all([
-      supabase.from('updates').select('id, title, body, tag, created_at').eq('project_id', projectId).or(`title.ilike.${term},body.ilike.${term}`).limit(5),
-      supabase.from('decisions').select('id, text, created_at, meeting:meetings(id, title, project_id)').ilike('text', term).limit(5),
-      supabase.from('documents').select('id, title, description, file_name, file_path, file_type, file_size, category, created_at').eq('project_id', projectId).or(`title.ilike.${term},description.ilike.${term},file_name.ilike.${term}`).limit(5),
-      supabase.from('meeting_files').select('id, file_name, file_path, file_type, file_size, category, created_at, meeting:meetings(id, title, project_id)').ilike('file_name', term).limit(5),
-      supabase.from('professional_updates').select('id, title, body, created_at').eq('project_id', projectId).or(`title.ilike.${term},body.ilike.${term}`).limit(5),
-    ])
+    const term = `%${q}%`
+    const boardOn = featureEnabled('board') && canDo(role, 'read_board') && role !== 'professional'
+    const eventsOn = featureEnabled('events')
+    const membersOn = featureEnabled('members') && canDo(role, 'view_members_list')
+    const chatOn = featureEnabled('chat') && canDo(role, 'use_member_chat')
 
-    // Filter decisions/meeting_files to this project
-    const filteredDecisions = (decisions.data || []).filter(d => d.meeting?.project_id === projectId)
-    const filteredMeetingFiles = (meetingFiles.data || []).filter(f => f.meeting?.project_id === projectId)
+    // Messages: only from chats you take part in, not every group a moderator can read.
+    let myThreadIds = []
+    if (chatOn && userId) {
+      const { data } = await supabase.from('chat_participants').select('thread_id').eq('profile_id', userId)
+      myThreadIds = (data || []).map(r => r.thread_id)
+    }
+
+    const [updates, decisions, documents, meetingFiles, proUpdates, posts, comments, updateComments, events, members, workgroups, threads, messages] = await Promise.all([
+      supabase.from('updates').select('id, title, body, tag, created_at').eq('project_id', projectId).or(`title.ilike.${term},body.ilike.${term}`).order('created_at', { ascending: false }).limit(LIMIT),
+      supabase.from('decisions').select('id, text, created_at, meeting:meetings!inner(id, title, project_id)').eq('meeting.project_id', projectId).ilike('text', term).limit(LIMIT),
+      supabase.from('documents').select('id, title, description, file_name, file_path, file_type, file_size, category, created_at').eq('project_id', projectId).or(`title.ilike.${term},description.ilike.${term},file_name.ilike.${term}`).limit(LIMIT),
+      supabase.from('meeting_files').select('id, file_name, file_path, file_type, file_size, category, created_at, meeting:meetings!inner(id, title, project_id)').eq('meeting.project_id', projectId).ilike('file_name', term).limit(LIMIT),
+      supabase.from('professional_updates').select('id, title, body, created_at').eq('project_id', projectId).or(`title.ilike.${term},body.ilike.${term}`).limit(LIMIT),
+      boardOn ? supabase.from('posts').select('id, text, tag, created_at, author:profiles!posts_author_id_fkey(full_name)').eq('project_id', projectId).eq('is_hidden', false).ilike('text', term).order('created_at', { ascending: false }).limit(LIMIT) : none,
+      boardOn ? supabase.from('comments').select('id, text, created_at, post_id, author:profiles!comments_author_id_fkey(full_name), post:posts!inner(project_id, is_hidden)').eq('post.project_id', projectId).eq('post.is_hidden', false).ilike('text', term).order('created_at', { ascending: false }).limit(LIMIT) : none,
+      supabase.from('update_comments').select('id, text, created_at, update_id, author:profiles!update_comments_author_id_fkey(full_name), update:updates!inner(project_id, title)').eq('update.project_id', projectId).ilike('text', term).order('created_at', { ascending: false }).limit(LIMIT),
+      eventsOn ? supabase.from('meetings').select('id, title, date, location, visibility').eq('project_id', projectId).or(`title.ilike.${term},description.ilike.${term},location.ilike.${term}`).order('date', { ascending: false }).limit(LIMIT) : none,
+      membersOn ? supabase.from('memberships').select('id, role, profile:profiles!inner(id, full_name, company)').eq('project_id', projectId).or(`full_name.ilike.${term},company.ilike.${term}`, { referencedTable: 'profiles' }).limit(LIMIT) : none,
+      supabase.from('workgroups').select('id, name, description').eq('project_id', projectId).or(`name.ilike.${term},description.ilike.${term}`).limit(LIMIT),
+      chatOn ? supabase.from('chat_threads').select('id, title, topic, workgroup_id').eq('project_id', projectId).eq('kind', 'group').is('archived_at', null).or(`title.ilike.${term},topic.ilike.${term}`).limit(LIMIT) : none,
+      myThreadIds.length ? supabase.from('chat_messages').select('id, body, created_at, thread_id, sender:profiles!chat_messages_sender_id_fkey(full_name), thread:chat_threads!inner(project_id, title, kind)').in('thread_id', myThreadIds).eq('thread.project_id', projectId).is('deleted_at', null).ilike('body', term).order('created_at', { ascending: false }).limit(LIMIT) : none,
+    ])
+    if (seq !== seqRef.current) return
+
+    const visibleEvents = (events.data || []).filter(e => !e.visibility || e.visibility === 'public' || canDo(role, 'view_events'))
+    // A workgroup and its group chat are one group: show it once.
+    const groupChats = threads.data || []
+    const groupWgIds = new Set(groupChats.map(t => t.workgroup_id).filter(Boolean))
 
     setResults({
+      posts: posts.data || [],
+      comments: [...(comments.data || []), ...(updateComments.data || [])].sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')).slice(0, LIMIT),
+      events: visibleEvents,
+      members: members.data || [],
+      groups: [...groupChats.map(t => ({ ...t, isChat: true })), ...(workgroups.data || []).filter(w => !groupWgIds.has(w.id))].slice(0, LIMIT),
+      messages: messages.data || [],
       updates: updates.data || [],
-      decisions: filteredDecisions,
+      decisions: decisions.data || [],
       documents: documents.data || [],
-      meetingFiles: filteredMeetingFiles,
+      meetingFiles: meetingFiles.data || [],
       proUpdates: proUpdates.data || [],
     })
     setLoading(false)
-  }, [projectId])
+  }, [projectId, userId, role, featureEnabled])
 
   function handleInput(e) {
     const val = e.target.value
@@ -78,6 +134,37 @@ export default function GlobalSearch() {
     return () => window.removeEventListener('open-global-search', onOpen)
   }, [])
 
+  // Phone: the bar sits just above the bottom menu, or above the keyboard once
+  // that is open. Fixed elements follow the layout viewport, so measure both.
+  useEffect(() => {
+    if (!open) return
+    const mq = window.matchMedia('(max-width: 768px)')
+    const vv = window.visualViewport
+    function place() {
+      const el = rootRef.current
+      if (!el) return
+      if (!mq.matches) { el.style.removeProperty('--search-lift'); el.style.removeProperty('--search-room'); return }
+      const nav = document.querySelector('.bottom-nav')
+      const navTop = nav ? nav.getBoundingClientRect().top : window.innerHeight
+      const navLift = window.innerHeight - navTop + 10
+      const vvTop = vv ? vv.offsetTop : 0
+      const vvBottom = vv ? vv.offsetTop + vv.height : window.innerHeight
+      const kbLift = window.innerHeight - vvBottom + 10
+      const lift = Math.max(navLift, kbLift)
+      el.style.setProperty('--search-lift', `${Math.round(lift)}px`)
+      el.style.setProperty('--search-room', `${Math.round(window.innerHeight - lift - 58 - vvTop - 12)}px`)
+    }
+    place()
+    vv?.addEventListener('resize', place)
+    vv?.addEventListener('scroll', place)
+    window.addEventListener('resize', place)
+    return () => {
+      vv?.removeEventListener('resize', place)
+      vv?.removeEventListener('scroll', place)
+      window.removeEventListener('resize', place)
+    }
+  }, [open])
+
   // Cleanup debounce timer on unmount
   useEffect(() => {
     return () => clearTimeout(timerRef.current)
@@ -92,41 +179,99 @@ export default function GlobalSearch() {
   }, [open])
 
   const totalResults = results ? Object.values(results).reduce((sum, arr) => sum + arr.length, 0) : 0
+  const q = cleanTerm(query)
+  const canManageGroups = canDo(role, 'manage_workgroups')
+  const boardOn = featureEnabled('board') && canDo(role, 'read_board') && role !== 'professional'
+
+  function groupPath(g) {
+    if (g.isChat) return `${basePath}/chat?thread=${g.id}`
+    if (canManageGroups) return `${basePath}/groepen?groep=${g.id}`
+    if (boardOn) return `${basePath}/community?filter=wg:${g.id}`
+    return `${basePath}/groepen?groep=${g.id}`
+  }
 
   return (
-    <div className={`global-search ${open ? 'global-search--open' : ''}`}>
-      <button className="global-search-trigger" onClick={open ? handleClose : handleOpen} title="Zoeken (Ctrl+K)" aria-label="Zoeken">
+    <div ref={rootRef} className={`global-search ${open ? 'global-search--open' : ''}`}>
+      {open && <div className="global-search-backdrop" onClick={handleClose} aria-hidden="true" />}
+      <button className="global-search-trigger" onClick={open ? handleClose : handleOpen} title="Zoeken (Ctrl+K)" aria-label={open ? 'Zoeken sluiten' : 'Zoeken'}>
         <i className={`fa-solid ${open ? 'fa-xmark' : 'fa-magnifying-glass'}`} />
       </button>
 
       <div className="global-search-bar">
-        <input ref={inputRef} type="text" value={query} onChange={handleInput}
-          placeholder="Zoeken..." aria-label="Zoeken" />
+        <input ref={inputRef} type="search" enterKeyHint="search" value={query} onChange={handleInput}
+          placeholder="Zoek in berichten, events, leden..." aria-label="Zoeken" />
       </div>
 
       {open && (results || loading) && (
         <div className="global-search-dropdown">
-          {loading && <div className="global-search-loading">Zoeken...</div>}
+          {loading && !results && <div className="global-search-loading">Zoeken...</div>}
 
-          {results && !loading && (
+          {results && (
             <div className="global-search-results">
               {totalResults === 0 ? (
                 <div className="global-search-empty">
-                  <p>Geen resultaten voor "{query}"</p>
+                  <p>Geen resultaten voor "{q}"</p>
                 </div>
               ) : (
                 <>
+                  {results.posts.length > 0 && (
+                    <SearchSection title="Prikbord" icon="fa-solid fa-thumbtack">
+                      {results.posts.map(p => (
+                        <SearchItem key={p.id} title={snippet(p.text, q, 70)} subtitle={p.author?.full_name} time={p.created_at} onClick={() => goTo(`${basePath}/community?post=${p.id}`)} />
+                      ))}
+                    </SearchSection>
+                  )}
+                  {results.comments.length > 0 && (
+                    <SearchSection title="Reacties" icon="fa-solid fa-comment">
+                      {results.comments.map(c => (
+                        <SearchItem key={c.id} title={snippet(c.text, q, 70)}
+                          subtitle={[c.author?.full_name, c.update?.title].filter(Boolean).join(' · ')}
+                          time={c.created_at}
+                          onClick={() => goTo(c.post_id ? `${basePath}/community?post=${c.post_id}` : `${basePath}/community?filter=team&item=${c.update_id}`)} />
+                      ))}
+                    </SearchSection>
+                  )}
+                  {results.events.length > 0 && (
+                    <SearchSection title="Events" icon="fa-solid fa-calendar">
+                      {results.events.map(e => (
+                        <SearchItem key={e.id} title={e.title} subtitle={e.location} meta={formatDate(e.date)} onClick={() => goTo(`${basePath}/events?open=${e.id}`)} />
+                      ))}
+                    </SearchSection>
+                  )}
+                  {results.members.length > 0 && (
+                    <SearchSection title="Leden" icon="fa-solid fa-user">
+                      {results.members.map(m => (
+                        <SearchItem key={m.id} title={m.profile?.full_name || 'Onbekend'} subtitle={m.profile?.company} onClick={() => goTo(`${basePath}/members?lid=${m.profile?.id}`)} />
+                      ))}
+                    </SearchSection>
+                  )}
+                  {results.groups.length > 0 && (
+                    <SearchSection title="Groepen en chats" icon="fa-solid fa-people-group">
+                      {results.groups.map(g => (
+                        <SearchItem key={g.id} title={g.isChat ? g.title : g.name} subtitle={snippet(g.isChat ? g.topic : g.description, q, 80)} meta={g.isChat ? 'Groepschat' : 'Groep'} onClick={() => goTo(groupPath(g))} />
+                      ))}
+                    </SearchSection>
+                  )}
+                  {results.messages.length > 0 && (
+                    <SearchSection title="Berichten in je chats" icon="fa-solid fa-message">
+                      {results.messages.map(m => (
+                        <SearchItem key={m.id} title={snippet(m.body, q, 70)}
+                          subtitle={[m.sender?.full_name, m.thread?.kind === 'group' ? m.thread?.title : null].filter(Boolean).join(' · ')}
+                          time={m.created_at} onClick={() => goTo(`${basePath}/chat?thread=${m.thread_id}`)} />
+                      ))}
+                    </SearchSection>
+                  )}
                   {results.updates.length > 0 && (
                     <SearchSection title="Projectnieuws" icon="fa-solid fa-bullhorn">
                       {results.updates.map(u => (
-                        <SearchItem key={u.id} title={u.title} subtitle={u.body?.slice(0, 100)} time={u.created_at} tag={u.tag} onClick={() => goTo(`${basePath}/updates?item=${u.id}`)} />
+                        <SearchItem key={u.id} title={u.title} subtitle={snippet(u.body, q)} time={u.created_at} onClick={() => goTo(`${basePath}/updates?item=${u.id}`)} />
                       ))}
                     </SearchSection>
                   )}
                   {results.decisions.length > 0 && (
                     <SearchSection title="Vergaderbesluiten" icon="fa-solid fa-gavel">
                       {results.decisions.map(d => (
-                        <SearchItem key={d.id} title={d.text} subtitle={d.meeting?.title ? `Vergadering: ${d.meeting.title}` : ''} time={d.created_at} onClick={() => goTo(`${basePath}/events`)} />
+                        <SearchItem key={d.id} title={d.text} subtitle={d.meeting?.title ? `Vergadering: ${d.meeting.title}` : ''} time={d.created_at} onClick={() => goTo(d.meeting?.id ? `${basePath}/events?open=${d.meeting.id}` : `${basePath}/events`)} />
                       ))}
                     </SearchSection>
                   )}
@@ -150,7 +295,7 @@ export default function GlobalSearch() {
                   {results.proUpdates.length > 0 && (
                     <SearchSection title="Updates van adviseurs" icon="fa-solid fa-hard-hat">
                       {results.proUpdates.map(u => (
-                        <SearchItem key={u.id} title={u.title} subtitle={u.body?.slice(0, 100)} time={u.created_at} onClick={() => goTo(`${basePath}/pro-updates`)} />
+                        <SearchItem key={u.id} title={u.title} subtitle={snippet(u.body, q)} time={u.created_at} onClick={() => goTo(`${basePath}/pro-updates`)} />
                       ))}
                     </SearchSection>
                   )}
@@ -164,6 +309,13 @@ export default function GlobalSearch() {
   )
 }
 
+function formatDate(d) {
+  if (!d) return ''
+  const date = new Date(d)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })
+}
+
 function SearchSection({ title, icon, children }) {
   return (
     <div className="search-section">
@@ -173,7 +325,7 @@ function SearchSection({ title, icon, children }) {
   )
 }
 
-function SearchItem({ title, subtitle, time, tag, href, fileType, onClick }) {
+function SearchItem({ title, subtitle, time, meta, href, fileType, onClick }) {
   const content = (
     <>
       <div className="search-item__left">
@@ -183,7 +335,7 @@ function SearchItem({ title, subtitle, time, tag, href, fileType, onClick }) {
           {subtitle && <span className="search-item__subtitle">{subtitle}</span>}
         </div>
       </div>
-      <span className="search-item__time">{timeAgo(time)}</span>
+      <span className="search-item__time">{meta || (time ? timeAgo(time) : '')}</span>
     </>
   )
 
