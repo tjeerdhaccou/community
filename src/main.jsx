@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
+import { startStatusBarDimming } from './lib/dimStatusBar'
 import './styles/clean-tokens.css'
 import './styles/clean-components.css'
 import './styles/fonts/fontawesome.min.css'
@@ -14,6 +15,8 @@ import './lib/install'
 
 // PWA: service worker voor Web Push (zie public/sw.js — géén asset-caching).
 if (import.meta.env.PROD) registerServiceWorker()
+
+startStatusBarDimming()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

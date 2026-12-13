@@ -592,6 +592,8 @@
     max-width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
+    /* overflow makes it shrinkable in a flex column (forms): keep its height */
+    flex-shrink: 0;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }

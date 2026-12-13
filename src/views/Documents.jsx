@@ -326,7 +326,6 @@ export default function Documents() {
             )}
           </div>
         </div>
-        <p className="docs-intro">Elke map is gedeeld met een vaste groep. Plak een Google-link of upload een bestand, en zet het waar het hoort.</p>
       </div>
 
       <div className="docs-layout">
