@@ -12213,7 +12213,7 @@ a.update-attachment-row__name:hover { text-decoration: underline; }
 .bottom-more__sheet {
   width: 100%; max-height: 75dvh; overflow-y: auto; background: var(--bg-surface);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-lg, 0 -8px 30px rgba(0,0,0,.15));
-  padding: 8px 16px calc(84px + env(safe-area-inset-bottom)); /* ruimte voor de onderbalk */
+  padding: 8px 16px calc(106px + env(safe-area-inset-bottom)); /* ruimte voor de onderbalk */
   animation: bottom-more-in 180ms ease-out;
 }
 @keyframes bottom-more-in { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
@@ -12564,20 +12564,39 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 }
 
 /* ===== Windows arrive, they do not just appear =====
-   Phone: a sheet that slides up from the bottom edge, the way sheets do on iOS
-   and Android, while the backdrop fades in. Desktop: the backdrop fades and the
-   card rises a little. Quick and decelerating, so it never makes you wait; off
-   for people who ask for reduced motion. */
+   Phone: a window slides up from the bottom edge, the way sheets do on iOS and
+   Android, while the backdrop fades in. Desktop: the backdrop fades and the card
+   rises a little. Calm and decelerating; off for people who ask for reduced
+   motion. The slide uses `translate`, not `transform`: the phone rule above pins
+   `transform: none !important`, and an important declaration beats an animation. */
 @keyframes modal-backdrop-in { from { background-color: rgba(0, 0, 0, 0); } }
-.modal-overlay { animation: modal-backdrop-in 220ms ease-out backwards; }
-@media (max-width: 640px) {
-  .modal-overlay > :is(.modal-card, .update-detail-card, .event-detail-card, .post-detail-card):not(.modal-card--confirm),
+@keyframes modal-slide-up { from { translate: 0 100%; } to { translate: 0 0; } }
+.modal-overlay { animation: modal-backdrop-in 320ms ease-out backwards; }
+@media (max-width: 768px) {
+  .modal-overlay > *:not(.modal-card--confirm),
   [data-look="fris"] .modal-overlay > .modal-card:not(.modal-card--confirm) {
-    animation: modal-sheet-up 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation: modal-slide-up 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  /* A form is a sheet over the page, not a new page: it covers about three
+     quarters of the screen, so the page stays visible above it, and scrolls
+     inside. While you type it grows to the full screen, so the keyboard does not
+     cover the field. Reading views (an opened event, message or profile) and the
+     chat windows keep the full screen. */
+  .modal-overlay > :is(.modal-card:has(> form, > .modal-form), .modal-card--invite):not(.modal-card--confirm):not(.modal-card--profile):not(.modal-card--chat) {
+    height: 76dvh;
+    align-self: flex-end; /* sits on the bottom edge; :has() cannot be nested, so the card places itself */
+    border-radius: 24px 24px 0 0 !important;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+    transition: height 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .modal-overlay > :is(.modal-card:has(> form, > .modal-form), .modal-card--invite):not(.modal-card--confirm):not(.modal-card--profile):not(.modal-card--chat):has(:is(textarea, input:not([type="date"], [type="time"], [type="datetime-local"], [type="file"], [type="checkbox"], [type="radio"], [type="range"])):focus) {
+    height: 100dvh;
+    border-radius: 0 !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-overlay,
-  .modal-overlay > :is(.modal-card, .update-detail-card, .event-detail-card, .post-detail-card),
-  [data-look="fris"] .modal-overlay > .modal-card { animation: none; }
+  .modal-overlay > *,
+  [data-look="fris"] .modal-overlay > .modal-card { animation: none; transition: none; }
 }

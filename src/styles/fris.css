@@ -234,11 +234,12 @@
 @media (max-width: 768px) {
   /* Ruimte onder de laatste rij: de pil zweeft 12px boven de rand (of de
      home-indicator), dus 80px vast was op een iPhone te krap. */
-  [data-look="fris"] .main-content { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
+  [data-look="fris"] .main-content { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   [data-look="fris"] .bottom-nav {
     left: 50%;
     right: auto;
-    bottom: max(12px, env(safe-area-inset-bottom));
+    /* Clear of the bottom edge; see the standalone rule below for the installed app. */
+    bottom: max(22px, calc(env(safe-area-inset-bottom) + 10px));
     transform: translateX(-50%);
     height: 56px;
     padding: 6px;
@@ -1357,4 +1358,11 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 /* Tags and role badges keep their original size on phones. */
 @media (max-width: 768px) {
   .invite-role-badge, .feed-card__tag, .member-row__you { font-size: 11px; }
+}
+
+/* Installed on the home screen the page runs to the very edge of the screen,
+   under the home indicator, so the floating bar sits a little higher there. */
+@media (max-width: 768px) and (display-mode: standalone) {
+  [data-look="fris"] .bottom-nav { bottom: max(32px, calc(env(safe-area-inset-bottom) + 12px)); }
+  [data-look="fris"] .main-content { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
 }
