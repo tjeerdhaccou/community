@@ -276,7 +276,7 @@
 .chat-modal__intro { font-size: var(--type-text); font-weight: var(--weight-regular); color: var(--text-primary); margin: 0; }
 .chat-modal__hint { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); margin: 0; }
 .chat-modal__opt { font-weight: var(--weight-semibold); color: var(--text-tertiary); font-size: var(--type-caption); }
-.chat-search--modal { height: 42px; }
+.chat-search--modal { height: 42px; flex: none; }
 .mpick { display: flex; flex-direction: column; gap: 10px; }
 .mpick__list { display: flex; flex-direction: column; max-height: 280px; overflow-y: auto; border-radius: var(--radius-md); background: var(--bg-page); }
 .mpick__row {
