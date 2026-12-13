@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import { useUnsavedChanges } from '../lib/unsaved'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { uploadImage } from '../lib/storage'
@@ -46,6 +47,7 @@ export default function Profile() {
   const [uploading, setUploading] = useState(false)
   const [uploadingPhoto, setUploadingPhoto] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [loadTick, setLoadTick] = useState(0) // raised when the fields are filled from the database
   const [saved, setSaved] = useState(false)
   const [exporting, setExporting] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -137,6 +139,7 @@ export default function Profile() {
       setPhotoUrls(authProfile.photo_urls || [])
       setAvatarUrl(authProfile.avatar_url || null)
       setAvatarPreview(authProfile.avatar_url || null)
+      setLoadTick(t => t + 1)
     }
   }, [authProfile])
 
@@ -240,8 +243,13 @@ export default function Profile() {
     }
   }
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault()
+    saveProfile()
+  }
+
+  // Resolves to true when the profile was stored (also used by the unsaved-changes question).
+  async function saveProfile() {
     setSaving(true)
     setSaved(false)
     try {
@@ -274,13 +282,22 @@ export default function Profile() {
       setSaved(true)
       reload() // Refresh auth context
       setTimeout(() => setSaved(false), 2000)
+      setLoadTick(t => t + 1) // what is on screen is now what is stored
+      return true
     } catch (err) {
       console.error('Error saving profile:', err)
       alert('Profiel opslaan mislukt.')
+      return false
     } finally {
       setSaving(false)
     }
   }
+
+  useUnsavedChanges(
+    { firstName, lastName, city, company, companyLogoUrl, website, bio, birthYear: String(birthYear || ''), household, housingDream, photoUrls, avatarUrl },
+    loadTick,
+    saveProfile,
+  )
 
   const fullName = `${firstName} ${lastName}`.trim()
   const initials = (fullName || 'U').split(' ').map(n => n[0]).join('').slice(0, 2)
