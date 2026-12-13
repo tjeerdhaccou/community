@@ -25,11 +25,14 @@ function validateFile(file) {
 
 /**
  * Compress an image file to max 1MB / 1920px wide.
- * Returns the original file if it's not an image or already small enough.
+ * Photos (JPEG, HEIC) are always redrawn, also when small: that drops the
+ * camera metadata, including the location, before anything is uploaded.
+ * Returns the original file if it's not an image, or a small PNG/WebP.
  */
 async function compressImage(file) {
   if (!file.type.startsWith('image/') || file.type === 'image/gif') return file
-  if (file.size <= MAX_IMAGE_SIZE) return file
+  const isPhoto = /jpe?g|hei[cf]/i.test(file.type)
+  if (file.size <= MAX_IMAGE_SIZE && !isPhoto) return file
 
   return new Promise((resolve) => {
     const img = new Image()
