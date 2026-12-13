@@ -579,7 +579,7 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
 .chat-tabs__count {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px;
-  border-radius: 9999px; background: var(--accent-blue); color: #fff;
+  border-radius: 9999px; background: var(--notif-bg); color: var(--notif-text);
   font-size: var(--fs-11); font-weight: var(--weight-bold);
 }
 
@@ -593,3 +593,8 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
 
 /* An empty list explains itself in a sentence: regular weight, like other hints. */
 .chat-convs__empty { font-weight: var(--weight-regular); }
+
+/* A conversation with unread messages: the red count on the right, and the last
+   message in dark text instead of grey, so it stands out in the list. */
+.chat-conv--unread .chat-conv__snip { color: var(--text-primary); }
+.chat-conv__badge { min-width: 22px; height: 22px; font-size: var(--fs-12); }
