@@ -1383,6 +1383,10 @@ select.input {
   justify-content: space-between;
   gap: 16px;
 }
+.view-header__tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.page-search-btn { display: none; }
+.profile-weergave { margin-bottom: 8px; }
+.profile-weergave__hint { font-size: var(--type-caption); color: var(--text-tertiary); margin: 0; }
 .view-header__actions {
   display: flex;
   gap: 8px;
@@ -12855,4 +12859,23 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 }
 @media (prefers-reduced-motion: reduce) {
   .notification-backdrop, .notification-dropdown { animation: none; }
+}
+
+/* Phone: search and the main + sit as two round buttons on the right of the
+   title, like Chat. The + is a blue circle; its label stays for screen readers. */
+@media (max-width: 768px) {
+  .page-search-btn {
+    display: flex; align-items: center; justify-content: center; flex: none;
+    width: 40px; height: 40px; border-radius: 50%; border: none;
+    background: var(--bg-hover); color: var(--text-primary); font-size: 16px; cursor: pointer;
+  }
+  .view-header .btn-primary:has(> .fa-plus) {
+    width: 40px; height: 40px; padding: 0; gap: 0; flex: none;
+    border-radius: 50%; justify-content: center;
+    font-size: 0;
+    background: var(--accent-primary); color: #fff;
+  }
+  .view-header .btn-primary:has(> .fa-plus) > .fa-plus { font-size: 17px; margin: 0; }
+  .fris-greeting__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .chat-list__title .view-header__row { width: 100%; }
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useSearchParams } from 'react-router-dom'
 import HeaderAction from '../components/HeaderAction'
 import { useProject } from '../contexts/ProjectContext'
@@ -100,7 +101,10 @@ export default function Members({ embedded = false, actionsEl = null }) {
         <div className="view-header">
           <div className="view-header__row">
             <h1>Leden</h1>
-            {inviteButton}
+            <div className="view-header__tools">
+              <PageSearch />
+              {inviteButton}
+            </div>
           </div>
         </div>
       )}

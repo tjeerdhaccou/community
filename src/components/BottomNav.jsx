@@ -5,7 +5,6 @@ import { useProject } from '../contexts/ProjectContext'
 import { useSidebarSignals } from '../hooks/useSidebarSignals'
 import { NAV_SECTIONS, ACCOUNT_ITEM, MOBILE_PRIMARY_ORDER, isNavItemVisible, resolveNavItem } from '../lib/navigation'
 import { useBodyScrollLock } from '../lib/scrollLock'
-import { useTheme } from '../contexts/ThemeContext'
 
 const PRIMARY_SLOTS = 4 // + "Meer" = 5 items in de balk
 
@@ -22,7 +21,6 @@ export default function BottomNav() {
   const navigate = useGuardedNavigate()
   const { actions, unread } = useSidebarSignals()
   const [moreOpen, setMoreOpen] = useState(false)
-  const { dark, toggleDark } = useTheme()
   // Search, notifications and the theme switch live in the More sheet on a phone;
   // the top bar that holds them on desktop is hidden there. NotificationBell
   // stays mounted and reports its unread count.
@@ -34,9 +32,6 @@ export default function BottomNav() {
   }, [])
   function openFromSheet(eventName) {
     setMoreOpen(false)
-    // Search focuses its field in this same tap: iOS only opens the keyboard
-    // for a focus inside a user gesture, so it cannot wait.
-    if (eventName === 'open-global-search') { window.dispatchEvent(new CustomEvent(eventName)); return }
     // After the sheet has closed, so its scroll lock and backdrop are gone.
     setTimeout(() => window.dispatchEvent(new CustomEvent(eventName)), 60)
   }
@@ -185,25 +180,12 @@ export default function BottomNav() {
                   {unreadNotifs > 0 && <span className="bottom-more__badge">{unreadNotifs > 9 ? '9+' : unreadNotifs}</span>}
                   <i className="fa-solid fa-chevron-right bottom-more__chev" aria-hidden="true" />
                 </button>
-                <button type="button" className="bottom-more__item" onClick={() => openFromSheet('open-global-search')}>
-                  <span className="bottom-more__ic" style={{ '--nav-c': 'var(--clean-inbox, #4A90D9)', '--nav-bub-bg': 'var(--nav-bub-neutral-bg)', '--nav-bub-glyph': 'var(--nav-bub-neutral-glyph)' }}>
-                    <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
-                  </span>
-                  <span className="bottom-more__txt">Zoeken</span>
-                  <i className="fa-solid fa-chevron-right bottom-more__chev" aria-hidden="true" />
-                </button>
                 <button type="button" className={`bottom-more__item ${isActive(ACCOUNT_ITEM.to) ? 'bottom-more__item--active' : ''}`} onClick={() => go(ACCOUNT_ITEM)}>
                   <span className="bottom-more__ic" style={{ '--nav-c': ACCOUNT_ITEM.color, '--nav-bub-bg': 'var(--nav-bub-neutral-bg)', '--nav-bub-glyph': 'var(--nav-bub-neutral-glyph)' }}>
                     <i className={ACCOUNT_ITEM.icon} aria-hidden="true" />
                   </span>
                   <span className="bottom-more__txt">{ACCOUNT_ITEM.label}</span>
                   <i className="fa-solid fa-chevron-right bottom-more__chev" aria-hidden="true" />
-                </button>
-                <button type="button" className="bottom-more__item" onClick={toggleDark}>
-                  <span className="bottom-more__ic" style={{ '--nav-c': 'var(--text-secondary)', '--nav-bub-bg': 'var(--nav-bub-neutral-bg)', '--nav-bub-glyph': 'var(--nav-bub-neutral-glyph)' }}>
-                    <i className={dark ? 'fa-solid fa-sun' : 'fa-solid fa-moon'} aria-hidden="true" />
-                  </span>
-                  <span className="bottom-more__txt">{dark ? 'Lichte modus' : 'Donkere modus'}</span>
                 </button>
               </div>
             </div>

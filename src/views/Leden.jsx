@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { canDo } from '../lib/permissions'
@@ -71,7 +72,10 @@ export default function Leden() {
         <div className="view-header view-header--cluster">
           <div className="view-header__row">
             <h1>Leden</h1>
-            <div className="view-header__actions" ref={setActionsEl} />
+            <div className="view-header__tools">
+              <PageSearch />
+              <div className="view-header__actions" ref={setActionsEl} />
+            </div>
           </div>
         </div>
       )}

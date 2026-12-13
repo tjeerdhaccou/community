@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { canDo } from '../lib/permissions'
@@ -316,11 +317,14 @@ export default function Documents() {
       <div className="view-header">
         <div className="view-header__row">
           <h1>Projectdossier</h1>
-          {(manageableMaps.length > 0 || readOnly) && (
-            <button className="btn-primary" onClick={() => (readOnly ? promptDemoSignup() : setModal({ type: 'add' }))}>
-              <i className="fa-solid fa-plus" /> Toevoegen
-            </button>
-          )}
+          <div className="view-header__tools">
+            <PageSearch />
+            {(manageableMaps.length > 0 || readOnly) && (
+              <button className="btn-primary" onClick={() => (readOnly ? promptDemoSignup() : setModal({ type: 'add' }))}>
+                <i className="fa-solid fa-plus" /> Toevoegen
+              </button>
+            )}
+          </div>
         </div>
         <p className="docs-intro">Elke map is gedeeld met een vaste groep. Plak een Google-link of upload een bestand, en zet het waar het hoort.</p>
       </div>

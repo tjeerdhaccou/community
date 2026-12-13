@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useNavigate } from 'react-router-dom'
 import { useMyDocuments } from '../hooks/useMyDocuments'
 import { useDocumentRequests } from '../hooks/useDocumentRequests'
@@ -181,10 +182,11 @@ export default function MyDocuments() {
   return (
     <div className="view-mydocuments">
       <div className="view-header">
-        <div>
+        <div className="view-header__row">
           <h1>Mijn dossier</h1>
-          <p className="view-header__subtitle view-header__subtitle--uitleg">Documenten en verzoeken van het projectteam</p>
+          <PageSearch />
         </div>
+        <p className="view-header__subtitle view-header__subtitle--uitleg">Documenten en verzoeken van het projectteam</p>
       </div>
 
       <div className="seg-tabs">

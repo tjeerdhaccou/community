@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -170,11 +171,14 @@ export default function Events() {
       <div className="view-header">
         <div className="view-header__row">
           <h1>Events</h1>
-          {canDo(role, 'create_meeting') && (
-            <button className="btn-primary" onClick={() => setModalOpen(true)}>
-              <i className="fa-solid fa-plus" /> Nieuw event
-            </button>
-          )}
+          <div className="view-header__tools">
+            <PageSearch />
+            {canDo(role, 'create_meeting') && (
+              <button className="btn-primary" onClick={() => setModalOpen(true)}>
+                <i className="fa-solid fa-plus" /> Nieuw event
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

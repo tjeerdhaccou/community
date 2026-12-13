@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import PageSearch from '../../components/PageSearch'
 import { useSearchParams } from 'react-router-dom'
 import HeaderAction from '../../components/HeaderAction'
 import { useProject } from '../../contexts/ProjectContext'
@@ -132,11 +133,14 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
       <div className={`view-header ${embedded ? 'view-header--embedded' : ''}`}>
         <div className="view-header__row">
           {!embedded && <h1>Groepen</h1>}
-          <HeaderAction embedded={embedded} actionsEl={actionsEl}>
-            <button className="btn-primary" onClick={() => { setEditing(null); setModalOpen(true) }}>
-              <i className="fa-solid fa-plus" /> Nieuwe groep
-            </button>
-          </HeaderAction>
+          <div className="view-header__tools">
+            {!embedded && <PageSearch />}
+            <HeaderAction embedded={embedded} actionsEl={actionsEl}>
+              <button className="btn-primary" onClick={() => { setEditing(null); setModalOpen(true) }}>
+                <i className="fa-solid fa-plus" /> Nieuwe groep
+              </button>
+            </HeaderAction>
+          </div>
         </div>
         <p className="view-header__subtitle view-header__subtitle--uitleg">
           Deel leden in groepen in: een commissie of een doelgroep. Elke groep krijgt in het Projectdossier een eigen tab met de documenten die met die groep gedeeld zijn.

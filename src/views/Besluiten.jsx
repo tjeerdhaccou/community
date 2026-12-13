@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
 import { useProposals } from '../hooks/useProposals'
@@ -65,11 +66,14 @@ export default function Besluiten() {
       <div className="view-header">
         <div className="view-header__row">
           <h1>Besluiten</h1>
-          {canSubmit && (
-            <button className="btn-primary" onClick={() => (readOnly ? promptDemoSignup() : setModal('new'))}>
-              <i className="fa-solid fa-plus" /> Nieuw voorstel
-            </button>
-          )}
+          <div className="view-header__tools">
+            <PageSearch />
+            {canSubmit && (
+              <button className="btn-primary" onClick={() => (readOnly ? promptDemoSignup() : setModal('new'))}>
+                <i className="fa-solid fa-plus" /> Nieuw voorstel
+              </button>
+            )}
+          </div>
         </div>
         {rules && (
           <p className="view-header__subtitle">

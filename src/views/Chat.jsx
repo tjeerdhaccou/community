@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, Fragment } from 'react'
+import PageSearch from '../components/PageSearch'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -629,7 +630,9 @@ export default function Chat() {
     <div className={`view-chat ${mobileThread ? 'view-chat--thread' : ''}`}>
       {/* ── Gesprekkenlijst + zoeken ─────────────────────────────────────── */}
       <aside className={`chat-list ${rail ? 'chat-list--rail' : ''}`}>
-        <div className="view-header chat-list__title"><h1>Chat</h1></div>
+        <div className="view-header chat-list__title">
+          <div className="view-header__row"><h1>Chat</h1><PageSearch /></div>
+        </div>
         {chatOn && !rail && <PushBanner />}
         <div className="chat-list__search">
           {rail && (

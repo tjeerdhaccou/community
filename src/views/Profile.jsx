@@ -25,6 +25,7 @@ import {
   setUserPreference as setBrowserNotifPref,
 } from '../lib/browserNotifications'
 import { AppSettings } from '../components/AppInstall'
+import { useTheme } from '../contexts/ThemeContext'
 
 export default function Profile() {
   const { profile: authProfile, reload } = useAuth()
@@ -594,6 +595,8 @@ export default function Profile() {
           )}
         </div>
 
+        <WeergaveSection />
+
         {/* Installeren als app en meldingen op dit apparaat */}
         <AppSettings />
 
@@ -689,6 +692,27 @@ export default function Profile() {
           onClose={() => setShowPreview(false)}
         />
       )}
+    </div>
+  )
+}
+
+// Light or dark: by default the app follows the device. Saved per project on this device.
+function WeergaveSection() {
+  const { mode, setMode, scoped } = useTheme()
+  if (!scoped) return null
+  const options = [['auto', 'Automatisch'], ['light', 'Licht'], ['dark', 'Donker']]
+  return (
+    <div className="profile-section">
+      <h3 className="profile-section__title"><i className="fa-solid fa-circle-half-stroke" /> Weergave</h3>
+      <div className="seg-tabs profile-weergave" role="radiogroup" aria-label="Weergave">
+        {options.map(([key, label]) => (
+          <button key={key} type="button" role="radio" aria-checked={mode === key}
+            className={`seg-tab ${mode === key ? 'seg-tab--active' : ''}`} onClick={() => setMode(key)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="profile-weergave__hint">Automatisch volgt de instelling van je telefoon of computer.</p>
     </div>
   )
 }
