@@ -634,13 +634,14 @@
   background: var(--fris-fill);
 }
 [data-look="fris"] .chat-search--active { box-shadow: 0 0 0 2px var(--border-subtle); }
+/* Same filled blue as the add buttons on the other pages (.btn-primary). */
 [data-look="fris"] .chat-new__btn {
-  background: var(--fris-fill);
-  color: var(--text-primary);
+  background: var(--accent-cta);
+  color: var(--accent-on-cta);
   box-shadow: none;
   transition: background-color 200ms, transform var(--fris-dur-press) var(--ease-spring);
 }
-[data-look="fris"] .chat-new__btn:hover { background: var(--fris-fill-strong); }
+[data-look="fris"] .chat-new__btn:hover { filter: brightness(1.08); }
 [data-look="fris"] .chat-new__btn:active { transform: scale(0.92) rotate(90deg); }
 
 [data-look="fris"] .chat-convs__label { color: var(--text-secondary); padding: 18px 14px 6px; }

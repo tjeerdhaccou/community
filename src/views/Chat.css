@@ -123,7 +123,15 @@
 .chat-msg--out { align-self: flex-end; align-items: flex-end; margin-left: auto; }
 .chat-bubble { padding: 11px 15px; font-size: var(--type-text); line-height: var(--leading-normal); border-radius: var(--radius-lg); word-break: break-word; }
 .chat-bubble--in { background: var(--bg-surface); color: var(--text-primary); border-bottom-left-radius: 5px; box-shadow: var(--shadow-xs); }
-.chat-bubble--out { background: var(--text-primary); color: var(--bg-surface); border-bottom-right-radius: 5px; }
+/* Your own messages: a light tint of the base colour with dark text, so they are
+   recognisable without the weight of a dark block. color-mix with the surface
+   keeps it light in a light theme and turns into a deep tint in a dark one, and
+   follows a project's own accent colour. */
+.chat-bubble--out {
+  background: color-mix(in srgb, var(--accent-blue) 14%, var(--bg-surface));
+  color: var(--text-primary);
+  border-bottom-right-radius: 5px;
+}
 .chat-bubble--hit { box-shadow: 0 0 0 2px var(--accent-blue), var(--shadow-xs); }
 .chat-bubble__text { white-space: pre-wrap; }
 .chat-stamp { font-size: var(--fs-11h); color: var(--text-tertiary); margin: 4px 5px 0; font-variant-numeric: tabular-nums; }
@@ -356,7 +364,7 @@
 .chat-mentions button { display: flex; align-items: center; gap: 9px; border: none; background: transparent; text-align: left; padding: 7px 10px; border-radius: var(--radius-sm); font-size: var(--type-control); color: var(--text-primary); cursor: pointer; font-family: inherit; }
 .chat-mentions button:hover, .chat-mentions button:focus-visible { background: var(--bg-hover); outline: none; }
 .chat-mention { color: var(--accent-cta); font-weight: var(--weight-semibold); }
-.chat-bubble--out .chat-mention { color: var(--bg-surface); text-decoration: underline; }
+.chat-bubble--out .chat-mention { color: var(--accent-blue); text-decoration: none; font-weight: var(--weight-semibold); }
 
 /* ── Mobiel: chat vult het hele scherm tussen bovenkant en onderbalk ──────────
    Geen kaartrand, geen paginapadding, geen topbar (de chat heeft z'n eigen kop).
