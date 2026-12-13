@@ -12680,3 +12680,77 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .mp-action__ic { line-height: 1; }
 .modal-card--profile:has(.member-profile--v2) .modal-close--profile { border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
 .member-profile--v2 .btn-sm { white-space: nowrap; }
+
+/* ===== Date block: the same date tile for every event =====
+   Month above, day large, in a soft red tile (components/DateBlock.jsx). */
+.date-block {
+  flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 52px; height: 56px; border-radius: 14px;
+  background: color-mix(in srgb, var(--accent-red, #E5484D) 10%, var(--bg-surface));
+  font-variant-numeric: tabular-nums;
+}
+.date-block small { font-size: var(--fs-12); font-weight: var(--weight-bold); line-height: 1; color: var(--accent-red, #E5484D); }
+.date-block b { font-size: 22px; font-weight: var(--weight-bold); line-height: 1.15; color: var(--text-primary); }
+.date-block--lg { width: 60px; height: 64px; }
+.date-block--lg b { font-size: 26px; }
+
+/* Event card: date, then title, one grey meta line, and a row with who goes and
+   the sign-up button on the right. */
+.event-card--v2 { display: flex; align-items: flex-start; gap: 14px; }
+.event-card--v2 .event-card__body { flex: 1; min-width: 0; }
+.event-card--v2 .event-card__title { margin: 0; font-size: var(--type-title); font-weight: var(--weight-bold); line-height: 1.25; }
+.event-card--v2 .event-card__meta-line { margin: 3px 0 0; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.event-card--v2 .event-card__footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.event-card--v2 .event-card__footer-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.event-card__count { display: inline-flex; align-items: center; gap: 6px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.event-card__spots { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--accent-orange, #F09020); }
+.event-card--v2 .event-card__rsvp-btn {
+  flex: none; width: auto; margin: 0; padding: 8px 16px; border: none; border-radius: 9999px;
+  background: var(--accent-cta); color: var(--accent-on-cta);
+  font-family: inherit; font-size: var(--type-control); font-weight: var(--weight-semibold);
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+}
+.event-card--v2 .event-card__rsvp-btn--going { background: var(--tag-green-bg, #E6F4EA); color: var(--tag-green-text, #2E7D4F); }
+
+/* Board: the event card uses the same date block; no separate date column. */
+.feed-event .date-block { width: 52px; }
+
+/* Post card: name on its own line (cut off when long), time and group under it. */
+.feed-card__author-info { flex: 1; min-width: 0; }
+.feed-card__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-card__time { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.feed-card__group i { font-size: var(--fs-12); }
+.feed-card__tag { flex: none; }
+
+/* ===== Dashboard list =====
+   The blocks under the week use the same rows as the board and Events: a grey
+   heading that opens the page, then rows with a date or icon tile. */
+.dash-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.dash-list__sec { display: flex; flex-direction: column; }
+.dash-list__head {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  margin: 14px 0 2px; padding: 4px 4px; border: none; background: none; cursor: pointer; font-family: inherit;
+  font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary);
+}
+.dash-list__head i { font-size: var(--fs-11); }
+.dash-list__row { border-bottom: none; }
+.dash-list__tile {
+  flex: none; width: 52px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--tile-c, var(--accent-blue)) 12%, var(--bg-surface)); color: var(--tile-c, var(--accent-blue)); font-size: 20px;
+}
+.dash-list__post, .dash-list__members {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 4px; border: none; background: none; cursor: pointer;
+  font-family: inherit; color: inherit; text-align: left;
+}
+.dash-list__avatar {
+  width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-14); font-weight: var(--weight-bold);
+}
+.dash-list__avatar--placeholder { background: var(--bg-hover); color: var(--text-tertiary); }
+.dash-list__post-body { display: flex; flex-direction: column; min-width: 0; }
+.dash-list__post-text { font-size: var(--type-text); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-list__post-meta { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.dash-list__stack { display: flex; flex: none; }
+.dash-list__stack .dash-list__avatar { border: 2px solid var(--bg-surface); margin-left: -8px; }
+.dash-list__stack .dash-list__avatar:first-child { margin-left: 0; }
+.dash-list__members-text { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); min-width: 0; }

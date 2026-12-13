@@ -37,13 +37,16 @@ export default function PostCard({ post, onReaction, onFollow, onVotePoll, onDel
         )}
         <div className="feed-card__author-info">
           <span className="feed-card__name">{post.author?.full_name || 'Onbekend'}</span>
-          <span className="feed-card__time">{timeAgoShort(post.created_at)}</span>
-        </div>
-        {post.workgroup_name && (
-          <span className="feed-card__group-tag" title={`Alleen zichtbaar voor groep ${post.workgroup_name}`}>
-            <i className="fa-solid fa-users" /> {post.workgroup_name}
+          {/* Time and, for a group post, the group: one grey line under the name. */}
+          <span className="feed-card__time">
+            {timeAgoShort(post.created_at)}
+            {post.workgroup_name && (
+              <span className="feed-card__group" title={`Alleen zichtbaar voor groep ${post.workgroup_name}`}>
+                {' · '}<i className="fa-solid fa-users" aria-hidden="true" /> {post.workgroup_name}
+              </span>
+            )}
           </span>
-        )}
+        </div>
         {post.tag && (
           <span className="feed-card__tag" style={{ color: tagStyle?.color, background: tagStyle?.bg }}>
             {post.tag}

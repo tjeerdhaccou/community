@@ -1367,3 +1367,9 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   [data-look="fris"] .bottom-nav { bottom: max(32px, calc(env(safe-area-inset-bottom) + 12px)); }
   [data-look="fris"] .main-content { padding-bottom: calc(122px + env(safe-area-inset-bottom)); }
 }
+
+/* Events: the card lines up with the event cards on the board (4px in from the
+   edge), and the week headings are plain text like the other section labels. */
+[data-look="fris"] .event-card--v2 { padding: 16px 4px; }
+@media (max-width: 768px) { [data-look="fris"] .event-card--v2 { padding: 16px 4px; gap: 14px; } }
+[data-look="fris"] .events-feed__group-label { letter-spacing: 0; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); padding-left: 4px; }
