@@ -13,6 +13,7 @@ import PostCard from '../components/PostCard'
 import PostModal from '../components/PostModal'
 import PostDetail from '../components/PostDetail'
 import UpdateCard from '../components/UpdateCard'
+import DateBlock from '../components/DateBlock'
 import UpdateModal from '../components/UpdateModal'
 import UpdateDetail from '../components/UpdateDetail'
 import { useToast } from '../components/Toast'
@@ -309,15 +310,11 @@ export default function Community() {
                   className="feed-event"
                   onClick={() => navigate(`${basePath}/events?open=${item.event.id}`)}
                 >
-                  <span className="feed-event__date">
-                    <b>{new Date(item.event.date).getDate()}</b>
-                    <small>{new Date(item.event.date).toLocaleDateString('nl-NL', { month: 'short' }).replace('.', '')}</small>
-                  </span>
+                  <DateBlock date={item.event.date} />
                   <span className="feed-event__body">
-                    <small>Event</small>
                     <strong>{item.event.title}</strong>
                     <span>
-                      {new Date(item.event.date).toLocaleDateString('nl-NL', { weekday: 'short' })} {new Date(item.event.date).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}
+                      Event · {new Date(item.event.date).toLocaleDateString('nl-NL', { weekday: 'short' })} {new Date(item.event.date).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}
                       {item.event.location ? ` · ${item.event.location.split(',')[0].trim()}` : ''}
                     </span>
                   </span>

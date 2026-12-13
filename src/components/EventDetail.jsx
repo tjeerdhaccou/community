@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import DateBlock from './DateBlock'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -9,7 +10,6 @@ import { formatFileSize, fileIcon, fileIconColor } from '../lib/constants'
 import { openProjectFile, downloadProjectFile } from '../lib/storage'
 
 const MONTHS = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december']
-const MONTHS_SHORT = ['JAN', 'FEB', 'MRT', 'APR', 'MEI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC']
 const DAYS_SHORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za']
 
 const TABS = [
@@ -85,10 +85,7 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
 
         {/* Header */}
         <div className="event-detail-topbar">
-          <div className="event-card__date-badge event-card__date-badge--lg">
-            <span className="event-card__day">{date.getDate()}</span>
-            <span className="event-card__month">{MONTHS_SHORT[date.getMonth()]}</span>
-          </div>
+          <DateBlock date={event.date} size="lg" />
           <div>
             <h2>{event.title}</h2>
             <div className="event-detail-meta">
