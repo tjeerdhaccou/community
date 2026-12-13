@@ -264,6 +264,17 @@ export default function Chat() {
     })), ...local]
   }, [selected, chat.messagesByThread, me, teamName, demoSent])
 
+  // ?met=<profileId> (from a member's profile): start or reopen the direct conversation.
+  const metHandled = useRef(false)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const other = params.get('met')
+    if (!other || !chatOn || metHandled.current) return
+    metHandled.current = true
+    const url = new URL(window.location.href); url.searchParams.delete('met'); window.history.replaceState({}, '', url)
+    chat.startDirect(other).then((id) => { if (id) openThread(id) }).catch((err) => toast.error(err.message))
+  }, [chatOn]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // ?thread=<id> deeplink (e-mails, notificaties) → selecteren.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)

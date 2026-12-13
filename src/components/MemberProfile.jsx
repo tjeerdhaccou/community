@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
+import { canDo } from '../lib/permissions'
 import { ROLES, ROLE_LABELS, ROLE_COLORS, PROFESSIONAL_LABELS, PROFESSIONAL_COLORS, FUNNEL_STAGES, FUNNEL_LABELS, FUNNEL_COLORS, FUNNEL_ICONS, formatFileSize, fileIcon, fileIconColor, tagStyle } from '../lib/constants'
 import { uploadFile, downloadProjectFile, viewSensitiveFile } from '../lib/storage'
 import { isSensitiveCategory, identityDocumentLabel, formatDateNl, IDENTITY_DOCUMENT_TYPES } from '../lib/sensitive'
@@ -29,7 +30,7 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
   const [expandedPhoto, setExpandedPhoto] = useState(null)
   const [activeTab, setActiveTab] = useState('profile')
   const navigate = useNavigate()
-  const { project } = useProject()
+  const { project, basePath, role: viewerRole, featureEnabled, readOnly } = useProject()
   const { user } = useAuth()
   const { hasUnreviewed: hasUnreviewedUploads, markReviewed: markUploadsReviewed } = useUnreviewedMemberUploads()
   const showDossierDot = canManage && !isMe && hasUnreviewedUploads(profileId)
@@ -69,6 +70,11 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
   }, [profileId, membership?.role, project?.id])
 
   if (!profileId) return null
+
+  // "Bericht" starts (or reopens) a direct conversation: only when the viewer
+  // can use the member chat and the other person is someone who can chat.
+  const canMessage = !readOnly && featureEnabled('chat') && canDo(viewerRole, 'use_member_chat')
+    && ['member', 'moderator', 'admin'].includes(membership?.role)
 
   const role = membership?.role
   const roleLabel = ROLE_LABELS[role] || role
@@ -125,95 +131,113 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
         {loading ? (
           <div className="loading-inline" style={{ padding: '48px 0' }}><p>Laden...</p></div>
         ) : profile ? (
-          <div className="member-profile">
-            {/* Avatar with optional company logo overlay */}
-            <div className="member-profile__avatar-section">
-              {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt={profile.full_name || ''} className="member-profile__avatar" />
-              ) : (
-                <div className="member-profile__avatar member-profile__avatar--placeholder">
-                  {(profile.full_name || '?')[0]}
+          <div className="member-profile member-profile--v2">
+            {/* Header: photo, name, role and the quick actions, centred */}
+            <header className="mp-head">
+              <div className="member-profile__avatar-section">
+                {profile.avatar_url ? (
+                  <img src={profile.avatar_url} alt={profile.full_name || ''} className="member-profile__avatar" />
+                ) : (
+                  <div className="member-profile__avatar member-profile__avatar--placeholder">
+                    {(profile.full_name || '?')[0]}
+                  </div>
+                )}
+                {isProfessional && (
+                  <img src={profile.company_logo_url} alt={profile.company ? profile.company + ' logo' : ''} className="member-profile__logo-overlay" />
+                )}
+              </div>
+
+              <h2 className="mp-name">{profile.full_name || 'Onbekend'}</h2>
+
+              <div className="mp-tags">
+                {role && <span className="mp-tag" style={tagStyle(roleColor)}>{roleLabel}</span>}
+                {proLabel && <span className="mp-tag" style={tagStyle(proColor)}>{proLabel}</span>}
+                {isNew && <span className="mp-tag mp-tag--new">Nieuw</span>}
+              </div>
+
+              {/* Message for everyone who can chat; phone and e-mail are private, admins only */}
+              {!isMe && (canMessage || (canManage && (profile.phone || profile.email))) && (
+                <div className="mp-actions">
+                  {canMessage && (
+                    <button type="button" className="mp-action" onClick={() => { onClose(); navigate(`${basePath}/chat?met=${profileId}`) }}>
+                      <span className="mp-action__ic"><i className="fa-solid fa-comment" aria-hidden="true" /></span>
+                      Bericht
+                    </button>
+                  )}
+                  {canManage && profile.phone && (
+                    <a className="mp-action" href={`tel:${profile.phone}`}>
+                      <span className="mp-action__ic"><i className="fa-solid fa-phone" aria-hidden="true" /></span>
+                      Bellen
+                    </a>
+                  )}
+                  {canManage && profile.email && (
+                    <a className="mp-action" href={`mailto:${profile.email}`}>
+                      <span className="mp-action__ic"><i className="fa-solid fa-envelope" aria-hidden="true" /></span>
+                      Mail
+                    </a>
+                  )}
                 </div>
               )}
-              {isProfessional && (
-                <img src={profile.company_logo_url} alt={profile.company ? profile.company + ' logo' : ''} className="member-profile__logo-overlay" />
-              )}
-            </div>
 
-            {/* Name */}
-            <h2 className="member-profile__name">{profile.full_name || 'Onbekend'}</h2>
-
-            {/* Badges */}
-            <div className="member-profile__badges">
-              {role && (
-                <span className="member-profile__badge" style={tagStyle(roleColor)}>
-                  {roleLabel}
-                </span>
+              {isMe && (
+                <button className="btn-secondary mp-edit" onClick={() => { onClose(); navigate(`/p/${project?.slug}/profile`) }}>
+                  <i className="fa-solid fa-pen" /> Profiel bewerken
+                </button>
               )}
-              {proLabel && (
-                <span className="member-profile__badge" style={tagStyle(proColor)}>
-                  {proLabel}
-                </span>
-              )}
-              {isNew && (
-                <span className="member-profile__badge member-profile__badge--new">
-                  Nieuw lid
-                </span>
-              )}
-            </div>
+            </header>
 
-            {/* Edit own profile — navigate to profile page */}
-            {isMe && (
-              <button className="btn-secondary member-profile__edit-btn" onClick={() => { onClose(); navigate(`/p/${project?.slug}/profile`) }}>
-                <i className="fa-solid fa-pen" /> Profiel bewerken
-              </button>
-            )}
-
-            {/* Tabs for admin: Profiel | Dossier */}
+            {/* Profiel or Dossier, for admins */}
             {canManage && !isMe && (
-              <div className="tag-filter" style={{ marginTop: 12, marginBottom: 0 }}>
-                <button
-                  className={`tag-filter__pill ${activeTab === 'profile' ? 'tag-filter__pill--active' : ''}`}
-                  onClick={() => setActiveTab('profile')}
-                >
+              <div className="mp-seg" role="tablist">
+                <button type="button" role="tab" aria-selected={activeTab === 'profile'} className={`mp-seg__btn ${activeTab === 'profile' ? 'mp-seg__btn--on' : ''}`} onClick={() => setActiveTab('profile')}>
                   Profiel
                 </button>
-                <button
-                  className={`tag-filter__pill ${activeTab === 'dossier' ? 'tag-filter__pill--active' : ''}`}
-                  onClick={() => setActiveTab('dossier')}
-                >
-                  <i className="fa-solid fa-folder-open" /> Dossier
-                  {showDossierDot && (
-                    <span
-                      className="member-profile__dossier-dot"
-                      aria-label="Nieuwe uploads"
-                      title="Nieuwe uploads"
-                    />
-                  )}
+                <button type="button" role="tab" aria-selected={activeTab === 'dossier'} className={`mp-seg__btn ${activeTab === 'dossier' ? 'mp-seg__btn--on' : ''}`} onClick={() => setActiveTab('dossier')}>
+                  Dossier
+                  {showDossierDot && <span className="member-profile__dossier-dot" aria-label="Nieuwe uploads" title="Nieuwe uploads" />}
                 </button>
               </div>
             )}
 
             {activeTab === 'profile' ? (
               <>
-                {/* Bio */}
-                {profile.bio && (
-                  <p className="member-profile__bio">{profile.bio}</p>
-                )}
+                {profile.bio && <p className="mp-bio">{profile.bio}</p>}
 
-                {/* Woondroom */}
+                {/* The facts, one per row */}
+                <div className="mp-group">
+                  {joinDate && <Row icon="fa-calendar" label="Lid sinds" value={joinDate} />}
+                  <Row icon="fa-pen-to-square" label="Berichten op het prikbord" value={postCount} />
+                  {age && <Row icon="fa-cake-candles" label="Leeftijd" value={`${age} jaar`} />}
+                  {profile.household && <Row icon="fa-people-roof" label="Huishouden" value={labelForValue('household', profile.household)} />}
+                  {profile.company && (
+                    <Row icon="fa-building" label="Bedrijf" value={<>
+                      {profile.company}
+                      {profile.company_logo_url && !isProfessional && (
+                        <img src={profile.company_logo_url} alt="" className="member-profile__company-logo" />
+                      )}
+                    </>} />
+                  )}
+                  {profile.website && (
+                    <Row icon="fa-globe" label="Website" value={
+                      <a href={profile.website.startsWith('http') ? profile.website : `https://${profile.website}`} target="_blank" rel="noopener noreferrer">
+                        {profile.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                      </a>
+                    } />
+                  )}
+                  {canManage && profile.phone && (
+                    <Row icon="fa-phone" label="Telefoon" value={<a href={`tel:${profile.phone}`}>{profile.phone}</a>} />
+                  )}
+                </div>
+
                 {profile.housing_dream && (
-                  <div className="member-profile__section">
-                    <h4 className="member-profile__section-title">
-                      <i className="fa-solid fa-house-chimney" /> Woondroom
-                    </h4>
-                    <p className="member-profile__section-text">{profile.housing_dream}</p>
-                  </div>
+                  <>
+                    <div className="mp-label">Woondroom</div>
+                    <p className="mp-group mp-text">{profile.housing_dream}</p>
+                  </>
                 )}
 
-                {/* Photo gallery */}
                 {profile.photo_urls?.length > 0 && (
-                  <div className="member-profile__gallery">
+                  <div className="member-profile__gallery mp-gallery">
                     {profile.photo_urls.map((url, i) => (
                       <img
                         key={i}
@@ -226,96 +250,27 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
                   </div>
                 )}
 
-                {/* Stats */}
-                <div className="member-profile__stats">
-                  {joinDate && (
-                    <div className="member-profile__stat">
-                      <i className="fa-solid fa-calendar" />
-                      <span>Lid sinds {joinDate}</span>
-                    </div>
-                  )}
-                  <div className="member-profile__stat">
-                    <i className="fa-solid fa-pen-to-square" />
-                    <span>{postCount} {postCount === 1 ? 'bericht' : 'berichten'} op het prikbord</span>
-                  </div>
-                </div>
-
-                {/* Personal details */}
-                {(age || profile.household) && (
-                  <div className="member-profile__details">
-                    {age && (
-                      <div className="member-profile__detail">
-                        <i className="fa-solid fa-cake-candles" />
-                        <span>{age} jaar</span>
-                      </div>
-                    )}
-                    {profile.household && (
-                      <div className="member-profile__detail">
-                        <i className="fa-solid fa-people-roof" />
-                        <span>{labelForValue('household', profile.household)}</span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Contact details — telefoon is privé en alleen voor beheerders */}
-                {(profile.company || profile.website || (profile.phone && canManage)) && (
-                  <div className="member-profile__details">
-                    {profile.company && (
-                      <div className="member-profile__detail">
-                        <i className="fa-solid fa-building" />
-                        <span>{profile.company}</span>
-                        {profile.company_logo_url && !isProfessional && (
-                          <img src={profile.company_logo_url} alt={profile.company ? profile.company + ' logo' : ''} className="member-profile__company-logo" />
-                        )}
-                      </div>
-                    )}
-                    {profile.website && (
-                      <div className="member-profile__detail">
-                        <i className="fa-solid fa-globe" />
-                        <a href={profile.website.startsWith('http') ? profile.website : `https://${profile.website}`} target="_blank" rel="noopener noreferrer">
-                          {profile.website.replace(/^https?:\/\//, '')}
-                        </a>
-                      </div>
-                    )}
-                    {profile.phone && canManage && (
-                      <div className="member-profile__detail">
-                        <i className="fa-solid fa-phone" />
-                        <a href={`tel:${profile.phone}`}>{profile.phone}</a>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Contact actions — bellen alleen voor beheerders */}
-                {profile.phone && canManage && (
-                  <div className="member-profile__actions">
-                    <a href={`tel:${profile.phone}`} className="btn-secondary member-profile__action-btn">
-                      <i className="fa-solid fa-phone" /> Bellen
-                    </a>
-                  </div>
-                )}
-
-                {/* Intake answers — privé, alleen voor beheerders */}
+                {/* Intake answers: private, admins only */}
                 {canManage && intakeData && intakeQuestions.length > 0 && (
-                  <div className="member-profile__intake">
-                    <h4>Intake antwoorden</h4>
-                    {intakeQuestions.map(q => {
-                      const answer = intakeData.answers?.[q.id]
-                      if (!answer) return null
-                      return (
-                        <div key={q.id} className="member-profile__intake-answer">
-                          <span className="member-profile__intake-label">{q.question_text}</span>
-                          <span className="member-profile__intake-value">{answer}</span>
-                        </div>
-                      )
-                    })}
-                  </div>
+                  <>
+                    <div className="mp-label">Uit de aanmelding</div>
+                    <div className="mp-group">
+                      {intakeQuestions.map(q => {
+                        const answer = intakeData.answers?.[q.id]
+                        if (!answer) return null
+                        return (
+                          <div key={q.id} className="mp-row mp-row--stacked">
+                            <span className="mp-row__label">{q.question_text}</span>
+                            <span className="mp-row__answer">{answer}</span>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </>
                 )}
 
-                {/* Approve/reject banner for guests */}
                 {canApprove && (
-                  <div className="member-profile__approve-banner">
+                  <div className="member-profile__approve-banner mp-approve">
                     <p>Dit lid wacht op goedkeuring</p>
                     <div className="member-profile__approve-actions">
                       <button className="btn-secondary" onClick={onReject}>
@@ -328,19 +283,19 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
                   </div>
                 )}
 
-                {/* Admin actions */}
+                {/* Admin: role, status and removing the member */}
                 {canManage && role !== 'guest' && (
-                  <div className="member-profile__admin">
-                    <div className="member-profile__admin-row">
-                      <span className="member-profile__admin-label">Rol</span>
-                      <button ref={roleBtnRef} className="member-profile__role-btn" onClick={() => setShowRoleMenu(!showRoleMenu)}>
-                        {roleLabel} <i className="fa-solid fa-chevron-down" />
+                  <>
+                    <div className="mp-label">Beheer</div>
+                    <div className="mp-group">
+                      <button ref={roleBtnRef} type="button" className="mp-row mp-row--button" onClick={() => setShowRoleMenu(!showRoleMenu)} aria-haspopup="menu" aria-expanded={showRoleMenu}>
+                        <span className="mp-row__label">Rol</span>
+                        <span className="mp-row__value">{roleLabel} <i className="fa-solid fa-chevron-right mp-row__chev" aria-hidden="true" /></span>
                       </button>
                       {showRoleMenu && createPortal(
                         <div ref={roleMenuRef} className="member-profile__role-menu member-profile__role-menu--portal" style={(() => {
                           const r = roleBtnRef.current?.getBoundingClientRect()
-                          // The button sits at the right edge, so the menu hangs from its
-                          // right side: opening to the right ran off a phone screen.
+                          // Hang from the right edge of the row so it never runs off a phone screen.
                           return r ? { top: r.bottom + 4, right: Math.max(8, window.innerWidth - r.right) } : {}
                         })()}>
                           {ROLES.filter(r => r !== 'guest' && r !== role && (r !== 'admin' || canAssignAdminRole)).map(r => (
@@ -352,27 +307,31 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
                         </div>,
                         document.body
                       )}
-                    </div>
-
-                    <div className="member-profile__admin-row">
-                      <span className="member-profile__admin-label">Status</span>
-                      <select
-                        className="member-profile__funnel-select"
-                        value={membership.funnel_stage || 'nieuw'}
-                        onChange={e => onFunnelChange?.(membership.id, e.target.value)}
-                      >
-                        {FUNNEL_STAGES.map(s => (
-                          <option key={s} value={s}>{FUNNEL_LABELS[s]}</option>
-                        ))}
-                      </select>
+                      {/* The native select lies invisibly over the row, so the phone shows its own picker. */}
+                      <label className="mp-row mp-row--button">
+                        <span className="mp-row__label">Status</span>
+                        <span className="mp-row__value">{FUNNEL_LABELS[membership.funnel_stage || 'nieuw']} <i className="fa-solid fa-chevron-right mp-row__chev" aria-hidden="true" /></span>
+                        <select
+                          className="mp-row__native"
+                          aria-label="Status"
+                          value={membership.funnel_stage || 'nieuw'}
+                          onChange={e => onFunnelChange?.(membership.id, e.target.value)}
+                        >
+                          {FUNNEL_STAGES.map(st => (
+                            <option key={st} value={st}>{FUNNEL_LABELS[st]}</option>
+                          ))}
+                        </select>
+                      </label>
                     </div>
 
                     {canRemove && (
-                      <button className="btn-ghost member-profile__remove-btn" onClick={() => setConfirmRemove(true)}>
-                        <i className="fa-solid fa-user-minus" /> Lid verwijderen
-                      </button>
+                      <div className="mp-group">
+                        <button type="button" className="mp-row mp-row--danger" onClick={() => setConfirmRemove(true)}>
+                          Lid verwijderen
+                        </button>
+                      </div>
                     )}
-                  </div>
+                  </>
                 )}
               </>
             ) : (
@@ -394,6 +353,16 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
         />
       )}
 
+    </div>
+  )
+}
+
+/** One fact in the profile: icon and label on the left, the value on the right. */
+function Row({ icon, label, value }) {
+  return (
+    <div className="mp-row">
+      <span className="mp-row__label"><i className={`fa-solid ${icon}`} aria-hidden="true" />{label}</span>
+      <span className="mp-row__value">{value}</span>
     </div>
   )
 }
