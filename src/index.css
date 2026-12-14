@@ -12907,3 +12907,69 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .view-header .btn-primary.chat-new-head { display: flex; }
   .chat-list__search .chat-new { display: none; }
 }
+
+/* ===== Review step after picking files (FilePickSheet) =====
+   Nothing is uploaded until the user confirms here, because the native picker
+   (iOS) cannot be cancelled once something is tapped. Desktop: a small dialog;
+   phone: a sheet on the bottom edge, as high as its content. */
+.file-pick-overlay { z-index: 260; }
+.modal-overlay > .modal-card--pick { max-width: 440px; }
+.file-pick__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 18px 20px 6px;
+}
+.file-pick__head h3 { margin: 0; font-size: 17px; font-weight: 600; color: var(--text-primary); }
+.file-pick__close {
+  width: 36px; height: 36px; border-radius: 50%; border: none; flex-shrink: 0;
+  background: var(--bg-hover); color: var(--text-primary); font-size: 16px; cursor: pointer;
+}
+.file-pick__body {
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 10px 20px 4px; overflow-y: auto; min-height: 0; flex: 1;
+}
+.file-pick__empty { margin: 8px 0; color: var(--text-secondary); font-size: 14px; }
+.file-pick__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.file-pick__item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.file-pick__thumb {
+  width: 56px; height: 56px; border-radius: 10px; flex-shrink: 0; object-fit: cover;
+  background: var(--bg-hover); display: flex; align-items: center; justify-content: center;
+  overflow: hidden; position: relative;
+}
+.file-pick__thumb--icon i { font-size: 24px; }
+.file-pick__thumb--video video { width: 100%; height: 100%; object-fit: cover; }
+.file-pick__thumb--video i {
+  position: absolute; color: #fff; font-size: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+.file-pick__info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.file-pick__name {
+  font-size: 14px; font-weight: 500; color: var(--text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.file-pick__size { font-size: 12px; color: var(--text-secondary); }
+.file-pick__remove {
+  width: 40px; height: 40px; border-radius: 50%; border: none; flex-shrink: 0;
+  background: transparent; color: var(--text-secondary); font-size: 16px; cursor: pointer;
+}
+.file-pick__remove:hover { background: var(--bg-hover); color: var(--text-primary); }
+.file-pick__field { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--text-secondary); }
+.file-pick__field select {
+  flex: 1; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: 10px;
+  font: inherit; font-size: 15px; background: var(--bg-surface); color: var(--text-primary);
+}
+.file-pick__more {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+  border: none; background: none; padding: 6px 0; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--accent-blue);
+}
+.file-pick__actions {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
+}
+@media (max-width: 768px) {
+  .modal-overlay > .modal-card--pick {
+    height: auto; max-height: 86dvh !important; align-self: flex-end;
+    border-radius: 24px 24px 0 0 !important; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .file-pick__actions > button { flex: 1; min-height: 46px; }
+}
