@@ -9,6 +9,11 @@ import { useBodyScrollLock, isNarrowScreen } from '../../lib/scrollLock'
 /**
  * Groepsinformatie: leden, dempen, verlaten; voor owner/moderator ook
  * bewerken, leden toevoegen/verwijderen en archiveren.
+ *
+ * Een groepschat (thread.workgroupId) hoort bij een groep: wie erin zit, de
+ * naam en de zichtbaarheid volgen die groep. Verlaten, leden los toevoegen of
+ * verwijderen en de naam of zichtbaarheid wijzigen kan dan niet (de database
+ * weigert het ook); thema en icoon blijven aanpasbaar.
  */
 export default function GroupInfoModal({ thread, me, canManage, onAddMembers, onRemoveMember, onUpdate, onToggleMute, onLeave, onArchive, onClose }) {
   useBodyScrollLock(true)
@@ -19,6 +24,7 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
   const [emoji, setEmoji] = useState(() => { const g = parseGroupIcon(thread.emoji); return g ? encodeGroupIcon(g.icon, g.color) : DEFAULT_GROUP_ICON })
   const [joinPolicy, setJoinPolicy] = useState(thread.joinPolicy)
   const [busy, setBusy] = useState(false)
+  const linked = !!thread.workgroupId
 
   function toggle(id) {
     setSelected((prev) => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n })
@@ -35,7 +41,9 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
     if (!title.trim() || busy) return
     setBusy(true)
     try {
-      await onUpdate({ title: title.trim(), topic: topic.trim() || null, emoji, join_policy: joinPolicy })
+      await onUpdate(linked
+        ? { topic: topic.trim() || null, emoji }
+        : { title: title.trim(), topic: topic.trim() || null, emoji, join_policy: joinPolicy })
       setTab('members')
     } finally { setBusy(false) }
   }
@@ -53,7 +61,7 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
             <div>
               <h2 id="grpinfo-title">{thread.title}</h2>
               <div className="grp-head__sub">
-                {thread.participants.length} {thread.participants.length === 1 ? 'lid' : 'leden'} · {thread.joinPolicy === 'open' ? 'open groep' : 'besloten groep'}
+                {thread.participants.length} {thread.participants.length === 1 ? 'lid' : 'leden'} · {linked ? 'groepschat' : thread.joinPolicy === 'open' ? 'open groep' : 'besloten groep'}
                 {thread.topic ? ` · ${thread.topic}` : ''}
               </div>
             </div>
@@ -64,19 +72,24 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
         <div className="modal-form">
           <div className="grp-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={tab === 'members'} className={tab === 'members' ? 'on' : ''} onClick={() => setTab('members')}>Leden</button>
-            {canManage && <button type="button" role="tab" aria-selected={tab === 'add'} className={tab === 'add' ? 'on' : ''} onClick={() => setTab('add')}>Toevoegen</button>}
+            {canManage && !linked && <button type="button" role="tab" aria-selected={tab === 'add'} className={tab === 'add' ? 'on' : ''} onClick={() => setTab('add')}>Toevoegen</button>}
             {canManage && <button type="button" role="tab" aria-selected={tab === 'edit'} className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Bewerken</button>}
           </div>
 
           {tab === 'members' && (
             <>
+              {linked && (
+                <p className="grp-head__sub">
+                  Deze chat hoort bij de groep {thread.workgroupName ? <b>{thread.workgroupName}</b> : 'van je project'}. Wie in de groep zit, zit in de chat.
+                </p>
+              )}
               <div className="mpick__list">
                 {sorted.map((p) => (
                   <div key={p.id} className="mpick__row mpick__row--static">
                     <Avatar size={32} url={p.avatar_url} name={p.full_name} />
                     <span className="mpick__name">{p.full_name || 'Naamloos lid'}{p.id === me ? ' (jij)' : ''}</span>
                     <span className="mpick__role">{p.role === 'owner' ? 'Eigenaar' : ''}</span>
-                    {canManage && p.id !== me && p.role !== 'owner' && (
+                    {canManage && !linked && p.id !== me && p.role !== 'owner' && (
                       <button type="button" className="mpick__x" onClick={() => onRemoveMember(p.id)} aria-label={`${p.full_name || 'Lid'} verwijderen uit groep`} title="Verwijderen uit groep">
                         <i className="fa-solid fa-xmark" aria-hidden="true" />
                       </button>
@@ -89,9 +102,11 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
                   <button type="button" className="btn-secondary" onClick={onToggleMute}>
                     <i className={`fa-solid ${thread.muted ? 'fa-bell' : 'fa-bell-slash'}`} aria-hidden="true" /> {thread.muted ? 'Dempen opheffen' : 'Dempen'}
                   </button>
-                  <button type="button" className="btn-secondary" onClick={onLeave}>
-                    <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" /> Verlaten
-                  </button>
+                  {!linked && (
+                    <button type="button" className="btn-secondary" onClick={onLeave}>
+                      <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true" /> Verlaten
+                    </button>
+                  )}
                 </div>
                 {canManage && (
                   <button type="button" className="btn-secondary btn-secondary--danger" onClick={onArchive}>
@@ -102,7 +117,7 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
             </>
           )}
 
-          {tab === 'add' && canManage && (
+          {tab === 'add' && canManage && !linked && (
             <>
               <MemberPicker mode="multi" excludeIds={thread.participants.map((p) => p.id)} selected={selected} onToggle={toggle} />
               <div className="modal-actions">
@@ -120,14 +135,14 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
                 <label htmlFor="grp-edit-title">Naam</label>
                 <div className="grp-namerow">
                   <GroupIconPicker value={emoji} onChange={setEmoji} />
-                  <input id="grp-edit-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} required />
+                  <input id="grp-edit-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={60} required disabled={linked} />
                 </div>
               </div>
               <div className="form-group">
                 <label htmlFor="grp-edit-topic">Thema</label>
                 <input id="grp-edit-topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={120} placeholder="Waar gaat deze groep over?" />
               </div>
-              <div className="form-group">
+              {!linked && <div className="form-group">
                 <label>Zichtbaarheid</label>
                 <div className="grp-seg" role="radiogroup">
                   <button type="button" role="radio" aria-checked={joinPolicy === 'open'} className={joinPolicy === 'open' ? 'on' : ''} onClick={() => setJoinPolicy('open')}>
@@ -137,7 +152,7 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
                     <b><i className="fa-solid fa-lock" aria-hidden="true" /> Besloten</b><span>Alleen op uitnodiging</span>
                   </button>
                 </div>
-              </div>
+              </div>}
               <div className="modal-actions">
                 <button type="button" className="btn-secondary" onClick={() => setTab('members')}>Annuleren</button>
                 <button type="submit" className="btn-primary" disabled={!title.trim() || busy}>{busy ? 'Opslaan…' : 'Opslaan'}</button>

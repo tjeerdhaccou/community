@@ -803,7 +803,7 @@ export default function Chat() {
                     <span className="chat-stack">
                       {selected.participants.slice(0, 4).map((p) => <Avatar key={p.id} size={18} url={p.avatar_url} name={p.full_name} />)}
                     </span>
-                    {selected.participants.length} {selected.participants.length === 1 ? 'lid' : 'leden'} · {selected.joinPolicy === 'open' ? 'open groep' : 'besloten groep'}{selected.topic ? ` · ${selected.topic}` : ''}
+                    {selected.participants.length} {selected.participants.length === 1 ? 'lid' : 'leden'} · {selected.workgroupId ? 'groepschat' : selected.joinPolicy === 'open' ? 'open groep' : 'besloten groep'}{selected.topic ? ` · ${selected.topic}` : ''}
                   </>
                 ) : 'Privégesprek · alleen jullie twee kunnen dit lezen'}
             </div>
