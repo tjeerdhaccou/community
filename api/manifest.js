@@ -15,6 +15,11 @@ function cleanName(value) {
   return value.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 60)
 }
 
+function cleanLogoPath(value) {
+  if (typeof value !== 'string') return ''
+  return /^[A-Za-z0-9._\-/]+$/.test(value) && !value.includes('..') && value.length <= 300 ? value : ''
+}
+
 function cleanColor(value) {
   if (typeof value !== 'string') return ''
   const hex = value.replace(/^#/, '').toLowerCase()
@@ -24,6 +29,7 @@ function cleanColor(value) {
 export default function handler(req, res) {
   const name = cleanName(req.query?.name) || 'buuur'
   const color = cleanColor(req.query?.color)
+  const logo = cleanLogoPath(req.query?.logo)
   const shortName = name.length > 12 ? name.slice(0, 12).trim() : name
 
   const icons = [
@@ -33,8 +39,10 @@ export default function handler(req, res) {
     { src: '/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ]
   // In de kleur van het project waar de browser een svg-icoon aankan; de
-  // png's hierboven blijven de terugval.
-  if (color && color !== DEFAULT_COLOR) {
+  // png's hierboven blijven de terugval. Met een logo het logo van het project.
+  if (logo) {
+    icons.unshift({ src: `/api/icon?logo=${encodeURIComponent(logo)}`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' })
+  } else if (color && color !== DEFAULT_COLOR) {
     icons.unshift({ src: `/api/icon?color=${color}`, sizes: 'any', type: 'image/svg+xml', purpose: 'any' })
   }
 
