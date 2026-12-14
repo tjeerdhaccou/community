@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import DateBlock from '../components/DateBlock'
+import EventModal from '../components/EventModal'
 import EventDetail from '../components/EventDetail'
 import UpdateDetail from '../components/UpdateDetail'
 import { useEvents } from '../hooks/useEvents'
@@ -37,6 +38,7 @@ export default function Dashboard() {
   const [openEventId, setOpenEventId] = useState(null)
   const [openUpdateId, setOpenUpdateId] = useState(null)
   const eventsApi = useEvents()
+  const [editingEvent, setEditingEvent] = useState(null)
   const updatesApi = useUpdates()
   const openEvent = openEventId ? eventsApi.events.find(e => e.id === openEventId) : null
   const openUpdate = openUpdateId ? updatesApi.updates.find(u => u.id === openUpdateId) : null
@@ -469,7 +471,15 @@ export default function Dashboard() {
       </div>
 
       {openEvent && (
-        <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : eventsApi.rsvp} />
+        <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : eventsApi.rsvp}
+          onEdit={readOnly ? undefined : (ev) => { setOpenEventId(null); setEditingEvent(ev) }} />
+      )}
+      {editingEvent && (
+        <EventModal
+          event={editingEvent}
+          onSave={async (data) => { await eventsApi.updateEvent(editingEvent.id, data); setEditingEvent(null) }}
+          onClose={() => setEditingEvent(null)}
+        />
       )}
       {openUpdate && (
         <UpdateDetail
