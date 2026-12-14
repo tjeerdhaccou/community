@@ -12792,13 +12792,17 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .event-card--v2 .event-card__footer-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
 .event-card__count { display: inline-flex; align-items: center; gap: 6px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
 .event-card__spots { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--accent-orange, #F09020); }
-.event-card--v2 .event-card__rsvp-btn {
-  flex: none; width: auto; margin: 0; padding: 8px 16px; border: none; border-radius: 9999px;
-  background: var(--accent-cta); color: var(--accent-on-cta);
+/* RSVP on the card is plain text, not a pill: blue to sign up, green once signed up. */
+.event-card--v2 .event-card__rsvp-btn,
+.event-card--v2 .event-card__rsvp-btn:hover {
+  flex: none; width: auto; margin: 0; padding: 6px 0; border: none; border-radius: 0;
+  background: none; color: var(--accent-primary);
   font-family: inherit; font-size: var(--type-control); font-weight: var(--weight-semibold);
   display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
 }
-.event-card--v2 .event-card__rsvp-btn--going { background: var(--tag-green-bg, #E6F4EA); color: var(--tag-green-text, #2E7D4F); }
+.event-card--v2 .event-card__rsvp-btn:hover { opacity: .75; }
+.event-card--v2 .event-card__rsvp-btn--going,
+.event-card--v2 .event-card__rsvp-btn--going:hover { background: none; color: var(--tag-green-text, #2E7D4F); }
 
 /* Board: the event card uses the same date block; no separate date column. */
 .feed-event .date-block { width: 52px; }
