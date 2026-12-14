@@ -10,11 +10,12 @@ import { renderSignedPdf } from '../lib/signature/render-signed-pdf'
 import { downloadProjectFile } from '../lib/storage'
 import { loadPdfjs } from '../lib/pdfjs'
 import SignaturePad from '../components/SignaturePad'
+import { logClientFout } from '../lib/clientFout'
 
 export default function Tekenen() {
   const { id } = useParams() // signer_id
   const { user, profile } = useAuth()
-  const { basePath } = useProject()
+  const { basePath, project } = useProject()
   const navigate = useNavigate()
   const toast = useToast()
 
@@ -148,6 +149,7 @@ export default function Tekenen() {
         .createSignedUrl(data.request.file_path, 300)
       if (urlErr || !urlData?.signedUrl) {
         logger.error('Signed URL voor PDF mislukt', urlErr)
+        logClientFout('tekenen.pdf-url', urlErr || 'geen url')
         setError('Het document kon niet geladen worden.')
         setLoading(false)
         return
@@ -159,6 +161,7 @@ export default function Tekenen() {
         setPdfBytes(buf)
       } catch (e) {
         logger.error('PDF download mislukt', e)
+        logClientFout('tekenen.pdf-downloaden', e)
         setError('Het document kon niet geladen worden.')
       }
       setLoading(false)
@@ -252,6 +255,7 @@ export default function Tekenen() {
       } catch (e) {
         if (!cancelled) {
           logger.error('PDF render mislukt', e)
+          logClientFout('tekenen.pdf-weergeven', e, { projectId: project?.id ?? null })
           setError('De PDF kon niet weergegeven worden.')
         }
       }
@@ -261,7 +265,20 @@ export default function Tekenen() {
 
   // 3. Tekenen-action
   const onSign = useCallback(async () => {
-    if (!signer || !pdfBytes) return
+    if (!signer || !pdfBytes) {
+      toast.error('Het document is nog niet geladen. Probeer het zo opnieuw.')
+      logClientFout('tekenen.niet-geladen', 'signer of pdf ontbreekt', { projectId: project?.id ?? null, details: { signer: !!signer, pdf: !!pdfBytes } })
+      return
+    }
+    const ontbreekt = [
+      !place.trim() && 'plaats',
+      !naw.street_address.trim() && 'adres',
+      !naw.postal_code.trim() && 'postcode',
+      !naw.city.trim() && 'woonplaats',
+      !signatureBlob && 'handtekening',
+      !agreed && 'akkoord',
+    ].filter(Boolean)
+    if (ontbreekt.length) logClientFout('tekenen.onvolledig', ontbreekt.join(', '), { projectId: project?.id ?? null, details: { signer_id: signer.signer_id, ontbreekt } })
     if (!place.trim()) { toast.error('Vul je plaats in.'); return }
     if (!naw.street_address.trim()) { toast.error('Vul je adres in.'); return }
     if (!naw.postal_code.trim()) { toast.error('Vul je postcode in.'); return }
@@ -373,10 +390,11 @@ export default function Tekenen() {
       navigate(`${basePath}/mijn-documenten`)
     } catch (err) {
       logger.error('Tekenen mislukt', err)
-      toast.error(err.message || 'Tekenen mislukt. Probeer opnieuw.')
+      logClientFout('tekenen.mislukt', err, { projectId: project?.id ?? null, details: { signer_id: signer?.signer_id, stack: String(err?.stack || '').slice(0, 1500) } })
+      toast.error(err.message ? `Tekenen mislukt: ${err.message}` : 'Tekenen mislukt. Probeer opnieuw.')
       setSubmitting(false)
     }
-  }, [signer, pdfBytes, place, naw, agreed, signatureBlob, annotations, profile, user, basePath, navigate, toast])
+  }, [signer, pdfBytes, place, naw, agreed, signatureBlob, annotations, profile, user, basePath, navigate, toast, project?.id])
 
   // Invulregels beheren
   const addAnnotation = useCallback((page, x, y) => {
@@ -511,7 +529,7 @@ export default function Tekenen() {
   }
 
   return (
-    <div className="view-tekenen" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 340px', gap: 24, alignItems: 'start' }}>
+    <div className="view-tekenen tekenen-layout">
       {/* Links: PDF preview */}
       <div>
         <div className="view-header" style={{ marginBottom: 16 }}>
@@ -566,9 +584,7 @@ export default function Tekenen() {
       </div>
 
       {/* Rechts: tekenform (sticky) */}
-      <aside style={{
-        position: 'sticky',
-        top: 80,
+      <aside className="tekenen-form" style={{
         background: 'var(--surface-primary, #fff)',
         borderRadius: 12,
         padding: 20,
@@ -674,7 +690,12 @@ export default function Tekenen() {
           <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 4 }}>
             Handtekening<span style={{ color: 'var(--accent-red)' }}> *</span>
           </label>
-          <SignaturePad onChange={setSignatureBlob} disabled={submitting} height={150} />
+          <SignaturePad
+            onChange={setSignatureBlob}
+            onError={(err) => logClientFout('tekenen.handtekening', err, { projectId: project?.id ?? null })}
+            disabled={submitting}
+            height={150}
+          />
         </div>
 
         <SignFormField
@@ -707,7 +728,7 @@ export default function Tekenen() {
           type="button"
           className="btn-primary"
           onClick={onSign}
-          disabled={submitting || !agreed || !place.trim() || !signatureBlob}
+          disabled={submitting}
           style={{ width: '100%', marginBottom: 8 }}
         >
           <i className="fa-solid fa-signature" />
