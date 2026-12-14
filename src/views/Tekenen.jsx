@@ -591,9 +591,6 @@ export default function Tekenen() {
         boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
       }}>
         <h3 style={{ marginTop: 0, fontSize: 16 }}>Ondertekenen</h3>
-        <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 12 }}>
-          Je handtekening, naam, plaats en de datum komen op de gemarkeerde plek in het document. Een certificaat-pagina met hash en tijdstip wordt achteraan toegevoegd.
-        </p>
 
         <button
           type="button"
@@ -660,9 +657,6 @@ export default function Tekenen() {
           />
         </div>
 
-        <p style={{ fontSize: 11, color: 'var(--text-tertiary)', marginTop: -6, marginBottom: 14 }}>
-          Deze gegevens komen op het contract én worden op je profiel opgeslagen zodat je ze niet opnieuw hoeft in te vullen.
-        </p>
 
         {/* --- Invullen op het document --- */}
         <div style={{ marginBottom: 14, paddingTop: 12, borderTop: '1px solid var(--border-default)' }}>
@@ -670,9 +664,6 @@ export default function Tekenen() {
             Invullen op het document
             <span style={{ color: 'var(--text-tertiary)', fontWeight: 400 }}> (optioneel)</span>
           </label>
-          <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '0 0 8px' }}>
-            Staan er stippellijnen of vragen in het document? Zet je antwoord er direct op, zoals in Acrobat.
-          </p>
           <button
             type="button"
             className={annotateMode ? 'btn-primary' : 'btn-secondary'}
@@ -713,13 +704,12 @@ export default function Tekenen() {
           value={new Date().toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}
         />
 
-        <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 13, margin: '16px 0', cursor: 'pointer' }}>
+        <label className="tekenen-akkoord">
           <input
             type="checkbox"
             checked={agreed}
             onChange={(e) => setAgreed(e.target.checked)}
             disabled={submitting}
-            style={{ marginTop: 2 }}
           />
           <span>Ik heb het document gelezen en ga akkoord met de inhoud.</span>
         </label>

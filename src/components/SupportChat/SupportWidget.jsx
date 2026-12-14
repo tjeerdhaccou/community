@@ -71,6 +71,8 @@ function SupportWidgetView({ conversation, demo = false }) {
   // Op de volwaardige Chat-pagina is het zwevende widget overbodig — en het
   // bubbeltje overlapt daar de verstuur-knop. Verberg 'm dus op /chat.
   const onChatPage = location.pathname.endsWith('/chat')
+  // On the signing page the button would cover the form.
+  const onSignPage = /\/tekenen\//.test(location.pathname)
 
   // Deeplink: ?support opent de widget (gebruikt door notificatie-mails).
   useEffect(() => {
@@ -149,7 +151,7 @@ function SupportWidgetView({ conversation, demo = false }) {
   }
 
   // Na alle hooks: op de Chat-pagina renderen we niets (widget verbergen).
-  if (onChatPage) return null
+  if (onChatPage || onSignPage) return null
 
   if (!open) {
     return (
