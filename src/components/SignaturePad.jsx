@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 // bijgesneden tot de getekende lijnen) of null als het veld leeg is.
 //
 // Gebruik: <SignaturePad onChange={blob => setSignature(blob)} />
-export default function SignaturePad({ onChange, disabled = false, height = 160 }) {
+export default function SignaturePad({ onChange, onError, disabled = false, height = 160 }) {
   const canvasRef = useRef(null)
   const drawing = useRef(false)
   const last = useRef(null)
@@ -37,9 +37,15 @@ export default function SignaturePad({ onChange, disabled = false, height = 160 
   const emit = useCallback(async () => {
     const canvas = canvasRef.current
     if (!canvas) return
-    const blob = await trimmedPng(canvas)
-    onChange?.(blob)
-  }, [onChange])
+    try {
+      const blob = await trimmedPng(canvas)
+      if (!blob) onError?.(new Error('Handtekening leeg na tekenen'))
+      onChange?.(blob)
+    } catch (err) {
+      onError?.(err)
+      onChange?.(null)
+    }
+  }, [onChange, onError])
 
   function onPointerDown(e) {
     if (disabled || uploadedUrl) return
@@ -89,21 +95,28 @@ export default function SignaturePad({ onChange, disabled = false, height = 160 
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) return
-    // Foto/scan naar PNG omzetten (max 1200px breed), zodat de PDF-renderer
-    // altijd een PNG krijgt.
-    const img = await loadImage(file)
-    const maxW = 1200
-    const scale = Math.min(1, maxW / img.width)
-    const off = document.createElement('canvas')
-    off.width = Math.round(img.width * scale)
-    off.height = Math.round(img.height * scale)
-    off.getContext('2d').drawImage(img, 0, 0, off.width, off.height)
-    const blob = await new Promise(res => off.toBlob(res, 'image/png'))
-    if (uploadedUrl) URL.revokeObjectURL(uploadedUrl)
-    setUploadedUrl(URL.createObjectURL(blob))
-    setHasInk(true)
-    onChange?.(blob)
+    if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) {
+      onError?.(new Error(`Bestandstype niet ondersteund: ${file.type || 'onbekend'}`))
+      return
+    }
+    try {
+      // Foto/scan naar PNG omzetten (max 1200px breed), zodat de PDF-renderer
+      // altijd een PNG krijgt.
+      const img = await loadImage(file)
+      const maxW = 1200
+      const scale = Math.min(1, maxW / img.width)
+      const off = document.createElement('canvas')
+      off.width = Math.round(img.width * scale)
+      off.height = Math.round(img.height * scale)
+      off.getContext('2d').drawImage(img, 0, 0, off.width, off.height)
+      const blob = await canvasToPng(off)
+      if (uploadedUrl) URL.revokeObjectURL(uploadedUrl)
+      setUploadedUrl(URL.createObjectURL(blob))
+      setHasInk(true)
+      onChange?.(blob)
+    } catch (err) {
+      onError?.(err)
+    }
   }
 
   return (
@@ -202,5 +215,19 @@ async function trimmedPng(canvas) {
   off.width = maxX - minX + 1
   off.height = maxY - minY + 1
   off.getContext('2d').drawImage(canvas, minX, minY, off.width, off.height, 0, 0, off.width, off.height)
-  return await new Promise(res => off.toBlob(res, 'image/png'))
+  return await canvasToPng(off)
+}
+
+// toBlob can return null on some WebKit versions (or never call back); fall
+// back to toDataURL so a drawn signature always yields a PNG.
+async function canvasToPng(canvas) {
+  const blob = await new Promise(res => {
+    try { canvas.toBlob(res, 'image/png') } catch { res(null) }
+    setTimeout(() => res(null), 3000)
+  })
+  if (blob) return blob
+  const bin = atob(canvas.toDataURL('image/png').split(',')[1] || '')
+  const bytes = new Uint8Array(bin.length)
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)
+  return new Blob([bytes], { type: 'image/png' })
 }
