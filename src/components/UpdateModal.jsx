@@ -299,12 +299,13 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
               {isEdit && onDelete && (
                 <button
                   type="button"
-                  className="btn-danger"
+                  className="btn-danger modal-delete"
+                  aria-label="Verwijderen"
                   onClick={() => onDelete(update)}
                   title="Verwijderen"
                   style={{ marginLeft: 'var(--space-2)' }}
                 >
-                  <i className="fa-solid fa-trash" /> Verwijderen
+                  <i className="fa-solid fa-trash" /> <span className="modal-delete__label">Verwijderen</span>
                 </button>
               )}
             </div>

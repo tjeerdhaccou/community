@@ -67,10 +67,11 @@ export default function Events() {
   const { user } = useAuth()
 
   // Sidebar-dot uitschakelen zodra het lid deze pagina heeft geopend.
+  const { upcoming, past, loading, createEvent, updateEvent, deleteEvent, rsvp, refetch } = useEvents()
+  // Again when the list grows while open (an event you just made yourself).
   useEffect(() => {
     if (project?.id) markSeen(project.id, 'events')
-  }, [project?.id])
-  const { upcoming, past, loading, createEvent, updateEvent, deleteEvent, rsvp, refetch } = useEvents()
+  }, [project?.id, upcoming.length])
   const { allWorkgroups, myWorkgroups } = useWorkgroups()
   // Moderators create every event; board and group members their own meetings.
   const canCreate = canDo(role, 'create_meeting') || organiserChoices(role, myWorkgroups, allWorkgroups).length > 0

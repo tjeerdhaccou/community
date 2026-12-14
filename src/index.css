@@ -13030,3 +13030,9 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
   .seg-tabs--three .seg-tab { padding: 8px 10px; font-size: 15px; }
   .seg-tabs--three .seg-tab__count { display: none; }
 }
+
+/* Phone: three buttons in a modal footer do not fit; delete shows only its icon. */
+@media (max-width: 480px) {
+  .modal-delete .modal-delete__label { display: none; }
+  .modal-delete { flex-shrink: 0; }
+}
