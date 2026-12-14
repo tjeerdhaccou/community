@@ -14,6 +14,8 @@ import EventDetail from '../components/EventDetail'
 import ConfirmModal from '../components/ConfirmModal'
 import { useToast } from '../components/Toast'
 import CollapsibleTagFilter from '../components/CollapsibleTagFilter'
+import { useWorkgroups } from '../hooks/useWorkgroups'
+import { isMeeting, meetingLabel, organiserChoices } from '../lib/meetings'
 
 const FILTER_TYPES = [{ key: 'alles', label: 'Alles' }, ...EVENT_TYPES]
 
@@ -68,7 +70,11 @@ export default function Events() {
   useEffect(() => {
     if (project?.id) markSeen(project.id, 'events')
   }, [project?.id])
-  const { upcoming, past, loading, createEvent, updateEvent, deleteEvent, rsvp } = useEvents()
+  const { upcoming, past, loading, createEvent, updateEvent, deleteEvent, rsvp, refetch } = useEvents()
+  const { allWorkgroups, myWorkgroups } = useWorkgroups()
+  // Moderators create every event; board and group members their own meetings.
+  const canCreate = canDo(role, 'create_meeting') || organiserChoices(role, myWorkgroups, allWorkgroups).length > 0
+  const [meetingFilter, setMeetingFilter] = useState('alle')
   // In de demo is RSVP'en read-only: toon in plaats daarvan de prompt.
   const onRsvp = readOnly ? () => promptDemoSignup() : rsvp
   const [searchParams, setSearchParams] = useSearchParams()
@@ -80,7 +86,7 @@ export default function Events() {
   const [selectedEvent, setSelectedEvent] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(null) // event being deleted
   const [typeFilter, setTypeFilter] = useState('alles')
-  const [tab, setTab] = useState('upcoming') // upcoming | past
+  const [tab, setTab] = useState(() => searchParams.get('tab') === 'vergaderingen' ? 'meetings' : 'upcoming') // upcoming | past | meetings
   const toast = useToast()
 
   const allEvents = [...upcoming, ...past]
@@ -123,8 +129,18 @@ export default function Events() {
 
   const dateGroups = useMemo(() => groupByDate(filteredUpcoming), [filteredUpcoming])
 
+  // Meetings tab: coming and past meetings, filtered by who holds them.
+  const meetingLabels = useMemo(() => {
+    const all = [...visibleUpcoming, ...visiblePast].filter(isMeeting).map(meetingLabel)
+    return [...new Set(all)]
+  }, [visibleUpcoming, visiblePast])
+  const byMeetingFilter = e => isMeeting(e) && (meetingFilter === 'alle' || meetingLabel(e) === meetingFilter)
+  const meetingsComing = visibleUpcoming.filter(byMeetingFilter)
+  const meetingsPast = visiblePast.filter(byMeetingFilter).reverse()
+
   // Switching tab drops a type filter that has nothing in the other tab.
   function switchTab(next) {
+    if (next === 'meetings') { setTab(next); return }
     const inTab = next === 'past' ? visiblePast : visibleUpcoming
     if (typeFilter !== 'alles' && !inTab.some(e => e.event_type === typeFilter)) setTypeFilter('alles')
     setTab(next)
@@ -173,7 +189,7 @@ export default function Events() {
           <h1>Events</h1>
           <div className="view-header__tools">
             <PageSearch />
-            {canDo(role, 'create_meeting') && (
+            {canCreate && (
               <button className="btn-primary" onClick={() => setModalOpen(true)}>
                 <i className="fa-solid fa-plus" /> Nieuw event
               </button>
@@ -184,16 +200,33 @@ export default function Events() {
 
       {/* Tabs + type filter on one row */}
       <div className="events-filter-row">
-        <div className="seg-tabs">
+        <div className={`seg-tabs${meetingLabels.length > 0 ? ' seg-tabs--three' : ''}`}>
           <button className={`seg-tab ${tab === 'upcoming' ? 'seg-tab--active' : ''}`} onClick={() => switchTab('upcoming')}>
             Aankomend {visibleUpcoming.length > 0 && <span className="seg-tab__count">{visibleUpcoming.length}</span>}
           </button>
           <button className={`seg-tab ${tab === 'past' ? 'seg-tab--active' : ''}`} onClick={() => switchTab('past')}>
             Afgelopen
           </button>
+          {meetingLabels.length > 0 && (
+            <button className={`seg-tab ${tab === 'meetings' ? 'seg-tab--active' : ''}`} onClick={() => switchTab('meetings')}>
+              Vergaderingen
+            </button>
+          )}
         </div>
 
-        {filterTypes.length > 1 && (
+        {tab === 'meetings' ? (meetingLabels.length > 1 && (
+          <CollapsibleTagFilter>
+            {['alle', ...meetingLabels].map(l => (
+              <button
+                key={l}
+                className={`tag-filter__pill ${meetingFilter === l ? 'tag-filter__pill--active' : ''}`}
+                onClick={() => setMeetingFilter(l)}
+              >
+                {l === 'alle' ? 'Alle' : l}
+              </button>
+            ))}
+          </CollapsibleTagFilter>
+        )) : filterTypes.length > 1 && (
           <CollapsibleTagFilter>
             {filterTypes.map(t => (
               <button
@@ -210,12 +243,31 @@ export default function Events() {
 
       {loading ? (
         <div className="loading-inline"><p>Events laden...</p></div>
+      ) : tab === 'meetings' ? (
+        <div className="events-feed">
+          {meetingsComing.length > 0 && (
+            <div className="events-feed__group">
+              <h3 className="events-feed__group-label">Komend</h3>
+              {meetingsComing.map(event => (
+                <EventCard key={event.id} event={event} onRsvp={onRsvp} onClick={() => setSelectedEvent(event)} />
+              ))}
+            </div>
+          )}
+          {meetingsPast.length > 0 && (
+            <div className="events-feed__group">
+              <h3 className="events-feed__group-label">Geweest</h3>
+              {meetingsPast.map(event => (
+                <EventCard key={event.id} event={event} onClick={() => setSelectedEvent(event)} />
+              ))}
+            </div>
+          )}
+        </div>
       ) : tab === 'upcoming' ? (
         dateGroups.length === 0 ? (
           <div className="empty-inline">
             <i className="fa-solid fa-calendar-check" />
             <p>{typeFilter === 'alles' ? 'Geen aankomende events' : 'Geen events van dit type'}</p>
-            {canDo(role, 'create_meeting') && typeFilter === 'alles' && (
+            {canCreate && typeFilter === 'alles' && (
               <button className="btn-secondary" onClick={() => setModalOpen(true)}>Eerste event aanmaken</button>
             )}
           </div>
@@ -267,9 +319,9 @@ export default function Events() {
       {activeSelected && (
         <EventDetail
           event={activeSelected}
-          onClose={() => setSelectedEvent(null)}
-          onRsvp={rsvp}
-          onEdit={canDo(role, 'create_meeting') ? handleEdit : undefined}
+          onClose={() => { if (isMeeting(activeSelected)) refetch(); setSelectedEvent(null) }}
+          onRsvp={onRsvp}
+          onEdit={handleEdit}
         />
       )}
 
