@@ -17,6 +17,7 @@ import UpdateCard from '../components/UpdateCard'
 import DateBlock from '../components/DateBlock'
 import UpdateModal from '../components/UpdateModal'
 import UpdateDetail from '../components/UpdateDetail'
+import EventModal from '../components/EventModal'
 import EventDetail from '../components/EventDetail'
 import { useToast } from '../components/Toast'
 import ConfirmModal from '../components/ConfirmModal'
@@ -41,7 +42,8 @@ export default function Community() {
   const canPost = boardOn && canDo(role, 'post_on_board') && !readOnly
   const canPublish = teamOn && canDo(role, 'publish_update') && !readOnly
   const teamApi = useUpdates()
-  const { events: allEvents, upcoming: upcomingEvents, rsvp } = useEvents()
+  const { events: allEvents, upcoming: upcomingEvents, rsvp, updateEvent } = useEvents()
+  const [editingEvent, setEditingEvent] = useState(null)
   // Events open in place, like on the dashboard, instead of loading the Events page first.
   const [openEventId, setOpenEventId] = useState(null)
   const openEvent = openEventId ? allEvents.find(e => e.id === openEventId) : null
@@ -407,7 +409,15 @@ export default function Community() {
       )}
 
       {openEvent && (
-        <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : rsvp} />
+        <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : rsvp}
+          onEdit={readOnly ? undefined : (ev) => { setOpenEventId(null); setEditingEvent(ev) }} />
+      )}
+      {editingEvent && (
+        <EventModal
+          event={editingEvent}
+          onSave={async (data) => { await updateEvent(editingEvent.id, data); setEditingEvent(null) }}
+          onClose={() => setEditingEvent(null)}
+        />
       )}
 
       {selectedUpdate && (
