@@ -288,11 +288,12 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
             {isEdit && onDelete && (
               <button
                 type="button"
-                className="btn-danger"
+                className="btn-danger modal-delete"
+                aria-label="Verwijderen"
                 onClick={() => onDelete(event)}
                 style={{ marginRight: 'auto' }}
               >
-                <i className="fa-solid fa-trash" /> Verwijderen
+                <i className="fa-solid fa-trash" /> <span className="modal-delete__label">Verwijderen</span>
               </button>
             )}
             <button type="button" className="btn-secondary" onClick={handleCancel}>Annuleren</button>
