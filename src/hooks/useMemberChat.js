@@ -24,6 +24,7 @@ const MSG_SELECT =
 
 const THREAD_SELECT = `
   id, project_id, kind, title, topic, emoji, join_policy, archived_at, last_message_at, created_at, created_by,
+  workgroup_id, workgroup:workgroups(name),
   chat_participants(profile_id, role, last_read_at, muted_until, hidden_at, profile:profiles!profile_id(id, full_name, avatar_url)),
   chat_messages(id, body, created_at, sender_id, deleted_at, attachment_path)
 `
@@ -70,6 +71,9 @@ function normalizeThread(row, me, unreadMap) {
     hidden: !!(mine?.hidden_at && !(row.last_message_at && row.last_message_at > mine.hidden_at)),
     archived: !!row.archived_at,
     joinPolicy: row.join_policy,
+    // Groepschat (migratie 136): deelnemers volgen de groep, niet los te beheren.
+    workgroupId: row.workgroup_id || null,
+    workgroupName: row.workgroup?.name || null,
     created_by: row.created_by,
     last_message_at: row.last_message_at,
     created_at: row.created_at,
