@@ -241,9 +241,14 @@
 }
 .docs-audience__opt.is-on { box-shadow: 0 0 0 1.5px var(--accent-primary); }
 .docs-audience__opt.is-disabled { opacity: .5; cursor: not-allowed; }
-.docs-audience__opt input { margin-top: 3px; accent-color: var(--accent-primary); }
-.docs-audience__opt span { display: flex; flex-direction: column; }
-.docs-audience__opt small { color: var(--text-tertiary); font-size: var(--type-caption); font-weight: var(--weight-semibold); }
+/* The generic form-field rule makes inputs full width; a radio stays its own size. */
+.docs-audience__opt input {
+  flex: none; width: 18px; height: 18px; min-height: 0; margin: 2px 0 0; padding: 0;
+  border: 0; border-radius: 50%; background: none; box-shadow: none; accent-color: var(--accent-primary);
+}
+.docs-audience__opt span { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.docs-audience__opt strong { font-weight: var(--weight-semibold); color: var(--text-primary); }
+.docs-audience__opt small { color: var(--text-tertiary); font-size: var(--type-caption); font-weight: var(--weight-regular); }
 .docs-actions-left { margin-right: auto; }
 
 @media (max-width: 600px) {
