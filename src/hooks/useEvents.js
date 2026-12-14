@@ -25,7 +25,7 @@ export function useEvents() {
 
     const { data, error } = await supabase
       .from('meetings')
-      .select('*, event_rsvps(profile_id, status, profile:profiles(full_name, avatar_url)), meeting_files(id)')
+      .select('*, event_rsvps(profile_id, status, profile:profiles(full_name, avatar_url)), meeting_files(id, category), workgroup:workgroups(id, name), decisions(id), action_items(id, is_done)')
       .eq('project_id', projectId)
       .order('date', { ascending: true })
 
@@ -40,6 +40,9 @@ export function useEvents() {
         maybe_count: e.event_rsvps?.filter(r => r.status === 'maybe').length || 0,
         my_rsvp: e.event_rsvps?.find(r => r.profile_id === user?.id)?.status || null,
         file_count: e.meeting_files?.length || 0,
+        has_minutes: e.meeting_files?.some(f => f.category === 'minutes') || false,
+        decision_count: e.decisions?.length || 0,
+        open_action_count: e.action_items?.filter(a => !a.is_done).length || 0,
       }))
       setEvents(transformed)
     }
@@ -63,11 +66,11 @@ export function useEvents() {
   const upcoming = events.filter(e => new Date(e.date) >= now)
   const past = events.filter(e => new Date(e.date) < now)
 
-  async function createEvent({ title, description, date, location, online_url, max_attendees, duration_hours, event_type, visibility, image_url }) {
+  async function createEvent({ title, description, date, location, online_url, max_attendees, duration_hours, event_type, workgroup_id, visibility, image_url }) {
     const { data, error } = await supabase
       .from('meetings')
-      .insert({ project_id: projectId, title, description, date, location, online_url, max_attendees, duration_hours, event_type, visibility, image_url })
-      .select('*')
+      .insert({ project_id: projectId, title, description, date, location, online_url, max_attendees, duration_hours, event_type, workgroup_id: workgroup_id || null, visibility, image_url })
+      .select('*, workgroup:workgroups(id, name)')
       .single()
     if (error) { logger.error('useEvents.createEvent', error); throw new Error(friendlyError(error)) }
     // Optimistic insert — don't wait for realtime to confirm the new row, otherwise
@@ -79,6 +82,8 @@ export function useEvents() {
           ...data,
           event_rsvps: [],
           meeting_files: [],
+          decisions: [],
+          action_items: [],
           going_count: 0,
           maybe_count: 0,
           my_rsvp: null,

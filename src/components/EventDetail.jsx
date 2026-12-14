@@ -6,6 +6,9 @@ import { useAuth } from '../contexts/AuthContext'
 import { canDo } from '../lib/permissions'
 import { useConfirm } from './ConfirmDialog'
 import FilePickSheet from './FilePickSheet'
+import MeetingBody from './MeetingBody'
+import { useWorkgroups } from '../hooks/useWorkgroups'
+import { isMeeting, meetingLabel, canManageMeeting } from '../lib/meetings'
 import { useEventDetail } from '../hooks/useEventDetail'
 import { formatFileSize, fileIcon, fileIconColor } from '../lib/constants'
 import { openProjectFile, downloadProjectFile } from '../lib/storage'
@@ -42,7 +45,9 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
   }
   const confirm = useConfirm()
   const detail = useEventDetail(event.id)
-  const canEdit = canDo(role, 'create_meeting')
+  const { myWorkgroups } = useWorkgroups()
+  const meeting = isMeeting(event)
+  const canEdit = meeting ? canManageMeeting(role, event, myWorkgroups) : canDo(role, 'create_meeting')
 
   const date = new Date(event.date)
   const dayName = DAYS_SHORT[date.getDay()]
@@ -74,7 +79,7 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
           <button className={copied ? 'btn-icon--success' : ''} onClick={copyLink} title="Link kopiëren" aria-label="Link kopiëren">
             <i className={`fa-solid ${copied ? 'fa-check' : 'fa-link'}`} />
           </button>
-          {onEdit && (
+          {onEdit && canEdit && (
             <button onClick={() => onEdit(event)} title="Bewerken" aria-label="Bewerken">
               <i className="fa-solid fa-pen" />
             </button>
@@ -88,6 +93,7 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
         <div className="event-detail-topbar">
           <DateBlock date={event.date} size="lg" />
           <div>
+            {meeting && <span className="mtg-tag">{meetingLabel(event)}</span>}
             <h2>{event.title}</h2>
             <div className="event-detail-meta">
               <span><i className="fa-regular fa-calendar" /> {dateStr}</span>
@@ -97,10 +103,18 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
                 : event.location
                   ? <span><i className="fa-solid fa-location-dot" /> {event.location}</span>
                   : null}
+              {meeting && event.going_count > 0 && (
+                <span><i className="fa-solid fa-user-check" /> {event.going_count}{isPast ? ' aanwezig' : ' komen'}</span>
+              )}
             </div>
           </div>
         </div>
 
+        {meeting ? (
+          <div className="event-detail-content">
+            <MeetingBody event={event} detail={detail} canManage={canEdit} isPast={isPast} onRsvp={onRsvp} />
+          </div>
+        ) : (<>
         {/* Tab bar */}
         <div className="event-tabs">
           {TABS.map(t => (
@@ -148,6 +162,7 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
             />
           )}
         </div>
+        </>)}
       </div>
     </div>
   )

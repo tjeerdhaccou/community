@@ -3,6 +3,10 @@ import { uploadPostImage } from '../hooks/usePosts'
 import { EVENT_TYPES, isTouchDevice } from '../lib/constants'
 import AudienceSelector from './AudienceSelector'
 import { useToast } from './Toast'
+import { useProject } from '../contexts/ProjectContext'
+import { useWorkgroups } from '../hooks/useWorkgroups'
+import { canDo } from '../lib/permissions'
+import { isMeeting, organiserChoices, organiserKey } from '../lib/meetings'
 
 const DRAFT_KEY = 'ev-draft-new'
 
@@ -20,6 +24,21 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
 
   // For new events: restore draft from localStorage if available
   const draft = !isEdit ? (() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null') } catch { return null } })() : null
+
+  const { role } = useProject()
+  const { allWorkgroups, myWorkgroups } = useWorkgroups()
+  const choices = organiserChoices(role, myWorkgroups, allWorkgroups)
+  const canActivity = canDo(role, 'create_meeting')
+  // Activity (borrel, uitje) or meeting (ALV, group meeting). Only moderators
+  // create activities; others can only hold a meeting of their own group.
+  const [kind, setKind] = useState(() => {
+    if (isEdit) return isMeeting(event) ? 'meeting' : 'activity'
+    if (!canActivity) return 'meeting'
+    return draft?.kind ?? 'activity'
+  })
+  const [organiser, setOrganiser] = useState(draft?.organiser ?? organiserKey(isEdit && isMeeting(event) ? event : null))
+  const meetingMode = kind === 'meeting'
+  const choice = choices.find(c => c.key === organiser) || (meetingMode && !organiser ? choices[0] : null)
 
   const [title, setTitle] = useState(draft?.title ?? event?.title ?? '')
   const [description, setDescription] = useState(draft?.description ?? event?.description ?? '')
@@ -45,10 +64,10 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
     if (isEdit) return
     clearTimeout(draftTimerRef.current)
     draftTimerRef.current = setTimeout(() => {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ title, description, eventType, date, time, endTime, locationType, location, onlineUrl, maxAttendees, visibility }))
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ kind, organiser, title, description, eventType, date, time, endTime, locationType, location, onlineUrl, maxAttendees, visibility }))
     }, 400)
     return () => clearTimeout(draftTimerRef.current)
-  }, [isEdit, title, description, eventType, date, time, endTime, locationType, location, onlineUrl, maxAttendees, visibility])
+  }, [isEdit, kind, organiser, title, description, eventType, date, time, endTime, locationType, location, onlineUrl, maxAttendees, visibility])
 
   function clearDraft() {
     localStorage.removeItem(DRAFT_KEY)
@@ -82,6 +101,7 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
   async function handleSubmit(e) {
     e.preventDefault()
     if (!title.trim() || !date) return
+    if (meetingMode && !choice) return
 
     setSaving(true)
     try {
@@ -108,11 +128,12 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
         date: dateTime,
         location: locationType === 'physical' ? location.trim() || null : (locationType === 'online' ? 'Online' : null),
         online_url: locationType === 'online' ? onlineUrl.trim() || null : null,
-        max_attendees: maxAttendees ? parseInt(maxAttendees) : null,
+        max_attendees: meetingMode ? null : (maxAttendees ? parseInt(maxAttendees) : null),
         duration_hours: durationHours,
-        event_type: eventType,
-        visibility,
-        image_url,
+        event_type: meetingMode ? choice.event_type : eventType,
+        workgroup_id: meetingMode ? choice.workgroup_id : null,
+        visibility: meetingMode ? 'members' : visibility,
+        image_url: meetingMode ? null : image_url,
       })
       clearDraft()
       onClose()
@@ -137,33 +158,65 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
     >
       <div className="modal-card modal-card--event">
         <div className="modal-header">
-          <h2>{isEdit ? 'Event bewerken' : 'Nieuw event'}</h2>
+          <h2>{isEdit ? (meetingMode ? 'Vergadering bewerken' : 'Event bewerken') : (meetingMode ? 'Nieuwe vergadering' : 'Nieuw event')}</h2>
           <button className="modal-close" onClick={handleCancel} aria-label="Sluiten">
             <i className="fa-solid fa-xmark" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="modal-form">
+          {!isEdit && canActivity && choices.length > 0 && (
+            <div className="location-toggle event-kind-toggle">
+              <button type="button" className={`location-toggle__btn ${!meetingMode ? 'location-toggle__btn--active' : ''}`} onClick={() => setKind('activity')}>
+                <i className="fa-solid fa-champagne-glasses" /> Activiteit
+              </button>
+              <button type="button" className={`location-toggle__btn ${meetingMode ? 'location-toggle__btn--active' : ''}`} onClick={() => setKind('meeting')}>
+                <i className="fa-solid fa-people-group" /> Vergadering
+              </button>
+            </div>
+          )}
+
+          {meetingMode && (
+            <div className="form-group">
+              <label>Van</label>
+              <div className="post-tag-select">
+                {choices.map(c => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    className={`post-tag-option ${choice?.key === c.key ? 'post-tag-option--active' : ''}`}
+                    onClick={() => setOrganiser(c.key)}
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="form-group">
             <label>Titel</label>
-            <input type="text" value={title} onChange={e => setTitle(e.target.value)} placeholder="Naam van het event" required autoFocus={!isTouchDevice} />
+            <input type="text" value={title} onChange={e => setTitle(e.target.value)} required autoFocus={!isTouchDevice} />
           </div>
 
+          {!meetingMode && (
+            <>
+              <div className="form-group">
+                <label>Type</label>
+                <select value={eventType} onChange={e => setEventType(e.target.value)}>
+                  {EVENT_TYPES.filter(t => !isMeeting({ event_type: t.key })).map(t => (
+                    <option key={t.key} value={t.key}>{t.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <AudienceSelector value={visibility} onChange={setVisibility} />
+            </>
+          )}
+
           <div className="form-group">
-            <label>Type</label>
-            <select value={eventType} onChange={e => setEventType(e.target.value)}>
-              {EVENT_TYPES.map(t => (
-                <option key={t.key} value={t.key}>{t.label}</option>
-              ))}
-            </select>
-          </div>
-
-          <AudienceSelector value={visibility} onChange={setVisibility} />
-
-
-          <div className="form-group">
-            <label>Beschrijving</label>
-            <textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Waar gaat het event over?" rows={3} />
+            <label>{meetingMode ? 'Toelichting' : 'Beschrijving'}</label>
+            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} />
           </div>
 
           <div className="form-group">
@@ -206,6 +259,7 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
             </div>
           )}
 
+          {!meetingMode && (<>
           <div className="form-group">
             <label>Max. deelnemers</label>
             <input type="number" value={maxAttendees} onChange={e => setMaxAttendees(e.target.value)} placeholder="Onbeperkt" min={1} />
@@ -228,20 +282,22 @@ export default function EventModal({ event, onSave, onClose, onDelete }) {
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/*" onChange={handleImageSelect} style={{ display: 'none' }} />
+          </>)}
 
           <div className="modal-actions">
             {isEdit && onDelete && (
               <button
                 type="button"
-                className="btn-danger"
+                className="btn-danger modal-delete"
+                aria-label="Verwijderen"
                 onClick={() => onDelete(event)}
                 style={{ marginRight: 'auto' }}
               >
-                <i className="fa-solid fa-trash" /> Verwijderen
+                <i className="fa-solid fa-trash" /> <span className="modal-delete__label">Verwijderen</span>
               </button>
             )}
             <button type="button" className="btn-secondary" onClick={handleCancel}>Annuleren</button>
-            <button type="submit" className="btn-primary" disabled={saving || !title.trim() || !date}>
+            <button type="submit" className="btn-primary" disabled={saving || !title.trim() || !date || (meetingMode && !choice)}>
               {saving ? 'Opslaan...' : isEdit ? 'Opslaan' : 'Aanmaken'}
             </button>
           </div>

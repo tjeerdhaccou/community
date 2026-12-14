@@ -60,10 +60,11 @@ export function useEventDetail(meetingId) {
   }
 
   // Action CRUD
-  async function addAction(text, assigneeId, dueDate) {
+  async function addAction(text, assigneeId, dueDate, assigneeName) {
     const { error } = await supabase.from('action_items').insert({
       meeting_id: meetingId, text,
       assignee_id: assigneeId || null,
+      assignee_name: assigneeId ? null : (assigneeName || null),
       due_date: dueDate || null,
     })
     if (!error) fetch()
@@ -71,8 +72,9 @@ export function useEventDetail(meetingId) {
   }
 
   async function toggleAction(id, isDone) {
-    await supabase.from('action_items').update({ is_done: isDone }).eq('id', id)
-    setActions(prev => prev.map(a => a.id === id ? { ...a, is_done: isDone } : a))
+    const { error } = await supabase.from('action_items').update({ is_done: isDone }).eq('id', id)
+    if (!error) setActions(prev => prev.map(a => a.id === id ? { ...a, is_done: isDone } : a))
+    return error
   }
 
   async function removeAction(id) {

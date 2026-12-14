@@ -169,9 +169,15 @@ export function useUnreadIndicators(projectId) {
   // Goedkoop, en zo pakt elke consument de laatste markSeen-write op via
   // markerTick.
   void markerTick
-  const boardSeenAt = dbMarkersRef.current.board || readLocal(projectId, 'board')
-  const updatesSeenAt = dbMarkersRef.current.updates || readLocal(projectId, 'updates')
-  const eventsSeenAt = dbMarkersRef.current.events || readLocal(projectId, 'events')
+  // The newest of the two counts: the server marker is loaded once, so after
+  // markSeen on this device the local one is newer and must win.
+  const seenAt = kind => {
+    const db = dbMarkersRef.current[kind], local = readLocal(projectId, kind)
+    return db && local ? (db > local ? db : local) : db || local
+  }
+  const boardSeenAt = seenAt('board')
+  const updatesSeenAt = seenAt('updates')
+  const eventsSeenAt = seenAt('events')
 
   return {
     hasNewBoard: !!latestBoardAt && (!boardSeenAt || latestBoardAt > boardSeenAt),

@@ -24,6 +24,7 @@ import { useSidebarSignals } from '../hooks/useSidebarSignals'
 import { usePendingProposals } from '../hooks/useProposals'
 import { timeLeft } from '../lib/decisions'
 import FrisGreeting from '../components/FrisGreeting'
+import MyActions from '../components/MyActions'
 import PageSearch from '../components/PageSearch'
 import PageBell from '../components/PageBell'
 import FrisWeek from '../components/FrisWeek'
@@ -385,6 +386,12 @@ export default function Dashboard() {
       {/* What is going on: the same rows as on the board and Events, each group
           under a plain grey heading. A row opens the item, a heading its page. */}
       <div className="dash-list">
+        <MyActions
+          projectId={project.id}
+          onOpenMeeting={setOpenEventId}
+          onHead={() => navigate(`${basePath}/events?tab=vergaderingen`)}
+        />
+
         {feed.nextEvent && (
           <section className="dash-list__sec">
             <button type="button" className="dash-list__head" onClick={() => navigate(`${basePath}/events`)}>

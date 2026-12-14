@@ -12973,3 +12973,66 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   }
   .file-pick__actions > button { flex: 1; min-height: 46px; }
 }
+
+/* ===== Meetings (MeetingBody, MyActions) =====
+   A meeting reads as a few plain lists under small grey headings: agenda,
+   documents, open actions; afterwards minutes, decisions, actions. */
+.mtg { display: flex; flex-direction: column; gap: 22px; padding-bottom: 8px; }
+.mtg-tag {
+  display: inline-block; margin-bottom: 4px; font-size: 12px; font-weight: 600;
+  color: var(--accent-blue); letter-spacing: .02em;
+}
+.mtg-sec__head { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: 4px; }
+.mtg-sec__head h4 {
+  margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--text-tertiary, var(--text-secondary));
+}
+.mtg-add, .mtg-remove {
+  width: 32px; height: 32px; border-radius: 50%; border: none; flex-shrink: 0; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+}
+.mtg-add { background: var(--bg-hover); color: var(--text-primary); }
+.mtg-remove { background: none; color: var(--text-tertiary, var(--text-secondary)); opacity: .7; }
+.mtg-remove:hover { opacity: 1; background: var(--bg-hover); }
+.mtg-list { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
+.mtg-list > * { border-bottom: 1px dashed var(--border-default); }
+.mtg-list > *:last-child { border-bottom: none; }
+.mtg-row, .mtg-file, .mtg-agenda li, .mtg-action { display: flex; align-items: center; gap: 12px; padding: 10px 0; min-height: 44px; }
+.mtg-row__main { flex: 1; min-width: 0; font-size: 15px; color: var(--text-primary); display: flex; flex-direction: column; gap: 2px; }
+a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.mtg-file > i { font-size: 20px; width: 22px; text-align: center; }
+.mtg-agenda__n { width: 18px; color: var(--text-tertiary, var(--text-secondary)); font-variant-numeric: tabular-nums; }
+.mtg-check {
+  width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0; cursor: pointer; padding: 0;
+  border: 1.6px solid var(--border-strong, #c3c6d0); background: none; color: #fff; font-size: 11px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.mtg-check:disabled { cursor: default; opacity: .6; }
+.mtg-action--done .mtg-check { background: var(--text-primary); border-color: var(--text-primary); }
+.mtg-action--done .mtg-row__main > span:first-child { color: var(--text-tertiary, var(--text-secondary)); text-decoration: line-through; }
+.mtg-action__meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--text-secondary); }
+.mtg-late { color: var(--accent-red); font-weight: 600; }
+.mtg-from::before { content: '\f0c0'; font-family: 'Font Awesome 6 Free'; font-weight: 900; margin-right: 5px; font-size: 11px; }
+.mtg-inline-add, .mtg-action-form { display: flex; gap: 8px; margin-top: 8px; }
+.mtg-action-form { flex-direction: column; }
+.mtg-inline-add input, .mtg-action-form input, .mtg-action-form select {
+  flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--border-default); border-radius: 12px;
+  font: inherit; font-size: 15px; background: var(--bg-surface); color: var(--text-primary);
+}
+.mtg-action-form__row { display: flex; gap: 8px; }
+.mtg-action-form__buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.mtg-rsvp { margin-top: 4px; }
+.event-kind-toggle { margin-bottom: 4px; }
+.my-actions__open { background: none; border: none; padding: 0; text-align: left; font: inherit; cursor: pointer; }
+
+/* Events with a third tab (Vergaderingen): keep all three visible on a phone. */
+@media (max-width: 480px) {
+  .seg-tabs--three .seg-tab { padding: 8px 10px; font-size: 15px; }
+  .seg-tabs--three .seg-tab__count { display: none; }
+}
+
+/* Phone: three buttons in a modal footer do not fit; delete shows only its icon. */
+@media (max-width: 480px) {
+  .modal-delete .modal-delete__label { display: none; }
+  .modal-delete { flex-shrink: 0; }
+}

@@ -1,5 +1,6 @@
 import { EVENT_TYPE_MAP } from '../lib/constants'
 import DateBlock from './DateBlock'
+import { isMeeting, meetingLabel } from '../lib/meetings'
 
 const DAYS_SHORT = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za']
 
@@ -33,12 +34,19 @@ export default function EventCard({ event, onRsvp, onClick }) {
   }
 
   // Everything about when, where and what on one grey line.
-  const meta = [
+  const meeting = isMeeting(event)
+  // A past meeting shows what came out of it instead of when and where.
+  const meta = (meeting && isPast ? [
+    meetingLabel(event),
+    event.has_minutes ? 'Verslag' : 'Nog geen verslag',
+    event.decision_count ? `${event.decision_count} ${event.decision_count === 1 ? 'besluit' : 'besluiten'}` : null,
+    event.open_action_count ? `${event.open_action_count} open` : null,
+  ] : [
     `${dayName} ${startTime}–${endTime}`,
     event.online_url ? 'Online' : shortLocation,
-    typeInfo?.label,
+    meeting ? meetingLabel(event) : typeInfo?.label,
     event.visibility === 'public' ? 'Iedereen' : null,
-  ].filter(Boolean).join(' · ')
+  ]).filter(Boolean).join(' · ')
   const going = event.going_count || 0
 
   return (
