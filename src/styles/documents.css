@@ -295,3 +295,12 @@
   .tekenen-layout { display: block; padding-bottom: 140px; }
   .tekenen-form { position: static; max-height: none; overflow: visible; margin-top: 16px; }
 }
+.tekenen-akkoord {
+  display: flex; align-items: flex-start; gap: 10px;
+  margin: 16px 0; font-size: 14px; cursor: pointer;
+}
+.tekenen-akkoord input[type="checkbox"] {
+  flex: none; width: 18px; height: 18px; margin: 2px 0 0;
+  padding: 0; border: none; background: none; box-shadow: none;
+  accent-color: var(--accent-primary);
+}
