@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import FilePickSheet from './FilePickSheet'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useProject } from '../contexts/ProjectContext'
@@ -404,33 +405,43 @@ function MemberDossier({ profileId, projectId }) {
     setLoading(false)
   }
 
-  async function handleFileUpload(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  // Picked files wait in a review sheet; nothing is uploaded until confirmed.
+  const [picked, setPicked] = useState(null)
+
+  function handlePick(e) {
+    const chosen = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!chosen.length) return
+    setPicked(prev => [...(prev || []), ...chosen])
+  }
+
+  async function handleFileUpload(list) {
     setUploading(true)
     try {
-      // Owner-scoped path: last folder segment (member profile id) = file owner,
-      // so the member can read their own document via the storage RLS policy.
-      const { path } = await uploadFile(file, 'member-files', `${projectId}/${profileId}`)
-      const { error } = await supabase.from('member_files').insert({
-        profile_id: profileId,
-        project_id: projectId,
-        title: file.name,
-        file_name: file.name,
-        file_path: path,
-        file_size: file.size,
-        file_type: file.type,
-        uploaded_by: user.id,
-        is_visible_to_member: true,
-      })
-      if (error) throw error
-      await fetchDossier()
+      for (const file of list) {
+        // Owner-scoped path: last folder segment (member profile id) = file owner,
+        // so the member can read their own document via the storage RLS policy.
+        const { path } = await uploadFile(file, 'member-files', `${projectId}/${profileId}`)
+        const { error } = await supabase.from('member_files').insert({
+          profile_id: profileId,
+          project_id: projectId,
+          title: file.name,
+          file_name: file.name,
+          file_path: path,
+          file_size: file.size,
+          file_type: file.type,
+          uploaded_by: user.id,
+          is_visible_to_member: true,
+        })
+        if (error) throw error
+      }
+      setPicked(null)
     } catch (err) {
       console.error('Upload failed:', err)
       alert('Upload mislukt: ' + (err.message || err))
     } finally {
+      await fetchDossier()
       setUploading(false)
-      if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
@@ -515,7 +526,18 @@ function MemberDossier({ profileId, projectId }) {
             <i className={`fa-solid ${uploading ? 'fa-spinner fa-spin' : 'fa-upload'}`} />
             {uploading ? 'Uploaden...' : 'Uploaden'}
           </button>
-          <input ref={fileInputRef} type="file" onChange={handleFileUpload} style={{ display: 'none' }} />
+          <input ref={fileInputRef} type="file" multiple onChange={handlePick} style={{ display: 'none' }} />
+          {picked && (
+            <FilePickSheet
+              files={picked}
+              onChange={setPicked}
+              onCancel={() => setPicked(null)}
+              onConfirm={handleFileUpload}
+              onPickMore={() => fileInputRef.current?.click()}
+              busy={uploading}
+              title="Documenten toevoegen aan het dossier"
+            />
+          )}
         </div>
 
         {files.length === 0 ? (

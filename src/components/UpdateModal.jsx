@@ -3,6 +3,7 @@ import { UPDATE_TAGS, isTouchDevice } from '../lib/constants'
 import { uploadImage, openProjectFile } from '../lib/storage'
 import AudienceSelector from './AudienceSelector'
 import ImageCropper from './ImageCropper'
+import FilePickSheet from './FilePickSheet'
 
 function fileIcon(fileName = '', fileType = '') {
   const ext = fileName.split('.').pop()?.toLowerCase()
@@ -81,26 +82,33 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
     if (fileRef.current) fileRef.current.value = ''
   }
 
-  async function handleAttachmentSelect(e) {
+  // In edit mode attachments are uploaded straight away, so picked files first
+  // wait in a review sheet. A new update keeps them in memory until it is saved.
+  const [pickedAttachments, setPickedAttachments] = useState(null)
+
+  function handleAttachmentSelect(e) {
     const files = Array.from(e.target.files || [])
-    if (!files.length) return
     e.target.value = ''
+    if (!files.length) return
     if (isEdit && onAddAttachment) {
-      // Edit mode: upload immediately so the user sees it in the list
-      setUploadingAttachment(true)
-      try {
-        for (const file of files) {
-          const data = await onAddAttachment(update.id, file)
-          if (data) setAttachments(prev => [...prev, data])
-        }
-      } catch (err) {
-        alert(err.message || 'Bijlage uploaden mislukt.')
-      } finally {
-        setUploadingAttachment(false)
-      }
+      setPickedAttachments(prev => [...(prev || []), ...files])
     } else {
-      // New update: keep files in memory; upload after the update is created
       setPendingFiles(prev => [...prev, ...files])
+    }
+  }
+
+  async function uploadPickedAttachments(files) {
+    setUploadingAttachment(true)
+    try {
+      for (const file of files) {
+        const data = await onAddAttachment(update.id, file)
+        if (data) setAttachments(prev => [...prev, data])
+      }
+      setPickedAttachments(null)
+    } catch (err) {
+      alert(err.message || 'Bijlage uploaden mislukt.')
+    } finally {
+      setUploadingAttachment(false)
     }
   }
 
@@ -315,6 +323,17 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
               onChange={handleAttachmentSelect}
               style={{ display: 'none' }}
             />
+            {pickedAttachments && (
+              <FilePickSheet
+                files={pickedAttachments}
+                onChange={setPickedAttachments}
+                onCancel={() => setPickedAttachments(null)}
+                onConfirm={uploadPickedAttachments}
+                onPickMore={() => attachmentRef.current?.click()}
+                busy={uploadingAttachment}
+                title="Bijlagen toevoegen"
+              />
+            )}
             <div className="modal-actions__right">
               <button type="button" className="btn-secondary" onClick={onClose}>Annuleren</button>
               <button type="submit" className="btn-primary" disabled={saving || uploading || uploadingAttachment || !title.trim() || !body.trim()}>

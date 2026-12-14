@@ -9,6 +9,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useProject } from '../contexts/ProjectContext'
 import { useToast } from '../components/Toast'
 import ConfirmModal from '../components/ConfirmModal'
+import FilePickSheet from '../components/FilePickSheet'
 import { supabase } from '../lib/supabase'
 import { isNarrowScreen } from '../lib/scrollLock'
 import { openProjectFile, viewSensitiveFile } from '../lib/storage'
@@ -83,8 +84,25 @@ export default function MyDocuments() {
   // Alleen antwoorden op een verzoek (request_id) horen thuis in Verzoeken.
   const docFiles = files.filter(f => !f.request_id)
 
-  async function handleRequestUpload(e) {
+  // Picked files wait in a review sheet; nothing is uploaded until confirmed.
+  // kind 'request' answers one document request (one file), 'own' adds files
+  // of your own.
+  const [picked, setPicked] = useState(null) // { kind, files }
+
+  function handleRequestPick(e) {
     const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file || !activeRequestId) return
+    setPicked({ kind: 'request', files: [file] })
+  }
+
+  function cancelPick() {
+    if (picked?.kind === 'request') setActiveRequestId(null)
+    setPicked(null)
+  }
+
+  async function handleRequestUpload(files) {
+    const file = files[0]
     if (!file || !activeRequestId) return
     setUploading(activeRequestId)
     try {
@@ -92,12 +110,12 @@ export default function MyDocuments() {
       const fileId = await upload(file, activeRequestId, request?.category)
       await submitResponse(activeRequestId, fileId)
       toast.success('Document ingediend')
+      setPicked(null)
+      setActiveRequestId(null)
     } catch (err) {
       toast.error(err.message || 'Upload mislukt')
     } finally {
       setUploading(null)
-      setActiveRequestId(null)
-      if (requestFileRef.current) requestFileRef.current.value = ''
     }
   }
 
@@ -119,18 +137,23 @@ export default function MyDocuments() {
     ownFileRef.current?.click()
   }
 
-  async function handleOwnUpload(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  function handleOwnPick(e) {
+    const chosen = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!chosen.length) return
+    setPicked(prev => ({ kind: 'own', files: [...(prev?.kind === 'own' ? prev.files : []), ...chosen] }))
+  }
+
+  async function handleOwnUpload(files) {
     setOwnUploading(true)
     try {
-      await upload(file)
-      toast.success('Document toegevoegd')
+      for (const file of files) await upload(file)
+      toast.success(files.length > 1 ? 'Documenten toegevoegd' : 'Document toegevoegd')
+      setPicked(null)
     } catch (err) {
       toast.error(err.message || 'Upload mislukt')
     } finally {
       setOwnUploading(false)
-      if (ownFileRef.current) ownFileRef.current.value = ''
     }
   }
 
@@ -207,8 +230,21 @@ export default function MyDocuments() {
         </button>
       </div>
 
-      <input ref={requestFileRef} type="file" onChange={handleRequestUpload} style={{ display: 'none' }} />
-      <input ref={ownFileRef} type="file" onChange={handleOwnUpload} style={{ display: 'none' }} />
+      <input ref={requestFileRef} type="file" onChange={handleRequestPick} style={{ display: 'none' }} />
+      <input ref={ownFileRef} type="file" multiple onChange={handleOwnPick} style={{ display: 'none' }} />
+      {picked && (
+        <FilePickSheet
+          files={picked.files}
+          onChange={files => setPicked(p => ({ ...p, files }))}
+          onCancel={cancelPick}
+          onConfirm={picked.kind === 'request' ? handleRequestUpload : handleOwnUpload}
+          onPickMore={() => (picked.kind === 'request' ? requestFileRef : ownFileRef).current?.click()}
+          multiple={picked.kind === 'own'}
+          busy={picked.kind === 'request' ? !!uploading : ownUploading}
+          title={picked.kind === 'request' ? 'Document indienen' : undefined}
+          confirmLabel={picked.kind === 'request' ? 'Indienen' : 'Toevoegen'}
+        />
+      )}
 
       {tab === 'verzoeken' && (
         <RequestsTab

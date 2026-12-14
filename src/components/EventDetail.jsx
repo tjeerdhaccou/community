@@ -5,6 +5,7 @@ import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
 import { canDo } from '../lib/permissions'
 import { useConfirm } from './ConfirmDialog'
+import FilePickSheet from './FilePickSheet'
 import { useEventDetail } from '../hooks/useEventDetail'
 import { formatFileSize, fileIcon, fileIconColor } from '../lib/constants'
 import { openProjectFile, downloadProjectFile } from '../lib/storage'
@@ -251,13 +252,21 @@ function FilesTab({ files, canEdit, onUpload, onRemove }) {
   const [uploading, setUploading] = useState(false)
   const [category, setCategory] = useState('attachment')
 
-  async function handleUpload(e) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  // Picked files wait in a review sheet; nothing is uploaded until confirmed.
+  const [picked, setPicked] = useState(null)
+
+  function handlePick(e) {
+    const chosen = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!chosen.length) return
+    setPicked(prev => [...(prev || []), ...chosen])
+  }
+
+  async function handleConfirm(list) {
     setUploading(true)
-    await onUpload(file, category)
+    for (const file of list) await onUpload(file, category)
     setUploading(false)
-    if (fileRef.current) fileRef.current.value = ''
+    setPicked(null)
   }
 
   return (
@@ -302,15 +311,6 @@ function FilesTab({ files, canEdit, onUpload, onRemove }) {
       {canEdit && (
         <div className="file-upload-section">
           <div className="file-upload-row">
-            <select
-              className="file-category-select"
-              value={category}
-              onChange={e => setCategory(e.target.value)}
-            >
-              {FILE_CATEGORIES.map(c => (
-                <option key={c.key} value={c.key}>{c.label}</option>
-              ))}
-            </select>
             <button
               className="btn-secondary"
               onClick={() => fileRef.current?.click()}
@@ -320,7 +320,31 @@ function FilesTab({ files, canEdit, onUpload, onRemove }) {
               {uploading ? 'Uploaden...' : 'Bestand toevoegen'}
             </button>
           </div>
-          <input ref={fileRef} type="file" onChange={handleUpload} style={{ display: 'none' }} />
+          <input ref={fileRef} type="file" multiple onChange={handlePick} style={{ display: 'none' }} />
+          {picked && (
+            <FilePickSheet
+              files={picked}
+              onChange={setPicked}
+              onCancel={() => setPicked(null)}
+              onConfirm={handleConfirm}
+              onPickMore={() => fileRef.current?.click()}
+              busy={uploading}
+            >
+              <label className="file-pick__field">
+                <span>Soort</span>
+                <select
+                  className="file-category-select"
+                  value={category}
+                  onChange={e => setCategory(e.target.value)}
+                  disabled={uploading}
+                >
+                  {FILE_CATEGORIES.map(c => (
+                    <option key={c.key} value={c.key}>{c.label}</option>
+                  ))}
+                </select>
+              </label>
+            </FilePickSheet>
+          )}
         </div>
       )}
     </div>

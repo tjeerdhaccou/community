@@ -6,6 +6,7 @@ import { uploadFile } from '../lib/storage'
 import { logger, friendlyError } from '../lib/logger'
 import { FORM_HELP, decisionError } from '../lib/decisions'
 import { useToast } from './Toast'
+import FilePickSheet from './FilePickSheet'
 
 function toLocalInput(d) {
   const pad = (n) => String(n).padStart(2, '0')
@@ -131,9 +132,17 @@ export default function ProposalModal({ proposal, groups, rules, attachments: in
     }
   }
 
-  async function handleFiles(e) {
-    const files = Array.from(e.target.files || [])
-    if (!files.length) return
+  // Picked files wait in a review sheet; nothing is uploaded until confirmed.
+  const [picked, setPicked] = useState(null)
+
+  function handlePick(e) {
+    const chosen = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!chosen.length) return
+    setPicked(prev => [...(prev || []), ...chosen])
+  }
+
+  async function handleFiles(files) {
     setError(null)
     let proposalId = id
     try {
@@ -156,8 +165,9 @@ export default function ProposalModal({ proposal, groups, rules, attachments: in
     } catch (err) {
       setError(err.message || friendlyError(err))
     } finally {
+      // Close the sheet in both cases: an error is shown in the form behind it.
+      setPicked(null)
       setBusy(null)
-      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -259,7 +269,18 @@ export default function ProposalModal({ proposal, groups, rules, attachments: in
                 ))}
               </ul>
             )}
-            <input ref={fileRef} type="file" multiple hidden onChange={handleFiles} />
+            <input ref={fileRef} type="file" multiple hidden onChange={handlePick} />
+            {picked && (
+              <FilePickSheet
+                files={picked}
+                onChange={setPicked}
+                onCancel={() => setPicked(null)}
+                onConfirm={handleFiles}
+                onPickMore={() => fileRef.current?.click()}
+                busy={busy === 'upload' || busy === 'save'}
+                title="Bijlagen toevoegen"
+              />
+            )}
             <button type="button" className="btn-secondary btn-sm" onClick={() => fileRef.current?.click()} disabled={busy === 'upload'}>
               <i className={busy === 'upload' ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-paperclip'} /> Bijlage toevoegen
             </button>
