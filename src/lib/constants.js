@@ -217,6 +217,7 @@ export const EVENT_TYPES = [
   { key: 'kennismaking', label: 'Kennismaking', color: '#7B5EA7' },
   { key: 'alv', label: 'ALV', color: '#F23578' },
   { key: 'bouwvergadering', label: 'Bouwvergadering', color: '#F09020' },
+  { key: 'overleg', label: 'Overleg', color: '#2341FF' },
   { key: 'workshop', label: 'Workshop', color: '#4A90D9' },
   { key: 'uitje', label: 'Uitje', color: '#3BD269' },
   { key: 'overig', label: 'Overig', color: '#9ba1b0' },
