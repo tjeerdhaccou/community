@@ -71,7 +71,7 @@ function normalizeThread(row, me, unreadMap) {
     hidden: !!(mine?.hidden_at && !(row.last_message_at && row.last_message_at > mine.hidden_at)),
     archived: !!row.archived_at,
     joinPolicy: row.join_policy,
-    // Groepschat (migratie 136): deelnemers volgen de groep, niet los te beheren.
+    // Groepschat (migratie 138): deelnemers volgen de groep, niet los te beheren.
     workgroupId: row.workgroup_id || null,
     workgroupName: row.workgroup?.name || null,
     created_by: row.created_by,
