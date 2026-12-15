@@ -2,10 +2,13 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useNotifications } from '../hooks/useNotifications'
 import { useProject } from '../contexts/ProjectContext'
+import { useAuth } from '../contexts/AuthContext'
+import { supabase } from '../lib/supabase'
 import { NOTIFICATION_CONFIG, timeAgo, accentColor } from '../lib/constants'
 
 export default function NotificationBell() {
   const { project, basePath } = useProject()
+  const { user } = useAuth()
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications(project?.id)
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
@@ -41,6 +44,23 @@ export default function NotificationBell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  // A signature request opens the document to sign; once signed, declined or
+  // withdrawn it opens Mijn dossier, where it is listed.
+  async function openSignatureRequest(requestId) {
+    let target = `${basePath}/mijn-documenten`
+    try {
+      const { data } = await supabase
+        .from('signature_request_signers')
+        .select('id, status, request:signature_requests!request_id(status)')
+        .eq('request_id', requestId)
+        .eq('profile_id', user?.id)
+        .maybeSingle()
+      const open = data && (data.status === 'pending' || data.status === 'viewed') && data.request?.status !== 'cancelled'
+      if (open) target = `${basePath}/tekenen/${data.id}`
+    } catch { /* fall back to Mijn dossier */ }
+    navigate(target)
+  }
+
   function handleClick(notification) {
     markAsRead(notification.id)
     setOpen(false)
@@ -54,7 +74,7 @@ export default function NotificationBell() {
     else if (related_type === 'document') navigate(`${basePath}/documenten`)
     else if (related_type === 'document_request' && notification.type === 'document_request_submitted') navigate(`${basePath}/members`)
     else if (related_type === 'document_request') navigate(`${basePath}/documenten?tab=mijn`)
-    else if (related_type === 'signature_request') navigate(`${basePath}/mijn-documenten`)
+    else if (related_type === 'signature_request') openSignatureRequest(related_id)
     else if (related_type === 'comment') navigate(`${basePath}/community`)
     else if (related_type === 'payment_request' && notification.type === 'payment_request_sent') navigate(`/verzoeken/${related_id}`)
     else navigate(basePath)

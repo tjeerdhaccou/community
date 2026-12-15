@@ -197,10 +197,8 @@ export default function MyDocuments() {
   //    liggen bij de admin ter beoordeling, geen actie meer voor lid.
   //  - Documenten: alleen door team klaargezette bestanden (eigen uploads
   //    zijn geen "notificatie" — die weet lid zelf).
-  const requestCount = pendingRequests.length
+  const requestCount = pendingRequests.length + pendingSignatures.length
   const docCount = docFiles.filter(f => f.uploaded_by !== user?.id).length
-  const signatureCount = activeSignatures.length
-  const pendingSignatureCount = pendingSignatures.length
 
   return (
     <div className="view-mydocuments">
@@ -217,11 +215,6 @@ export default function MyDocuments() {
           <i className="fa-solid fa-file-circle-question" />
           Verzoeken
           {requestCount > 0 && <span className="seg-tab__count">{requestCount}</span>}
-        </button>
-        <button className={`seg-tab ${tab === 'tekenen' ? 'seg-tab--active' : ''}`} onClick={() => setTab('tekenen')}>
-          <i className="fa-solid fa-signature" />
-          Tekenen
-          {pendingSignatureCount > 0 && <span className="seg-tab__count">{pendingSignatureCount}</span>}
         </button>
         <button className={`seg-tab ${tab === 'documenten' ? 'seg-tab--active' : ''}`} onClick={() => setTab('documenten')}>
           <i className="fa-solid fa-folder-open" />
@@ -251,20 +244,14 @@ export default function MyDocuments() {
           pendingRequests={pendingRequests}
           submittedRequests={submittedRequests}
           completedRequests={completedRequests}
+          pendingSignatures={pendingSignatures}
+          doneSignatures={[...signedSignatures, ...declinedSignatures]}
+          onOpenSignature={(signerId) => navigate(`${basePath}/tekenen/${signerId}`)}
           uploading={uploading}
           onUpload={triggerRequestUpload}
           onMarkReviewed={handleMarkReviewed}
           onDownload={openFile}
           onOpenDetail={setDetailRequest}
-        />
-      )}
-
-      {tab === 'tekenen' && (
-        <SignaturesTab
-          pending={pendingSignatures}
-          signed={signedSignatures}
-          declined={declinedSignatures}
-          onOpen={(signerId) => navigate(`${basePath}/tekenen/${signerId}`)}
         />
       )}
 
@@ -333,112 +320,56 @@ export default function MyDocuments() {
   )
 }
 
-function RequestsTab({ pendingRequests, submittedRequests, completedRequests, uploading, onUpload, onMarkReviewed, onDownload, onOpenDetail }) {
-  const hasRequests = pendingRequests.length > 0 || submittedRequests.length > 0 || completedRequests.length > 0
+function RequestsTab({ pendingRequests, submittedRequests, completedRequests, pendingSignatures, doneSignatures, uploading, onUpload, onMarkReviewed, onDownload, onOpenDetail, onOpenSignature }) {
+  const [filter, setFilter] = useState('alles') // 'alles' | 'tekenen' | 'aanleveren'
+  const signCount = pendingSignatures.length + doneSignatures.length
+  const requestCount = pendingRequests.length + submittedRequests.length + completedRequests.length
 
-  if (!hasRequests) {
+  if (signCount + requestCount === 0) {
     return (
       <div className="empty-inline">
         <i className="fa-solid fa-file-circle-question" />
         <h3 className="empty-inline__title">Geen verzoeken</h3>
-        <p>Er zijn nog geen documentverzoeken van het projectteam.</p>
+        <p>Het projectteam heeft je nog niets gevraagd.</p>
       </div>
     )
   }
 
-  return (
-    <div className="my-docs">
-      {pendingRequests.length > 0 && (
-        <section className="my-docs__section">
-          <h2 className="my-docs__section-title">
-            <i className="fa-solid fa-circle-exclamation" style={{ color: 'var(--accent-orange, #F5A623)' }} />
-            Actie vereist
-            <span className="my-docs__count">{pendingRequests.length}</span>
-          </h2>
-          <div className="my-docs__cards">
-            {pendingRequests.map(req => (
-              <RequestCard
-                key={req.id}
-                request={req}
-                uploading={uploading === req.id}
-                onUpload={() => onUpload(req.id)}
-                onMarkReviewed={() => onMarkReviewed(req.id)}
-                onDownload={onDownload}
-                onOpen={() => onOpenDetail(req)}
-              />
-            ))}
-          </div>
-        </section>
-      )}
+  // The filter only shows when there is something of both kinds.
+  const both = signCount > 0 && requestCount > 0
+  const active = both ? filter : 'alles'
+  const showSign = active !== 'aanleveren'
+  const showRequests = active !== 'tekenen'
 
-      {submittedRequests.length > 0 && (
-        <section className="my-docs__section">
-          <h2 className="my-docs__section-title">
-            <i className="fa-solid fa-clock" style={{ color: 'var(--accent-blue, #4A90D9)' }} />
-            In behandeling
-          </h2>
-          <div className="my-docs__cards">
-            {submittedRequests.map(req => (
-              <RequestCard key={req.id} request={req} onDownload={onDownload} onOpen={() => onOpenDetail(req)} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {completedRequests.length > 0 && (
-        <section className="my-docs__section">
-          <h2 className="my-docs__section-title">
-            <i className="fa-solid fa-circle-check" style={{ color: 'var(--accent-green, #3BD269)' }} />
-            Afgerond
-          </h2>
-          <div className="doc-list">
-            {completedRequests.map(req => {
-              const sc = STATUS_CONFIG[req.status]
-              return (
-                <div key={req.id} className="doc-row" onClick={() => onOpenDetail(req)} role="button" tabIndex={0} style={{ cursor: 'pointer' }}>
-                  <div className="doc-row__icon" style={{ color: sc.color }}>
-                    <i className={`fa-solid ${req.status === 'approved' ? 'fa-circle-check' : 'fa-circle-xmark'}`} />
-                  </div>
-                  <div className="doc-row__info">
-                    <span className="doc-row__title">{req.title}</span>
-                    <div className="doc-row__meta">
-                      <span className="doc-row__source" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
-                      <span>{CATEGORY_LABELS[req.category] || req.category}</span>
-                      <span>{timeAgo(req.reviewed_at || req.updated_at)}</span>
-                    </div>
-                    {req.review_note && (
-                      <div style={{ fontSize: 'var(--type-caption)', color: 'var(--text-secondary)', marginTop: 4 }}>
-                        {req.review_note}
-                      </div>
-                    )}
-                  </div>
-                  <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--type-text)', flexShrink: 0 }}>
-                    <i className="fa-solid fa-chevron-right" />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </section>
-      )}
-    </div>
-  )
-}
-
-function SignaturesTab({ pending, signed, declined, onOpen }) {
-  const hasAny = pending.length > 0 || signed.length > 0 || declined.length > 0
-  if (!hasAny) {
-    return (
-      <div className="empty-inline">
-        <i className="fa-solid fa-signature" />
-        <h3 className="empty-inline__title">Geen tekenverzoeken</h3>
-        <p>Er staan geen documenten klaar om te ondertekenen.</p>
-      </div>
-    )
-  }
+  const byDate = (x, y) => new Date(y.created_at) - new Date(x.created_at)
+  const pending = [
+    ...(showSign ? pendingSignatures.map(sig => ({ kind: 'sign', key: `s-${sig.signer_id}`, created_at: sig.created_at, sig })) : []),
+    ...(showRequests ? pendingRequests.map(req => ({ kind: 'request', key: `r-${req.id}`, created_at: req.created_at, req })) : []),
+  ].sort(byDate)
+  const submitted = showRequests ? submittedRequests : []
+  const done = [
+    ...(showSign ? doneSignatures.map(sig => ({ kind: 'sign', key: `s-${sig.signer_id}`, created_at: sig.signed_at || sig.created_at, sig })) : []),
+    ...(showRequests ? completedRequests.map(req => ({ kind: 'request', key: `r-${req.id}`, created_at: req.reviewed_at || req.updated_at, req })) : []),
+  ].sort(byDate)
 
   return (
     <div className="my-docs">
+      {both && (
+        <div className="my-docs__filter" role="group" aria-label="Soort verzoek">
+          {[['alles', 'Alles'], ['tekenen', 'Tekenen'], ['aanleveren', 'Aanleveren']].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`my-docs__filter-btn ${active === id ? 'my-docs__filter-btn--active' : ''}`}
+              aria-pressed={active === id}
+              onClick={() => setFilter(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {pending.length > 0 && (
         <section className="my-docs__section">
           <h2 className="my-docs__section-title">
@@ -447,33 +378,118 @@ function SignaturesTab({ pending, signed, declined, onOpen }) {
             <span className="my-docs__count">{pending.length}</span>
           </h2>
           <div className="my-docs__cards">
-            {pending.map(sig => <SignatureCard key={sig.signer_id} signature={sig} onOpen={() => onOpen(sig.signer_id)} />)}
+            {pending.map(item => item.kind === 'sign' ? (
+              <SignatureCard key={item.key} signature={item.sig} onOpen={() => onOpenSignature(item.sig.signer_id)} />
+            ) : (
+              <RequestCard
+                key={item.key}
+                request={item.req}
+                uploading={uploading === item.req.id}
+                onUpload={() => onUpload(item.req.id)}
+                onMarkReviewed={() => onMarkReviewed(item.req.id)}
+                onDownload={onDownload}
+                onOpen={() => onOpenDetail(item.req)}
+              />
+            ))}
           </div>
         </section>
       )}
 
-      {signed.length > 0 && (
+      {submitted.length > 0 && (
+        <section className="my-docs__section">
+          <h2 className="my-docs__section-title">
+            <i className="fa-solid fa-clock" style={{ color: 'var(--accent-blue, #4A90D9)' }} />
+            In behandeling
+          </h2>
+          <div className="my-docs__cards">
+            {submitted.map(req => (
+              <RequestCard key={req.id} request={req} onDownload={onDownload} onOpen={() => onOpenDetail(req)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {done.length > 0 && (
         <section className="my-docs__section">
           <h2 className="my-docs__section-title">
             <i className="fa-solid fa-circle-check" style={{ color: 'var(--accent-green, #3BD269)' }} />
-            Getekend
+            Afgerond
           </h2>
-          <div className="my-docs__cards">
-            {signed.map(sig => <SignatureCard key={sig.signer_id} signature={sig} onOpen={() => onOpen(sig.signer_id)} />)}
+          <div className="doc-list">
+            {done.map(item => item.kind === 'sign' ? (
+              <SignatureRow key={item.key} signature={item.sig} onOpen={() => onOpenSignature(item.sig.signer_id)} />
+            ) : (
+              <CompletedRequestRow key={item.key} request={item.req} onOpen={() => onOpenDetail(item.req)} />
+            ))}
           </div>
         </section>
       )}
 
-      {declined.length > 0 && (
-        <section className="my-docs__section">
-          <h2 className="my-docs__section-title">
-            <i className="fa-solid fa-circle-xmark" style={{ color: 'var(--accent-red, #E53E3E)' }} />
-            Geweigerd
-          </h2>
-          <div className="my-docs__cards">
-            {declined.map(sig => <SignatureCard key={sig.signer_id} signature={sig} onOpen={() => onOpen(sig.signer_id)} />)}
+      {pending.length + submitted.length + done.length === 0 && (
+        <div className="empty-inline">
+          <p>Niets in deze selectie.</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function CompletedRequestRow({ request: req, onOpen }) {
+  const sc = STATUS_CONFIG[req.status]
+  return (
+    <div className="doc-row" onClick={onOpen} role="button" tabIndex={0} style={{ cursor: 'pointer' }}>
+      <div className="doc-row__icon" style={{ color: sc.color }}>
+        <i className={`fa-solid ${req.status === 'approved' ? 'fa-circle-check' : 'fa-circle-xmark'}`} />
+      </div>
+      <div className="doc-row__info">
+        <span className="doc-row__title">{req.title}</span>
+        <div className="doc-row__meta">
+          <span className="doc-row__source" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
+          <span>{CATEGORY_LABELS[req.category] || req.category}</span>
+          <span>{timeAgo(req.reviewed_at || req.updated_at)}</span>
+        </div>
+        {req.review_note && (
+          <div style={{ fontSize: 'var(--type-caption)', color: 'var(--text-secondary)', marginTop: 4 }}>
+            {req.review_note}
           </div>
-        </section>
+        )}
+      </div>
+      <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--type-text)', flexShrink: 0 }}>
+        <i className="fa-solid fa-chevron-right" />
+      </div>
+    </div>
+  )
+}
+
+// A signed or declined signature request as one row under Afgerond.
+function SignatureRow({ signature, onOpen }) {
+  const sc = SIGNER_STATUS_CONFIG[signature.status]
+  const signed = signature.status === 'signed'
+  const date = (d) => new Date(d).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })
+  const signedPath = signature.countersigned_file_path || signature.signed_file_path
+  return (
+    <div className="doc-row" onClick={onOpen} role="button" tabIndex={0} style={{ cursor: 'pointer' }}>
+      <div className="doc-row__icon" style={{ color: sc.color }}>
+        <i className={`fa-solid ${signed ? 'fa-signature' : 'fa-circle-xmark'}`} />
+      </div>
+      <div className="doc-row__info">
+        <span className="doc-row__title">{signature.title}</span>
+        <div className="doc-row__meta">
+          <span className="doc-row__source" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
+          {signed && signature.signed_at && <span>{date(signature.signed_at)}</span>}
+          {signature.countersigned_at && (
+            <span>Bevestigd door {signature.org_name || 'de organisatie'}</span>
+          )}
+        </div>
+      </div>
+      {signed && signedPath ? (
+        <div className="doc-row__actions">
+          <SignedDownloadButton signedPath={signedPath} fileName={signature.file_name} iconOnly />
+        </div>
+      ) : (
+        <div style={{ color: 'var(--text-tertiary)', fontSize: 'var(--type-text)', flexShrink: 0 }}>
+          <i className="fa-solid fa-chevron-right" />
+        </div>
       )}
     </div>
   )
@@ -488,7 +504,7 @@ function SignatureCard({ signature, onOpen }) {
     <div className={`request-card ${isOverdue ? 'request-card--overdue' : ''}`} onClick={onOpen} role="button" tabIndex={0} style={{ cursor: 'pointer' }}>
       <div className="request-card__header">
         <span className="request-card__type" style={{ background: sc.bg, color: sc.color }}>
-          {sc.label}
+          Ter ondertekening
         </span>
         {signature.due_at && (
           <span className={`request-card__deadline ${isOverdue ? 'request-card__deadline--overdue' : ''}`}>
@@ -523,35 +539,6 @@ function SignatureCard({ signature, onOpen }) {
             Bekijken &amp; tekenen
           </button>
         )}
-        {signature.status === 'declined' && (
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={(e) => { e.stopPropagation(); onOpen() }}
-          >
-            Details
-          </button>
-        )}
-        {signature.status === 'signed' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
-            <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)' }}>
-              Getekend op {new Date(signature.signed_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}
-              {signature.countersigned_at && (
-                <> · bevestigd door {signature.org_name || 'de organisatie'} op {new Date(signature.countersigned_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}</>
-              )}
-            </span>
-            {signature.countersigned_file_path ? (
-              <SignedDownloadButton
-                signedPath={signature.countersigned_file_path}
-                fileName={signature.file_name}
-                label="Download volledig getekende versie"
-                primary
-              />
-            ) : (
-              <SignedDownloadButton signedPath={signature.signed_file_path} fileName={signature.file_name} />
-            )}
-          </div>
-        )}
       </div>
     </div>
   )
@@ -561,7 +548,7 @@ function SignatureCard({ signature, onOpen }) {
 // de privé signatures-bucket via een tijdelijke signed URL (RLS laat signers
 // alles in de map van hun eigen verzoek lezen: signed-<id>.pdf én, na
 // tegentekening door de organisatie, countersigned.pdf).
-function SignedDownloadButton({ signedPath, fileName, label = 'Download getekende versie', primary = false }) {
+function SignedDownloadButton({ signedPath, fileName, label = 'Download getekende versie', primary = false, iconOnly = false }) {
   const [busy, setBusy] = useState(false)
   async function onClick(e) {
     e.stopPropagation()
@@ -584,6 +571,13 @@ function SignedDownloadButton({ signedPath, fileName, label = 'Download getekend
     } finally {
       setBusy(false)
     }
+  }
+  if (iconOnly) {
+    return (
+      <button type="button" className="doc-row__btn" onClick={onClick} disabled={busy || !signedPath} title={label} aria-label={label}>
+        <i className={`fa-solid ${busy ? 'fa-spinner fa-spin' : 'fa-download'}`} />
+      </button>
+    )
   }
   return (
     <button
