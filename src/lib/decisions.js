@@ -25,7 +25,8 @@ export const STATUS_LABEL = {
 
 // Statuskleur via de bestaande tag-tokens (14%-tint, donkere tekst).
 export const STATUS_TAG = {
-  draft: { bg: 'var(--bg-hover)', color: 'var(--text-secondary)' },
+  // A draft still asks for something: a colour, so it does not read as plain grey text.
+  draft: { bg: 'var(--tag-orange-bg)', color: 'var(--tag-orange-text)' },
   published: { bg: 'var(--tag-blue-bg)', color: 'var(--tag-blue-text)' },
   adopted: { bg: 'var(--tag-green-bg)', color: 'var(--tag-green-text)' },
   rejected: { bg: 'var(--tag-pink-bg)', color: 'var(--tag-pink-text)' },

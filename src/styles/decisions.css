@@ -6,11 +6,6 @@
 /* Breedte: zie de max-width-lijst bovenin index.css. */
 
 .besluiten-muted { color: var(--text-tertiary); font-size: var(--type-caption); font-weight: var(--weight-semibold); }
-.besluiten-tag {
-  display: inline-flex; align-items: center;
-  padding: 2px 8px; border-radius: var(--radius-full);
-  font-size: var(--fs-12); font-weight: 600; white-space: nowrap;
-}
 .besluiten-tabs { margin-bottom: 20px; }
 .besluiten-empty-line { margin: 4px 0 12px; }
 .view-besluiten .link-btn {
@@ -37,7 +32,7 @@
 @media (hover: hover) {
   .proposal-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
 }
-.proposal-card__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.proposal-card__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .proposal-card__time { margin-left: auto; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
 .proposal-card__title { margin: 0; font-size: var(--type-title); font-weight: var(--weight-bold); color: var(--text-primary); line-height: 1.3; }
 .proposal-card__summary {
@@ -100,7 +95,7 @@
 
 /* ── Detail ──────────────────────────────────────────────────────────────── */
 .besluit-detail { position: relative; }
-.besluit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 16px; }
+.besluit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; margin-bottom: 16px; }
 .besluit-back {
   display: inline-flex; align-items: center; gap: 6px;
   background: none; border: 0; padding: 0; cursor: pointer;
@@ -108,20 +103,11 @@
 }
 .besluit-back:hover { color: var(--text-primary); }
 
-/* Same round, flat icon buttons as on a post or an event. */
+/* The buttons themselves are styled with .modal-detail-actions in index.css. */
 .besluit-actions { display: flex; gap: 8px; }
-.besluit-actions button {
-  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  background: var(--bg-hover); color: var(--text-primary); font-size: 14px;
-  transition: background 150ms ease;
-}
-@media (hover: hover) {
-  .besluit-actions button:hover { background: var(--bg-active, rgba(0,0,0,0.08)); }
-}
 
 .besluit-head { margin-bottom: 20px; }
-.besluit-head__tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.besluit-head__tags { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .besluit-head h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; color: var(--text-primary); }
 [data-look="fris"] .besluit-head h1 { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1.05; }
 .besluit-head__cta { margin-top: 14px; }
