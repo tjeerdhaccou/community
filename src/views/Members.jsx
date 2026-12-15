@@ -380,19 +380,21 @@ function InviteModal({ projectName, project, inviteApi, onClose }) {
           </button>
         </div>
 
-        <div className="tag-filter" style={{ padding: '12px 24px 20px', marginBottom: 0 }}>
-          <button
-            className={`tag-filter__pill ${tab === 'personal' ? 'tag-filter__pill--active' : ''}`}
-            onClick={() => setTab('personal')}
-          >
-            Persoonlijk
-          </button>
-          <button
-            className={`tag-filter__pill ${tab === 'link' ? 'tag-filter__pill--active' : ''}`}
-            onClick={() => setTab('link')}
-          >
-            Open link
-          </button>
+        <div className="invite-modal__tabs">
+          <div className="seg-tabs">
+            <button
+              className={`seg-tab ${tab === 'personal' ? 'seg-tab--active' : ''}`}
+              onClick={() => setTab('personal')}
+            >
+              Persoonlijk
+            </button>
+            <button
+              className={`seg-tab ${tab === 'link' ? 'seg-tab--active' : ''}`}
+              onClick={() => setTab('link')}
+            >
+              Open link
+            </button>
+          </div>
         </div>
 
         {tab === 'personal' ? (

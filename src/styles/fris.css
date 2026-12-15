@@ -530,7 +530,7 @@
 
 /* ── Lijsten als rijen ─────────────────────────────────────────────────────── */
 
-[data-look="fris"] :is(.updates-list, .events-feed__group, .members-list) { gap: 0; }
+[data-look="fris"] :is(.updates-list, .events-feed__group, .members-list, .org-admin-list) { gap: 0; }
 [data-look="fris"] .events-feed { gap: 8px; }
 [data-look="fris"] :is(.event-card, .update-card, .member-row) {
   background: transparent;
@@ -832,7 +832,7 @@
 [data-look="fris"] :is(
   .dash-card, .dash-intake-alert, .feed-card, .update-card, .post-card, .event-card,
   .member-row, .pro-update-card, .agenda-item, .decision-item, .action-item,
-  .file-row, .doc-archive-item, .doc-row, .adviseur-card, .roadmap-phase
+  .file-row, .doc-archive-item, .doc-row, .adviseur-card, .roadmap-phase, .org-admin-row
 ) {
   background: transparent;
   box-shadow: none;
@@ -842,7 +842,8 @@
 [data-look="fris"] :is(
   .dash-card, .dash-intake-alert, .feed-card, .update-card, .post-card, .event-card,
   .member-row, .pro-update-card, .agenda-item, .decision-item, .action-item,
-  .file-row, .doc-archive-item, .doc-row, .adviseur-card, .fris-week__row
+  .file-row, .doc-archive-item, .doc-row, .adviseur-card, .fris-week__row,
+  .org-admin-row--clickable
 ):hover {
   background: var(--fris-fill);
   border-radius: 0;
@@ -850,6 +851,9 @@
   box-shadow: none;
   transform: none;
 }
+/* Admin rows sit in a flat panel: they reach out by their own padding, so the
+   text starts on the edge of the panel and the hover background has room. */
+[data-look="fris"] .org-admin-row { margin: 0 -12px; padding: 12px; }
 /* Een update-kaart met foto: de foto niet afgerond, het hover-vlak zit al op de
    binnenste rij */
 [data-look="fris"] .update-card:hover { background: transparent; }
@@ -872,7 +876,7 @@
 /* Panelen: vlak, geen schaduw of ronde kaart */
 [data-look="fris"] :is(
   .profile-section, .settings-section, .member-welcome, .profile-progress, .dash-stepper,
-  .members-pending-banner, .dash-guest-banner, .ledenwerving-card, .ledenwerving-url-bar
+  .members-pending-banner, .dash-guest-banner, .ledenwerving-card
 ) {
   background: transparent;
   box-shadow: none;
@@ -888,7 +892,7 @@
 [data-look="fris"] :is(
   .proposal-card, .docs-maptile, .docs-folder, .request-card, .docs-grid__card,
   .member-card, .project-card, .org-project-card, .org-actions__item,
-  .platform-admin__org-card, .join-card__route, .cl-card,
+  .platform-admin__org-card, .join-card__route, .cl-card, .group-card,
   .proposal-attachment, .besluit-figure, .besluit-count, .besluit-objections li, .besluit-respond
 ) {
   background: var(--bg-surface);
@@ -899,7 +903,8 @@
 }
 [data-look="fris"] :is(
   .proposal-card, .request-card, .docs-grid__card, .member-card, .project-card,
-  .org-project-card, .org-actions__item, .platform-admin__org-card, .join-card__route
+  .org-project-card, .org-actions__item, .platform-admin__org-card, .join-card__route,
+  .group-card
 ) {
   border-radius: var(--radius-xl);
 }

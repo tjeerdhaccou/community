@@ -80,16 +80,16 @@ export default function Ledenwerving({ embedded = false }) {
         </div>
       </div>
 
-      {/* Tab pills */}
-      <div className="tag-filter">
+      <div className="seg-tabs">
         <button
-          className={`tag-filter__pill ${tab === 'responses' ? 'tag-filter__pill--active' : ''}`}
+          className={`seg-tab ${tab === 'responses' ? 'seg-tab--active' : ''}`}
           onClick={() => setTab('responses')}
         >
-          Aanmeldingen {pending.length > 0 && <span className="tag-filter__count">{pending.length}</span>}
+          Aanmeldingen
+          {pending.length > 0 && <span className="seg-tab__count">{pending.length}</span>}
         </button>
         <button
-          className={`tag-filter__pill ${tab === 'form' ? 'tag-filter__pill--active' : ''}`}
+          className={`seg-tab ${tab === 'form' ? 'seg-tab--active' : ''}`}
           onClick={() => setTab('form')}
         >
           Aanmeldformulier
@@ -98,26 +98,12 @@ export default function Ledenwerving({ embedded = false }) {
 
       {tab === 'responses' && (
         <div className="ledenwerving-responses">
-          {/* Quick link */}
-          {intakeEnabled && (
-            <div className="ledenwerving-url-bar">
-              <span className="ledenwerving-url-bar__label">
-                <i className="fa-solid fa-link" /> Deel deze link:
-              </span>
-              <input type="text" readOnly value={intakeUrl} className="ledenwerving-url-bar__input" />
-              <button
-                className="btn-secondary btn-sm"
-                onClick={() => navigator.clipboard.writeText(intakeUrl)}
-              >
-                <i className="fa-solid fa-copy" /> Kopieer
-              </button>
-            </div>
-          )}
+          {intakeEnabled && <IntakeUrlField id="intake-url-share" url={intakeUrl} />}
 
           {!intakeEnabled && (
-            <div className="ledenwerving-empty">
+            <div className="empty-inline">
               <i className="fa-solid fa-clipboard-list" />
-              <h3>Aanmeldformulier is niet actief</h3>
+              <p>Aanmeldformulier is niet actief</p>
               <button className="btn-primary" onClick={() => setTab('form')}>
                 <i className="fa-solid fa-gear" /> Formulier instellen
               </button>
@@ -125,9 +111,9 @@ export default function Ledenwerving({ embedded = false }) {
           )}
 
           {intakeEnabled && responses.length === 0 && (
-            <div className="ledenwerving-empty">
+            <div className="empty-inline">
               <i className="fa-solid fa-envelope-open" />
-              <h3>Nog geen aanmeldingen</h3>
+              <p>Nog geen aanmeldingen</p>
             </div>
           )}
 
@@ -183,17 +169,7 @@ export default function Ledenwerving({ embedded = false }) {
               <span>Aanmeldformulier actief</span>
             </label>
 
-            {intakeEnabled && (
-              <div className="ledenwerving-url-bar" style={{ marginTop: 16 }}>
-                <input type="text" readOnly value={intakeUrl} className="ledenwerving-url-bar__input" />
-                <button
-                  className="btn-secondary btn-sm"
-                  onClick={() => navigator.clipboard.writeText(intakeUrl)}
-                >
-                  <i className="fa-solid fa-copy" /> Kopieer
-                </button>
-              </div>
-            )}
+            {intakeEnabled && <IntakeUrlField id="intake-url-form" url={intakeUrl} />}
           </div>
 
           <div className="ledenwerving-card">
@@ -206,7 +182,7 @@ export default function Ledenwerving({ embedded = false }) {
                   <button type="button" className="btn-secondary btn-sm" onClick={() => coverRef.current?.click()} disabled={uploadingCover}>
                     {uploadingCover ? 'Uploaden...' : 'Wijzigen'}
                   </button>
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => { setCoverUrl(''); setCoverPreview('') }} style={{ color: 'var(--accent-red)' }}>
+                  <button type="button" className="btn-danger btn-sm" onClick={() => { setCoverUrl(''); setCoverPreview('') }}>
                     Verwijderen
                   </button>
                 </div>
@@ -226,24 +202,25 @@ export default function Ledenwerving({ embedded = false }) {
                 setCropSrc(URL.createObjectURL(file))
                 e.target.value = ''
               }}
-              style={{ display: 'none' }}
+              hidden
             />
           </div>
 
           <div className="ledenwerving-card">
-            <h3>Introductietekst</h3>
-            <p className="form-hint">Dit bericht verschijnt boven het formulier.</p>
-            <textarea
-              value={intakeIntro}
-              onChange={e => setIntakeIntro(e.target.value)}
-              rows={3}
-              placeholder="Welkomstbericht dat boven het formulier verschijnt..."
-            />
+            <div className="form-group">
+              <label htmlFor="intake-intro">Introductietekst</label>
+              <textarea
+                id="intake-intro"
+                value={intakeIntro}
+                onChange={e => setIntakeIntro(e.target.value)}
+                rows={3}
+                placeholder="Welkomstbericht dat boven het formulier verschijnt..."
+              />
+            </div>
           </div>
 
           <div className="ledenwerving-card">
             <h3>Vragen</h3>
-            <p className="form-hint">Stel de vragen in die geïnteresseerden moeten beantwoorden.</p>
             <IntakeQuestionEditor
               questions={questions}
               onAdd={addQuestion}
@@ -278,6 +255,25 @@ export default function Ledenwerving({ embedded = false }) {
           onReject={async () => { await updateStatus(selectedResponse.id, 'rejected') }}
         />
       )}
+    </div>
+  )
+}
+
+// Read-only link to the public intake form, with a copy button next to it.
+function IntakeUrlField({ id, url }) {
+  return (
+    <div className="form-group">
+      <label htmlFor={id}>Link naar het aanmeldformulier</label>
+      <div className="ledenwerving-url-bar">
+        <input id={id} type="text" readOnly value={url} />
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={() => navigator.clipboard.writeText(url)}
+        >
+          <i className="fa-solid fa-copy" /> Kopieer
+        </button>
+      </div>
     </div>
   )
 }

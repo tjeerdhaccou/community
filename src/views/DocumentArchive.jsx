@@ -164,7 +164,7 @@ function UploadModal({ onSave, onClose }) {
                 <i className="fa-solid fa-cloud-arrow-up" /> Bestand kiezen
               </button>
             )}
-            <input ref={fileRef} type="file" onChange={e => setFile(e.target.files?.[0] || null)} style={{ display: 'none' }} />
+            <input ref={fileRef} type="file" onChange={e => setFile(e.target.files?.[0] || null)} hidden />
           </div>
           <div className="modal-actions">
             <button type="button" className="btn-secondary" onClick={onClose}>Annuleren</button>

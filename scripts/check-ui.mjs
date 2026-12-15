@@ -52,6 +52,14 @@ const RETIRED_CLASSES = [
   ['grp-tabs', '.seg-tabs'],
   ['chat-tabs__count', '.seg-tab__count'],
   ['confirm-dialog', 'ConfirmModal'],
+  ['tag-filter__count', '.seg-tab__count on a tab, .my-docs__count for an action'],
+  ['wg-card', '.group-card'],
+  ['pb-text-color-btn', '.pb-choice__btn'],
+  ['pb-text-size-btn', '.pb-choice__btn'],
+  ['pb-columns-btn', '.pb-choice__btn'],
+  ['page-builder__empty', '.empty-inline'],
+  ['member-dossier__file', '.doc-row'],
+  ['org-admin-row__role', '.feed-card__tag'],
 ]
 
 const RULES = [

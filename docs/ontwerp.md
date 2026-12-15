@@ -35,6 +35,8 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Formulierveld | `.form-group` met `label` en het veld. Elk veld heeft een label; een los `<input>` zonder `.form-group` krijgt niet de opmaak van de rest. | `ProposalModal.jsx`, `DossierRequests` in `MemberProfile.jsx` |
 | Venster om iets te maken of te bewerken | `.modal-card` met `.modal-header` en `.modal-close` | `PostModal.jsx` |
 | Geopende kaart (bericht, event, verzoek) | Een venster met bovenin `.modal-detail-actions` en de titel als kop in de inhoud | `PostDetail.jsx`, `MyDocuments.jsx` |
+| Rij voor een document of een verzoek | `.doc-row` met `__icon`, `__info`, `__title`, `__meta` en `__actions`; icoonacties op de rij met `.doc-row__btn` | `DocRow.jsx`, `MemberProfile.jsx` |
+| Een kleur die uit de gegevens komt (kleurkeuze, projectkleur) | Geef de kleur door als eigen eigenschap (`--swatch`) en laat de klasse hem gebruiken; zie `swatchStyle()` in `PageBuilder/constants.js`. Voor een label: `tagStyle()`. | `PageBuilder/index.jsx` |
 | Kaart of rij in een lijst | Een bestaande kaartklasse; een nieuwe voeg je toe aan de gedeelde regels voor rijen en tegels in `src/styles/fris.css`. Geen vaste hoogte, geen gekleurde zijrand. | `fris.css` |
 
 ## Tekst
@@ -74,7 +76,8 @@ Vervang je een eigen variant door een bouwsteen, zet de oude klasse dan in `RETI
 ## Wat nog niet gelijk is
 
 Bekend en nog te doen; maak het niet erger en ruim het op als je er toch bent.
-- De beheerschermen (ledendossier, groepen, organisatie, platformbeheer) hebben nog eigen labels en knoppen.
+- Verwijderen zonder bevestiging: een bestand of verzoek in het ledendossier, een lid uit een groep halen, een omslagfoto, en een sectie, kaart of afbeelding in de paginabouwer.
+- `NewProjectCard.jsx` heeft nog losse opmaak; het kan de klassen van de projectkaart (`.org-edit__*`) gebruiken.
 - Het kruisje in een formuliervenster (`.modal-close`) is kleiner dan de ronde knoppen op een geopende kaart.
 - Lege staten gebruiken naast `.empty-inline` nog een paar eigen klassen (`.feed-empty`, `.chat-convs__empty`, `.event-tab-empty`).
 - De kopjes boven een groep hebben per scherm een eigen klassenaam met dezelfde stijl.

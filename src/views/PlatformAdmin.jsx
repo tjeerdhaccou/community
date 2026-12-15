@@ -5,13 +5,18 @@ import { useAuth } from '../contexts/AuthContext'
 import { openSubdomainInNewTab } from '../lib/subdomain'
 import { signOut } from '../lib/auth'
 
-const STATUS_COLORS = {
-  active: { bg: 'rgba(59,210,105,0.14)', color: '#27A854' },
-  trial: { bg: 'rgba(244,180,0,0.14)', color: '#B8870A' },
-  paused: { bg: 'rgba(231,76,60,0.14)', color: '#C0392B' },
+// Status of an organisation as a label: Dutch name and tag colour.
+const STATUS_TAGS = {
+  active: { label: 'Actief', kleur: 'green' },
+  trial: { label: 'Proef', kleur: 'yellow' },
+  paused: { label: 'Gepauzeerd', kleur: 'red' },
 }
 
 const TIER_LABELS = { free: 'Free', pro: 'Pro', enterprise: 'Enterprise' }
+
+function tagKleur(kleur) {
+  return { background: `var(--tag-${kleur}-bg)`, color: `var(--tag-${kleur}-text)` }
+}
 
 export default function PlatformAdmin() {
   const { isPlatformAdmin, profile } = useAuth()
@@ -122,7 +127,7 @@ export default function PlatformAdmin() {
     return (
       <div className="error-boundary">
         <div className="error-boundary__card">
-          <i className="fa-solid fa-lock error-boundary__icon" style={{ color: 'var(--accent-red)' }} />
+          <i className="fa-solid fa-lock error-boundary__icon platform-admin__lock" />
           <h2>Geen toegang</h2>
           <p>Je hebt geen platformbeheerdersrechten.</p>
         </div>
@@ -132,20 +137,17 @@ export default function PlatformAdmin() {
 
   return (
     <div className="platform-admin">
-      <div className="platform-admin__header">
-        <div>
-          <h1 style={{ fontSize: 28, fontWeight: 700 }}>
-            <i className="fa-solid fa-shield-halved" style={{ marginRight: 12, color: 'var(--accent-primary)' }} />
-            BUUUR.NL Platform
-          </h1>
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button className="btn-primary" onClick={() => setShowCreate(!showCreate)}>
-            <i className="fa-solid fa-plus" /> Nieuwe organisatie
-          </button>
-          <button className="btn-secondary" onClick={handleSignOut} title={profile?.email ? `Uitloggen (${profile.email})` : 'Uitloggen'}>
-            <i className="fa-solid fa-right-from-bracket" /> Uitloggen
-          </button>
+      <div className="view-header">
+        <div className="view-header__row">
+          <h1>Platformbeheer</h1>
+          <div className="view-header__tools">
+            <button className="btn-primary" onClick={() => setShowCreate(!showCreate)}>
+              <i className="fa-solid fa-plus" /> Nieuwe organisatie
+            </button>
+            <button className="btn-secondary" onClick={handleSignOut} title={profile?.email ? `Uitloggen (${profile.email})` : 'Uitloggen'}>
+              <i className="fa-solid fa-right-from-bracket" /> Uitloggen
+            </button>
+          </div>
         </div>
       </div>
 
@@ -172,7 +174,7 @@ export default function PlatformAdmin() {
       {/* Create org form */}
       {showCreate && (
         <form className="platform-admin__create" onSubmit={handleCreate}>
-          <h3>Nieuwe organisatie aanmaken</h3>
+          <h3>Nieuwe organisatie</h3>
           <div className="platform-admin__create-grid">
             <div className="form-group">
               <label>Naam *</label>
@@ -180,9 +182,9 @@ export default function PlatformAdmin() {
             </div>
             <div className="form-group">
               <label>Webadres *</label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div className="platform-admin__slug">
                 <input type="text" value={newSlug} onChange={e => setNewSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))} placeholder="commoncity" required />
-                <span style={{ fontSize: 12, color: 'var(--text-tertiary)', whiteSpace: 'nowrap' }}>.buuur.nl</span>
+                <span className="platform-admin__slug-suffix">.buuur.nl</span>
               </div>
             </div>
             <div className="form-group">
@@ -191,8 +193,8 @@ export default function PlatformAdmin() {
               <span className="form-hint">Moet een bestaand account zijn. Laat leeg om later toe te voegen.</span>
             </div>
           </div>
-          {createError && <p className="form-error" role="alert" style={{ marginTop: 8 }}>{createError}</p>}
-          <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          {createError && <p className="form-error" role="alert">{createError}</p>}
+          <div className="platform-admin__create-actions">
             <button type="button" className="btn-secondary" onClick={() => setShowCreate(false)}>Annuleren</button>
             <button type="submit" className="btn-primary" disabled={creating || !newName.trim() || !newSlug.trim()}>
               {creating ? 'Aanmaken...' : 'Organisatie aanmaken'}
@@ -207,42 +209,41 @@ export default function PlatformAdmin() {
       ) : (
         <div className="platform-admin__orgs">
           {orgs.map(org => {
-            const statusStyle = STATUS_COLORS[org.status] || STATUS_COLORS.active
+            const status = STATUS_TAGS[org.status || 'active']
+            const isActive = org.status === 'active'
             return (
               <div key={org.id} className="platform-admin__org-card">
                 <div className="platform-admin__org-header">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div className="platform-admin__org-id">
                     {org.logo_url ? (
-                      <img src={org.logo_url} alt={org.name} style={{ width: 40, height: 40, borderRadius: 'var(--radius-sm)', objectFit: 'cover' }} />
+                      <img src={org.logo_url} alt={org.name} className="platform-admin__org-logo" />
                     ) : (
-                      <div style={{ width: 40, height: 40, borderRadius: 'var(--radius-sm)', background: 'var(--accent-primary)', color: 'var(--accent-on-fill, #fff)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 700 }}>
+                      <div className="platform-admin__org-logo platform-admin__org-logo--letter">
                         {(org.name || 'O')[0]}
                       </div>
                     )}
-                    <div>
-                      <h3 style={{ fontSize: 16, fontWeight: 600, margin: 0 }}>{org.name}</h3>
-                      <span style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>{org.slug}.buuur.nl</span>
+                    <div className="platform-admin__org-naming">
+                      <h3 className="platform-admin__org-name">{org.name}</h3>
+                      <span className="platform-admin__org-url">{org.slug}.buuur.nl</span>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', padding: '3px 8px', borderRadius: 'var(--radius-xs)', background: statusStyle.bg, color: statusStyle.color }}>
-                      {org.status || 'active'}
+                  <div className="platform-admin__org-tags">
+                    <span className="feed-card__tag" style={tagKleur(status?.kleur || 'green')}>
+                      {status?.label || org.status}
                     </span>
-                    <span style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', padding: '3px 8px', borderRadius: 'var(--radius-xs)', background: 'rgba(74,144,217,0.14)', color: 'var(--tag-blue-text, #3A7BC8)' }}>
+                    <span className="feed-card__tag" style={tagKleur('blue')}>
                       {TIER_LABELS[org.tier] || 'Free'}
                     </span>
                   </div>
                 </div>
 
                 <div className="platform-admin__org-stats">
-                  <div><i className="fa-solid fa-diagram-project" style={{ color: 'var(--accent-primary)', marginRight: 6 }} /><strong>{org.project_count}</strong> projecten</div>
-                  <div><i className="fa-solid fa-users" style={{ color: 'var(--accent-green)', marginRight: 6 }} /><strong>{org.member_count}</strong> leden</div>
+                  <div><i className="fa-solid fa-diagram-project" /><strong>{org.project_count}</strong> projecten</div>
+                  <div><i className="fa-solid fa-users" /><strong>{org.member_count}</strong> leden</div>
                   {org.admins?.length > 0 && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <i className="fa-solid fa-user-shield" style={{ color: 'var(--accent-purple)', marginRight: 4 }} />
-                      {org.admins.map((a, i) => (
-                        <span key={i} style={{ fontSize: 13 }}>{a?.full_name}{i < org.admins.length - 1 ? ', ' : ''}</span>
-                      ))}
+                    <div>
+                      <i className="fa-solid fa-user-shield" />
+                      {org.admins.map(a => a?.full_name).join(', ')}
                     </div>
                   )}
                 </div>
@@ -252,12 +253,11 @@ export default function PlatformAdmin() {
                     <i className="fa-solid fa-arrow-up-right-from-square" /> Dashboard
                   </button>
                   <button
-                    className="btn-secondary btn-sm"
+                    className={`${isActive ? 'btn-danger' : 'btn-primary'} btn-sm`}
                     onClick={() => toggleStatus(org.id, org.status)}
-                    style={{ color: org.status === 'active' ? 'var(--accent-red)' : 'var(--accent-green)' }}
                   >
-                    <i className={`fa-solid ${org.status === 'active' ? 'fa-pause' : 'fa-play'}`} />
-                    {org.status === 'active' ? 'Pauzeren' : 'Activeren'}
+                    <i className={`fa-solid ${isActive ? 'fa-pause' : 'fa-play'}`} />
+                    {isActive ? 'Pauzeren' : 'Activeren'}
                   </button>
                 </div>
               </div>

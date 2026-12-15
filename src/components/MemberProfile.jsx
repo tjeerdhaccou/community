@@ -131,7 +131,7 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
         </button>
 
         {loading ? (
-          <div className="loading-inline" style={{ padding: '48px 0' }}><p>Laden...</p></div>
+          <div className="loading-inline"><p>Laden...</p></div>
         ) : profile ? (
           <div className="member-profile member-profile--v2">
             {/* Header: photo, name, role and the quick actions, centred */}
@@ -302,7 +302,7 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
                         })()}>
                           {ROLES.filter(r => r !== 'guest' && r !== role && (r !== 'admin' || canAssignAdminRole)).map(r => (
                             <button key={r} onClick={() => handleRoleChange(r)}>
-                              <span className="member-profile__role-dot" style={{ background: `var(--tag-brand-text, ${ROLE_COLORS[r]})` }} />
+                              <span className="member-profile__role-dot" style={{ background: tagStyle(ROLE_COLORS[r]).color }} />
                               {ROLE_LABELS[r]}
                             </button>
                           ))}
@@ -341,7 +341,7 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
             )}
           </div>
         ) : (
-          <p style={{ padding: '32px', textAlign: 'center' }}>Profiel niet gevonden</p>
+          <div className="empty-inline"><i className="fa-solid fa-circle-question" /><p>Profiel niet gevonden</p></div>
         )}
       </div>
 
@@ -510,7 +510,7 @@ function MemberDossier({ profileId, projectId }) {
     system: 'fa-solid fa-gear',
   }
 
-  if (loading) return <div className="loading-inline" style={{ padding: '24px 0' }}><p>Dossier laden...</p></div>
+  if (loading) return <div className="loading-inline"><p>Laden...</p></div>
 
   return (
     <div className="member-dossier">
@@ -547,31 +547,40 @@ function MemberDossier({ profileId, projectId }) {
         ) : (
           <div className="member-dossier__files">
             {files.map(f => (
-              <div key={f.id} className="member-dossier__file">
-                <div className="member-dossier__file-icon" style={{ color: fileIconColor(f.file_type) }}>
+              <div key={f.id} className="doc-row">
+                <div className="doc-row__icon" style={{ color: fileIconColor(f.file_type) }}>
                   <i className={fileIcon(f.file_type)} />
                 </div>
-                <div className="member-dossier__file-info">
-                  <span className="member-dossier__file-name">{f.title || f.file_name}</span>
-                  <span className="member-dossier__file-meta">
-                    {formatFileSize(f.file_size)} · {new Date(f.created_at).toLocaleDateString('nl-NL')}
-                    {f.is_visible_to_member && <span className="member-dossier__visible-badge"> · Zichtbaar voor lid</span>}
-                    {(isSensitiveCategory(f.category) || f.uploaded_by === f.profile_id) && <span> · Alleen voor beoordelaars</span>}
-                    {isSensitiveCategory(f.category) && f.expires_at && <span> · Wordt verwijderd op {formatDateNl(f.expires_at)}</span>}
-                  </span>
+                <div className="doc-row__info">
+                  <span className="doc-row__title">{f.title || f.file_name}</span>
+                  <div className="doc-row__meta">
+                    <span>{formatFileSize(f.file_size)}</span>
+                    <span>{new Date(f.created_at).toLocaleDateString('nl-NL')}</span>
+                    {f.is_visible_to_member && <span>Zichtbaar voor lid</span>}
+                    {(isSensitiveCategory(f.category) || f.uploaded_by === f.profile_id) && <span>Alleen voor beoordelaars</span>}
+                    {isSensitiveCategory(f.category) && f.expires_at && <span>Wordt verwijderd op {formatDateNl(f.expires_at)}</span>}
+                  </div>
                 </div>
-                <div className="member-dossier__file-actions">
+                <div className="doc-row__actions">
                   <button
-                    className="btn-icon-sm"
+                    type="button"
+                    className="doc-row__btn"
                     onClick={() => handleToggleVisibility(f.id, f.is_visible_to_member)}
                     title={f.is_visible_to_member ? 'Verberg voor lid' : 'Toon aan lid'}
+                    aria-label={f.is_visible_to_member ? 'Verberg voor lid' : 'Toon aan lid'}
                   >
                     <i className={`fa-solid ${f.is_visible_to_member ? 'fa-eye' : 'fa-eye-slash'}`} />
                   </button>
-                  <button className="btn-icon-sm" onClick={() => handleOpenFile(f)} title={isSensitiveCategory(f.category) ? 'Bekijken' : 'Downloaden'}>
+                  <button
+                    type="button"
+                    className="doc-row__btn"
+                    onClick={() => handleOpenFile(f)}
+                    title={isSensitiveCategory(f.category) ? 'Bekijken' : 'Downloaden'}
+                    aria-label={isSensitiveCategory(f.category) ? 'Bekijken' : 'Downloaden'}
+                  >
                     <i className={`fa-solid ${isSensitiveCategory(f.category) ? 'fa-eye' : 'fa-download'}`} />
                   </button>
-                  <button className="btn-icon-sm" onClick={() => handleDeleteFile(f.id)} title="Verwijderen">
+                  <button type="button" className="doc-row__btn doc-row__btn--danger" onClick={() => handleDeleteFile(f.id)} title="Verwijderen" aria-label="Verwijderen">
                     <i className="fa-solid fa-trash" />
                   </button>
                 </div>
@@ -641,12 +650,14 @@ function MemberDossier({ profileId, projectId }) {
   )
 }
 
+// Status labels use the shared tag colours, as in Mijn dossier.
 const REQUEST_STATUS_CONFIG = {
-  pending: { label: 'Wacht op lid', color: 'var(--accent-orange, #F5A623)', bg: 'rgba(245, 166, 35, 0.12)' },
-  submitted: { label: 'Ingediend', color: 'var(--accent-blue, #4A90D9)', bg: 'rgba(var(--accent-blue-rgb), 0.12)' },
-  approved: { label: 'Goedgekeurd', color: 'var(--accent-green, #3BD269)', bg: 'rgba(59, 210, 105, 0.12)' },
-  rejected: { label: 'Afgekeurd', color: 'var(--accent-red, #E53E3E)', bg: 'rgba(229, 62, 62, 0.12)' },
+  pending: { label: 'Wacht op lid', background: 'var(--tag-orange-bg)', color: 'var(--tag-orange-text)' },
+  submitted: { label: 'Ingediend', background: 'var(--tag-blue-bg)', color: 'var(--tag-blue-text)' },
+  approved: { label: 'Goedgekeurd', background: 'var(--tag-green-bg)', color: 'var(--tag-green-text)' },
+  rejected: { label: 'Afgekeurd', background: 'var(--tag-red-bg)', color: 'var(--tag-red-text)' },
 }
+const NEUTRAL_TAG = { background: 'var(--bg-hover)', color: 'var(--text-secondary)' }
 
 const REQUEST_TYPE_OPTIONS = [
   { value: 'upload_request', label: 'Upload gevraagd' },
@@ -801,129 +812,129 @@ function DossierRequests({ profileId, projectId }) {
       ) : requests.length === 0 ? (
         <p className="member-dossier__empty">Geen documentverzoeken</p>
       ) : (
-        <div>
+        <div className="member-dossier__files">
           {requests.map(req => {
             const sc = REQUEST_STATUS_CONFIG[req.status]
             const isReviewing = reviewingId === req.id
+            const overdue = req.deadline && new Date(req.deadline) < new Date() && req.status === 'pending'
             return (
-              <div key={req.id} className="admin-request-row">
-                <div className="admin-request-row__info">
-                  <div className="admin-request-row__title">{req.title}</div>
-                  <div className="admin-request-row__meta">
-                    <span>{CATEGORY_OPTIONS.find(c => c.value === req.category)?.label || req.category}</span>
+              <div key={req.id} className="doc-row admin-request-row">
+                <div className="doc-row__info">
+                  <span className="doc-row__title">{req.title}</span>
+                  <div className="doc-row__meta">
+                    <span className="feed-card__tag" style={{ background: sc.background, color: sc.color }}>{sc.label}</span>
+                    <span className="feed-card__tag" style={NEUTRAL_TAG}>{CATEGORY_OPTIONS.find(c => c.value === req.category)?.label || req.category}</span>
                     <span>{new Date(req.created_at).toLocaleDateString('nl-NL')}</span>
                     {req.deadline && (
-                      <span style={{ color: new Date(req.deadline) < new Date() && req.status === 'pending' ? 'var(--accent-red)' : undefined }}>
+                      <span className={overdue ? 'admin-request-row__overdue' : undefined}>
                         Deadline: {new Date(req.deadline).toLocaleDateString('nl-NL')}
                       </span>
                     )}
                   </div>
                   {req.review_note && (
-                    <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-secondary)', marginTop: 2 }}>
-                      Notitie: {req.review_note}
-                    </div>
+                    <p className="admin-request-row__note">Notitie: {req.review_note}</p>
                   )}
-
-                  {/* Identiteitscontrole: uitkomst vastleggen, geen bestand */}
+                  {/* Identity check: the outcome is recorded, there is no file */}
                   {req.type === 'identity_check' && req.status === 'approved' && (
-                    <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    <p className="admin-request-row__note">
                       Gecontroleerd op {formatDateNl(req.identity_checked_on)} door {req.reviewer?.full_name || 'een beoordelaar'}: {identityDocumentLabel(req.identity_document_type).toLowerCase()}, geldig tot {formatDateNl(req.identity_valid_until)}.
-                    </div>
+                    </p>
                   )}
-                  {req.type === 'identity_check' && req.status === 'pending' && (
-                    <div style={{ marginTop: 8 }}>
-                      {isReviewing ? (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                          <div className="doc-request-form__row">
-                            <select value={idForm.documentType} onChange={e => setIdForm(f => ({ ...f, documentType: e.target.value }))} aria-label="Soort document">
+                </div>
+
+                <div className="doc-row__actions">
+                  <button type="button" className="doc-row__btn doc-row__btn--danger" onClick={() => deleteRequest(req.id)} title="Verwijderen" aria-label="Verwijderen">
+                    <i className="fa-solid fa-trash" />
+                  </button>
+                </div>
+
+                {req.type === 'identity_check' && req.status === 'pending' && (
+                  <div className="admin-request-row__review">
+                    {isReviewing ? (
+                      <>
+                        <div className="doc-request-form__row">
+                          <div className="form-group">
+                            <label htmlFor={`idcheck-type-${req.id}`}>Soort document</label>
+                            <select id={`idcheck-type-${req.id}`} value={idForm.documentType} onChange={e => setIdForm(f => ({ ...f, documentType: e.target.value }))}>
                               {IDENTITY_DOCUMENT_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                             </select>
-                            <label style={{ fontSize: 'var(--fs-12)', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              Geldig tot
-                              <input type="date" value={idForm.validUntil} onChange={e => setIdForm(f => ({ ...f, validUntil: e.target.value }))} />
-                            </label>
-                            <label style={{ fontSize: 'var(--fs-12)', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                              Gecontroleerd op
-                              <input type="date" value={idForm.checkedOn} max={new Date().toISOString().slice(0, 10)} onChange={e => setIdForm(f => ({ ...f, checkedOn: e.target.value }))} />
-                            </label>
                           </div>
-                          <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)', margin: 0 }}>
-                            Leg geen BSN of documentnummer vast en bewaar geen kopie of schermafbeelding.
-                          </p>
-                          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-                            <button className="btn-primary btn-sm" onClick={() => handleIdentityCheck(req.id, true)}>
-                              <i className="fa-solid fa-check" /> Controle vastleggen
-                            </button>
-                            <button className="btn-secondary btn-sm" onClick={() => handleIdentityCheck(req.id, false)} style={{ color: 'var(--accent-red)' }}>
-                              <i className="fa-solid fa-times" /> Niet akkoord
-                            </button>
-                            <button className="btn-icon-sm" onClick={() => setReviewingId(null)} aria-label="Annuleren">
-                              <i className="fa-solid fa-times" />
-                            </button>
+                          <div className="form-group">
+                            <label htmlFor={`idcheck-valid-${req.id}`}>Geldig tot</label>
+                            <input id={`idcheck-valid-${req.id}`} type="date" value={idForm.validUntil} onChange={e => setIdForm(f => ({ ...f, validUntil: e.target.value }))} />
+                          </div>
+                          <div className="form-group">
+                            <label htmlFor={`idcheck-on-${req.id}`}>Gecontroleerd op</label>
+                            <input id={`idcheck-on-${req.id}`} type="date" value={idForm.checkedOn} max={new Date().toISOString().slice(0, 10)} onChange={e => setIdForm(f => ({ ...f, checkedOn: e.target.value }))} />
                           </div>
                         </div>
-                      ) : (
-                        <button className="btn-primary btn-sm" onClick={() => setReviewingId(req.id)}>
+                        <p className="doc-request-form__hint">
+                          Leg geen BSN of documentnummer vast en bewaar geen kopie of schermafbeelding.
+                        </p>
+                        <div className="admin-request-row__buttons">
+                          <button type="button" className="btn-secondary btn-sm" onClick={() => setReviewingId(null)}>Annuleren</button>
+                          <button type="button" className="btn-secondary btn-sm" onClick={() => handleIdentityCheck(req.id, false)}>
+                            <i className="fa-solid fa-xmark" /> Niet akkoord
+                          </button>
+                          <button type="button" className="btn-primary btn-sm" onClick={() => handleIdentityCheck(req.id, true)}>
+                            <i className="fa-solid fa-check" /> Controle vastleggen
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="admin-request-row__buttons">
+                        <button type="button" className="btn-primary btn-sm" onClick={() => setReviewingId(req.id)}>
                           <i className="fa-solid fa-id-card" /> Uitkomst vastleggen
                         </button>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </div>
+                )}
 
-                  {/* Review controls for submitted requests */}
-                  {req.status === 'submitted' && (
-                    <div style={{ marginTop: 8 }}>
-                      {!req.response_file && req.response_file_id && (
-                        <p style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)', margin: '0 0 8px' }}>
-                          Het lid heeft een bestand ingediend. Alleen beoordelaars van dit project kunnen het inzien.
-                        </p>
-                      )}
-                      {req.response_file && (
-                        <button
-                          className="btn-secondary btn-sm"
-                          onClick={() => handleOpenResponse(req.response_file)}
-                          style={{ marginRight: 8 }}
-                        >
-                          <i className={`fa-solid ${isSensitiveCategory(req.response_file.category) ? 'fa-eye' : 'fa-download'}`} /> {req.response_file.file_name}
-                        </button>
-                      )}
+                {/* Review controls for submitted requests */}
+                {req.status === 'submitted' && (
+                  <div className="admin-request-row__review">
+                    {!req.response_file && req.response_file_id && (
+                      <p className="doc-request-form__hint">
+                        Het lid heeft een bestand ingediend. Alleen beoordelaars van dit project kunnen het inzien.
+                      </p>
+                    )}
+                    {req.response_file && (
+                      <button type="button" className="btn-secondary btn-sm admin-request-row__file" onClick={() => handleOpenResponse(req.response_file)}>
+                        <i className={`fa-solid ${isSensitiveCategory(req.response_file.category) ? 'fa-eye' : 'fa-download'}`} />
+                        <span>{req.response_file.file_name}</span>
+                      </button>
+                    )}
+                    {isReviewing && (
+                      <div className="form-group">
+                        <label htmlFor={`review-note-${req.id}`}>Notitie (optioneel)</label>
+                        <input
+                          id={`review-note-${req.id}`}
+                          type="text"
+                          value={reviewNote}
+                          onChange={e => setReviewNote(e.target.value)}
+                        />
+                      </div>
+                    )}
+                    <div className="admin-request-row__buttons">
                       {isReviewing ? (
-                        <div style={{ display: 'flex', gap: 8, marginTop: 8, alignItems: 'center' }}>
-                          <input
-                            type="text"
-                            placeholder="Notitie (optioneel)"
-                            value={reviewNote}
-                            onChange={e => setReviewNote(e.target.value)}
-                            style={{ flex: 1, fontSize: 'var(--type-caption)' }}
-                          />
-                          <button className="btn-primary btn-sm" onClick={() => handleReview(req.id, true)}>
+                        <>
+                          <button type="button" className="btn-secondary btn-sm" onClick={() => { setReviewingId(null); setReviewNote('') }}>Annuleren</button>
+                          <button type="button" className="btn-secondary btn-sm" onClick={() => handleReview(req.id, false)}>
+                            <i className="fa-solid fa-xmark" /> Afkeuren
+                          </button>
+                          <button type="button" className="btn-primary btn-sm" onClick={() => handleReview(req.id, true)}>
                             <i className="fa-solid fa-check" /> Goedkeuren
                           </button>
-                          <button className="btn-secondary btn-sm" onClick={() => handleReview(req.id, false)} style={{ color: 'var(--accent-red)' }}>
-                            <i className="fa-solid fa-times" /> Afkeuren
-                          </button>
-                          <button className="btn-icon-sm" onClick={() => { setReviewingId(null); setReviewNote('') }}>
-                            <i className="fa-solid fa-times" />
-                          </button>
-                        </div>
+                        </>
                       ) : (
-                        <button className="btn-primary btn-sm" onClick={() => setReviewingId(req.id)} style={{ marginTop: 4 }}>
+                        <button type="button" className="btn-primary btn-sm" onClick={() => setReviewingId(req.id)}>
                           <i className="fa-solid fa-magnifying-glass" /> Beoordelen
                         </button>
                       )}
                     </div>
-                  )}
-                </div>
-
-                <span className="admin-request-row__status" style={{ background: sc.bg, color: sc.color }}>
-                  {sc.label}
-                </span>
-
-                <div className="admin-request-row__actions">
-                  <button className="btn-icon-sm" onClick={() => deleteRequest(req.id)} title="Verwijderen" style={{ color: 'var(--accent-red)' }}>
-                    <i className="fa-solid fa-trash" />
-                  </button>
-                </div>
+                  </div>
+                )}
               </div>
             )
           })}
@@ -975,44 +986,43 @@ function DossierRemovalRequests({ profileId, onFileRemoved }) {
   return (
     <div className="member-dossier__section">
       <div className="member-dossier__section-header">
-        <h4><i className="fa-solid fa-trash-can" style={{ color: 'var(--accent-orange)' }} /> Verwijderingsverzoeken ({pending.length})</h4>
+        <h4>Verwijderingsverzoeken <span className="my-docs__count">{pending.length}</span></h4>
       </div>
-      <div className="member-dossier__removal-list">
+      <div className="member-dossier__files">
         {pending.map(req => (
-          <div key={req.id} className="member-dossier__removal-row">
-            <div className="member-dossier__removal-info">
-              <div className="member-dossier__removal-file">
-                <i className="fa-solid fa-file" />
-                <span>{req.member_file?.title || req.member_file?.file_name || 'Bestand niet meer beschikbaar'}</span>
-              </div>
-              {req.reason && (
-                <div className="member-dossier__removal-reason">
-                  <strong>Reden:</strong> {req.reason}
-                </div>
-              )}
-              <div className="member-dossier__removal-meta">
-                Aangevraagd door {req.requester?.full_name || 'onbekend'} · {new Date(req.created_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}
-              </div>
+          <div key={req.id} className="doc-row admin-request-row">
+            <div className="doc-row__icon">
+              <i className="fa-solid fa-file" />
             </div>
-            <div className="member-dossier__removal-actions">
-              <button
-                type="button"
-                className="btn-danger btn-sm"
-                onClick={() => handleApprove(req)}
-                disabled={busy === req.id || !req.member_file_id}
-                title={!req.member_file_id ? 'Bestand is al verwijderd' : 'Goedkeuren en bestand verwijderen'}
-              >
-                <i className={`fa-solid ${busy === req.id ? 'fa-spinner fa-spin' : 'fa-check'}`} />
-                Goedkeuren
-              </button>
-              <button
-                type="button"
-                className="btn-secondary btn-sm"
-                onClick={() => setRejectTarget(req)}
-                disabled={busy === req.id}
-              >
-                <i className="fa-solid fa-xmark" /> Afwijzen
-              </button>
+            <div className="doc-row__info">
+              <span className="doc-row__title">{req.member_file?.title || req.member_file?.file_name || 'Bestand niet meer beschikbaar'}</span>
+              <div className="doc-row__meta">
+                <span>Aangevraagd door {req.requester?.full_name || 'onbekend'}</span>
+                <span>{new Date(req.created_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+              </div>
+              {req.reason && <p className="admin-request-row__note">Reden: {req.reason}</p>}
+            </div>
+            <div className="admin-request-row__review">
+              <div className="admin-request-row__buttons">
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={() => setRejectTarget(req)}
+                  disabled={busy === req.id}
+                >
+                  <i className="fa-solid fa-xmark" /> Afwijzen
+                </button>
+                <button
+                  type="button"
+                  className="btn-danger btn-sm"
+                  onClick={() => handleApprove(req)}
+                  disabled={busy === req.id || !req.member_file_id}
+                  title={!req.member_file_id ? 'Bestand is al verwijderd' : 'Goedkeuren en bestand verwijderen'}
+                >
+                  <i className={`fa-solid ${busy === req.id ? 'fa-spinner fa-spin' : 'fa-check'}`} />
+                  Goedkeuren
+                </button>
+              </div>
             </div>
           </div>
         ))}
