@@ -43,10 +43,10 @@ export default function ProjectDashboardCard({ project, onSaved, isLight = false
             </div>
           </div>
           <div className="org-project-card__actions" onClick={e => e.stopPropagation()}>
-            <button className="org-project-card__action-btn" onClick={() => setEditing(!editing)} title="Instellingen">
+            <button className="org-project-card__action-btn" onClick={() => setEditing(!editing)} title="Instellingen" aria-label="Instellingen">
               <i className="fa-solid fa-gear" />
             </button>
-            <button className="org-project-card__action-btn" onClick={() => navigateToSubdomain(getProjectBaseUrl({ ...project, id: project.project_id }))} title="Naar project">
+            <button className="org-project-card__action-btn" onClick={() => navigateToSubdomain(getProjectBaseUrl({ ...project, id: project.project_id }))} title="Naar project" aria-label="Naar project">
               <i className="fa-solid fa-arrow-right" />
             </button>
           </div>
@@ -72,10 +72,10 @@ export default function ProjectDashboardCard({ project, onSaved, isLight = false
             </div>
           )}
           <div className="org-project-card__stats">
-            <Stat icon="fa-solid fa-users" color="var(--accent-primary)" value={project.member_count} trend={project.new_members_week} label="Leden" />
-            <Stat icon="fa-solid fa-bullhorn" color="var(--accent-yellow)" value={project.update_count} trend={project.new_updates_week} label="Nieuws" />
-            <Stat icon="fa-solid fa-comments" color="var(--accent-green)" value={project.post_count} trend={project.new_posts_week} label="Berichten" />
-            <Stat icon="fa-solid fa-helmet-safety" color="var(--accent-orange)" value={project.advisor_count} label="Adviseurs" />
+            <Stat icon="fa-solid fa-users" value={project.member_count} trend={project.new_members_week} label="Leden" />
+            <Stat icon="fa-solid fa-bullhorn" value={project.update_count} trend={project.new_updates_week} label="Nieuws" />
+            <Stat icon="fa-solid fa-comments" value={project.post_count} trend={project.new_posts_week} label="Berichten" />
+            <Stat icon="fa-solid fa-helmet-safety" value={project.advisor_count} label="Adviseurs" />
           </div>
         </div>
       </div>
@@ -92,10 +92,10 @@ export default function ProjectDashboardCard({ project, onSaved, isLight = false
   )
 }
 
-function Stat({ icon, color, value, trend, label }) {
+function Stat({ icon, value, trend, label }) {
   return (
     <div className="org-project-card__stat">
-      <i className={icon} style={{ color }} />
+      <i className={icon} />
       <span className="org-project-card__stat-value">{value || 0}</span>
       {trend > 0 && <span className="org-project-card__stat-trend">+{trend}</span>}
       <span className="org-project-card__stat-label">{label}</span>
@@ -318,7 +318,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
     <form className="org-project-card__edit" onSubmit={handleSave}>
       {/* Project info */}
       <div className="org-edit__section">
-        <h4 className="org-edit__title"><i className="fa-solid fa-circle-info" style={{ color: 'var(--accent-primary)' }} /> Project informatie</h4>
+        <h4 className="org-edit__title"><i className="fa-solid fa-circle-info" /> Project informatie</h4>
         <div className="org-edit__grid">
           <div className="form-group">
             <label>Naam</label>
@@ -328,11 +328,11 @@ function ProjectEditForm({ project, onClose, onSaved }) {
             <label>Locatie</label>
             <input type="text" value={location} onChange={e => setLocation(e.target.value)} placeholder="Stad, buurt" />
           </div>
-          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+          <div className="form-group org-edit__full">
             <label>Slogan</label>
             <input type="text" value={tagline} onChange={e => setTagline(e.target.value)} placeholder="Korte omschrijving" />
           </div>
-          <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+          <div className="form-group org-edit__full">
             <label>Beschrijving</label>
             <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="Uitgebreide beschrijving" />
           </div>
@@ -341,10 +341,8 @@ function ProjectEditForm({ project, onClose, onSaved }) {
 
       {/* Features (modules) */}
       <div className="org-edit__section">
-        <h4 className="org-edit__title"><i className="fa-solid fa-toggle-on" style={{ color: 'var(--accent-primary)' }} /> Modules</h4>
-        <p className="form-hint" style={{ marginBottom: 12 }}>
-          Bepaal welke onderdelen voor dit project zichtbaar zijn. Dashboard en Instellingen staan altijd aan.
-        </p>
+        <h4 className="org-edit__title"><i className="fa-solid fa-toggle-on" /> Modules</h4>
+        <p className="form-hint">Dashboard en Instellingen staan altijd aan.</p>
         <div className="modules-grid">
           {[
             { key: 'updates', label: 'Projectnieuws', icon: 'fa-solid fa-bullhorn' },
@@ -374,7 +372,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
 
       {/* Afbeeldingen */}
       <div className="org-edit__section">
-        <h4 className="org-edit__title"><i className="fa-solid fa-image" style={{ color: 'var(--accent-purple)' }} /> Afbeeldingen</h4>
+        <h4 className="org-edit__title"><i className="fa-solid fa-image" /> Afbeeldingen</h4>
         <div className="org-edit__grid">
           <div className="form-group">
             <label>Project logo</label>
@@ -391,13 +389,13 @@ function ProjectEditForm({ project, onClose, onSaved }) {
                   {uploadingLogo ? 'Uploaden...' : logoPreview ? 'Wijzigen' : 'Logo kiezen'}
                 </button>
                 {logoPreview && (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => { setLogoUrl(''); setLogoPreview('') }} style={{ color: 'var(--accent-red)' }}>
+                  <button type="button" className="btn-danger btn-sm" onClick={() => { setLogoUrl(''); setLogoPreview('') }}>
                     Verwijderen
                   </button>
                 )}
               </div>
             </div>
-            <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} style={{ display: 'none' }} />
+            <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} hidden />
           </div>
           <div className="form-group">
             <label>Cover afbeelding</label>
@@ -414,27 +412,27 @@ function ProjectEditForm({ project, onClose, onSaved }) {
                   {uploadingCover ? 'Uploaden...' : coverPreview ? 'Wijzigen' : 'Cover kiezen'}
                 </button>
                 {coverPreview && (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => { setCoverImageUrl(''); setCoverPreview('') }} style={{ color: 'var(--accent-red)' }}>
+                  <button type="button" className="btn-danger btn-sm" onClick={() => { setCoverImageUrl(''); setCoverPreview('') }}>
                     Verwijderen
                   </button>
                 )}
               </div>
             </div>
-            <input ref={coverRef} type="file" accept="image/*" onChange={handleCoverSelect} style={{ display: 'none' }} />
+            <input ref={coverRef} type="file" accept="image/*" onChange={handleCoverSelect} hidden />
           </div>
         </div>
       </div>
 
       {/* Intake */}
       <div className="org-edit__section">
-        <h4 className="org-edit__title"><i className="fa-solid fa-clipboard-list" style={{ color: 'var(--accent-orange)' }} /> Aanmeldformulier</h4>
+        <h4 className="org-edit__title"><i className="fa-solid fa-clipboard-list" /> Aanmeldformulier</h4>
         <label className="intake-toggle">
           <input type="checkbox" checked={intakeEnabled} onChange={e => setIntakeEnabled(e.target.checked)} />
           <span>Aanmeldformulier actief</span>
         </label>
         {intakeEnabled && (
-          <div className="org-edit__grid" style={{ marginTop: 16 }}>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+          <div className="org-edit__grid">
+            <div className="form-group org-edit__full">
               <label>Link naar extern formulier</label>
               <div className="intake-url-row">
                 <input type="text" readOnly value={intakeUrl} className="intake-url-input" />
@@ -443,11 +441,11 @@ function ProjectEditForm({ project, onClose, onSaved }) {
                 </button>
               </div>
             </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+            <div className="form-group org-edit__full">
               <label>Introductietekst</label>
               <textarea value={intakeIntro} onChange={e => setIntakeIntro(e.target.value)} rows={2} placeholder="Welkomstbericht boven het formulier..." />
             </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+            <div className="form-group org-edit__full">
               <label>Vragen</label>
               <IntakeQuestionEditor
                 questions={questions}
@@ -463,20 +461,17 @@ function ProjectEditForm({ project, onClose, onSaved }) {
 
       {/* Publieke pagina */}
       <div className="org-edit__section">
-        <h4 className="org-edit__title"><i className="fa-solid fa-globe" style={{ color: 'var(--accent-green)' }} /> Publieke projectpagina</h4>
-        <p className="form-hint" style={{ marginBottom: 12 }}>
-          Een openbare pagina voor omwonenden en geïnteresseerden.
-        </p>
+        <h4 className="org-edit__title"><i className="fa-solid fa-globe" /> Publieke projectpagina</h4>
         <label className="intake-toggle">
           <input type="checkbox" checked={isPublic} onChange={e => setIsPublic(e.target.checked)} />
           <span>Publieke pagina actief</span>
         </label>
         {isPublic && (
-          <div className="org-edit__grid" style={{ marginTop: 16 }}>
+          <div className="org-edit__grid">
             <div className="form-group">
               <label>Webadres</label>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 'var(--type-text)', color: 'var(--text-tertiary)', whiteSpace: 'nowrap' }}>/project/</span>
+              <div className="org-edit__row">
+                <span className="org-edit__prefix">/project/</span>
                 <input
                   type="text"
                   value={slug}
@@ -484,6 +479,9 @@ function ProjectEditForm({ project, onClose, onSaved }) {
                   placeholder="vlinderhaven"
                 />
               </div>
+              {slug && (
+                <span className="form-hint">{getPublicSiteUrl({ ...project, slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-') })}</span>
+              )}
             </div>
             <div className="form-group">
               <label>Contact e-mail (publiek)</label>
@@ -494,7 +492,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
                 placeholder="info@project.nl"
               />
             </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+            <div className="form-group org-edit__full">
               <label>Publieke beschrijving</label>
               <textarea
                 value={publicDescription}
@@ -504,99 +502,92 @@ function ProjectEditForm({ project, onClose, onSaved }) {
               />
               <span className="form-hint">Laat leeg om de standaard projectbeschrijving te gebruiken.</span>
             </div>
-            {slug && (
-              <p style={{ gridColumn: '1 / -1', fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)' }}>
-                <i className="fa-solid fa-link" style={{ marginRight: 6 }} />
-                Pagina zichtbaar op: <strong>{getPublicSiteUrl({ ...project, slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-') })}</strong>
-              </p>
-            )}
           </div>
         )}
       </div>
 
       {/* Team beheer */}
       <div className="org-edit__section">
-        <h4 className="org-edit__title"><i className="fa-solid fa-user-shield" style={{ color: 'var(--accent-purple)' }} /> Projectbeheerders</h4>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
+        <h4 className="org-edit__title"><i className="fa-solid fa-user-shield" /> Projectbeheerders</h4>
+        <div className="org-edit__members">
           {teamMembers.map(m => (
-            <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', background: 'var(--bg-hover)', borderRadius: 'var(--radius-sm)' }}>
+            <div key={m.id} className="org-edit__member">
               {m.profile?.avatar_url ? (
-                <img src={m.profile.avatar_url} alt={m.profile.full_name} style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }} />
+                <img src={m.profile.avatar_url} alt="" className="org-edit__member-avatar" />
               ) : (
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--bg-active)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--type-caption)', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                <div className="org-edit__member-avatar org-edit__member-avatar--placeholder">
                   {(m.profile?.full_name || '?')[0]}
                 </div>
               )}
-              <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 'var(--type-text)', fontWeight: 600 }}>{m.profile?.full_name}</div>
-                {m.profile?.email && <div style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)' }}>{m.profile.email}</div>}
+              <div className="org-edit__member-info">
+                <span className="org-edit__member-name">{m.profile?.full_name}</span>
+                {m.profile?.email && <span className="org-edit__member-email">{m.profile.email}</span>}
               </div>
-              <select
-                value={m.role}
-                onChange={e => handleRoleChange(m.id, e.target.value)}
-                style={{ fontSize: 'var(--type-caption)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)', background: 'var(--bg-surface)' }}
-              >
-                <option value="admin">Beheerder</option>
-                <option value="moderator">Moderator</option>
-                <option value="member">Lid</option>
-              </select>
+              <div className="form-group">
+                <select
+                  value={m.role}
+                  onChange={e => handleRoleChange(m.id, e.target.value)}
+                  aria-label={`Rol van ${m.profile?.full_name || 'dit lid'}`}
+                >
+                  <option value="admin">Beheerder</option>
+                  <option value="moderator">Moderator</option>
+                  <option value="member">Lid</option>
+                </select>
+              </div>
             </div>
           ))}
           {teamMembers.length === 0 && !teamLoading && (
-            <p style={{ fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)' }}>Geen beheerders gevonden</p>
+            <p className="form-hint">Nog geen beheerders</p>
           )}
         </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <input
-            type="email"
-            value={addEmail}
-            onChange={e => setAddEmail(e.target.value)}
-            placeholder="E-mailadres van de nieuwe beheerder"
-            style={{ flex: 1, fontSize: 'var(--type-caption)', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
-            onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddAdmin())}
-          />
-          <button type="button" className="btn-primary btn-sm" onClick={handleAddAdmin} disabled={addingMember || !addEmail.trim()}>
-            {addingMember ? 'Toevoegen...' : 'Toevoegen'}
-          </button>
+        <div className="form-group">
+          <label htmlFor={`add-admin-${project.project_id}`}>Beheerder toevoegen</label>
+          <div className="org-edit__row">
+            <input
+              id={`add-admin-${project.project_id}`}
+              type="email"
+              value={addEmail}
+              onChange={e => setAddEmail(e.target.value)}
+              placeholder="E-mailadres"
+              onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), handleAddAdmin())}
+            />
+            <button type="button" className="btn-secondary btn-sm" onClick={handleAddAdmin} disabled={addingMember || !addEmail.trim()}>
+              {addingMember ? 'Toevoegen...' : 'Toevoegen'}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Danger zone */}
-      <div
-        className="org-edit__section"
-        style={{
-          marginTop: 24,
-          padding: 16,
-          borderRadius: 'var(--radius-md)',
-          background: 'rgba(220, 38, 38, 0.06)',
-        }}
-      >
-        <h4 style={{ margin: 0, marginBottom: 8, color: 'var(--accent-red)', fontSize: 'var(--type-text)' }}>
-          <i className="fa-solid fa-triangle-exclamation" /> Gevarenzone
-        </h4>
-        <p style={{ margin: 0, marginBottom: 12, fontSize: 'var(--type-caption)', color: 'var(--text-secondary)' }}>
-          Verwijdert dit project en alle bijbehorende data (posts, updates, events, leden, comments).
-          Deze actie kan niet ongedaan gemaakt worden. Typ <strong>{project.project_name}</strong> ter bevestiging.
+      {/* Delete: typing the project name is the confirmation */}
+      <div className="org-edit__section">
+        <h4 className="org-edit__title">Project verwijderen</h4>
+        <p className="form-hint">
+          Alle berichten, nieuws, events en leden van dit project gaan mee weg. Dit kan niet ongedaan worden gemaakt.
         </p>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <input
-            type="text"
-            value={deleteConfirm}
-            onChange={e => setDeleteConfirm(e.target.value)}
-            placeholder={project.project_name}
-            style={{ flex: 1, fontSize: 'var(--type-caption)', padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-default)' }}
-          />
-          <button
-            type="button"
-            className="btn-danger"
-            onClick={handleDelete}
-            disabled={deleting || deleteConfirm.trim() !== project.project_name}
-          >
-            {deleting ? 'Verwijderen...' : 'Verwijder project'}
-          </button>
+        <div className="form-group">
+          <label htmlFor={`delete-confirm-${project.project_id}`}>
+            Typ <strong>{project.project_name}</strong> om te bevestigen
+          </label>
+          <div className="org-edit__row">
+            <input
+              id={`delete-confirm-${project.project_id}`}
+              type="text"
+              value={deleteConfirm}
+              onChange={e => setDeleteConfirm(e.target.value)}
+              placeholder={project.project_name}
+            />
+            <button
+              type="button"
+              className="btn-danger"
+              onClick={handleDelete}
+              disabled={deleting || deleteConfirm.trim() !== project.project_name}
+            >
+              {deleting ? 'Verwijderen...' : 'Verwijder project'}
+            </button>
+          </div>
         </div>
         {deleteError && (
-          <p className="form-error" role="alert" style={{ marginTop: 8 }}>{deleteError}</p>
+          <p className="form-error" role="alert">{deleteError}</p>
         )}
       </div>
 

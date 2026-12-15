@@ -5058,12 +5058,34 @@ select.input {
   box-shadow: var(--shadow-sm);
 }
 
+/* Quiet caption heading, same as .besluiten-feed__label. */
 .settings-section h2 {
-  font-size: var(--type-title);
-  font-weight: var(--weight-bold);
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-default);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--text-tertiary);
+  margin: 0 0 12px;
+}
+/* The one line under a section heading. */
+.settings-section > .form-hint {
+  margin: 0 0 16px;
+}
+/* A section below the form keeps the distance the form gives its own sections. */
+.settings-section--after-form {
+  margin-top: 32px;
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.settings-status {
+  margin: 12px 0 0;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--accent-green);
+}
+.settings-section > .settings-actions + .form-error {
+  margin-top: 12px;
 }
 
 /* Content block editor in settings */
@@ -5489,10 +5511,17 @@ select.input {
 .color-input input[type="color"] {
   width: 40px;
   height: 40px;
+  flex: none;
   border: none;
   border-radius: 8px;
+  background: none;
   cursor: pointer;
   padding: 0;
+}
+.color-input input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  max-width: 180px;
 }
 
 .color-hex {
@@ -7344,7 +7373,7 @@ select.input {
 .org-stats-strip__icon {
   font-size: 22px;
   margin-bottom: 10px;
-  opacity: 0.85;
+  color: var(--text-tertiary);
 }
 .org-stats-strip__value {
   font-size: 36px;
@@ -7368,15 +7397,12 @@ select.input {
   gap: 4px;
 }
 
-/* Section title */
+/* Section title: quiet caption heading, same as .besluiten-feed__label */
 .org-section-title {
-  font-size: var(--type-title);
-  font-weight: var(--weight-bold);
-  color: var(--text-primary);
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--text-tertiary);
+  margin: 0 0 12px;
 }
 
 /* Action items */
@@ -7407,8 +7433,8 @@ select.input {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md, 10px);
-  background: rgba(240, 144, 32, 0.12);
-  color: var(--accent-orange);
+  background: var(--tag-orange-bg);
+  color: var(--tag-orange-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7548,7 +7574,6 @@ select.input {
   gap: 4px;
 }
 .org-project-card__location i {
-  color: var(--accent-red, #E74C3C);
   font-size: var(--fs-11);
 }
 .org-project-card__tagline {
@@ -7635,6 +7660,7 @@ select.input {
 }
 .org-project-card__stat i {
   font-size: 16px;
+  color: var(--text-tertiary);
 }
 .org-project-card__stat-value {
   font-size: var(--type-title);
@@ -7674,10 +7700,82 @@ select.input {
   gap: 8px;
   margin-bottom: 4px;
 }
+.org-edit__section > .form-hint {
+  margin: 0;
+}
 .org-edit__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px 16px;
+}
+.org-edit__full {
+  grid-column: 1 / -1;
+}
+/* A field with something beside it: a prefix, or the button that acts on it. */
+.org-edit__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.org-edit__row input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.org-edit__row button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.org-edit__prefix {
+  font-size: var(--type-text);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+/* Project admins: one row per person with the role beside the name. */
+.org-edit__members {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.org-edit__member {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.org-edit__member-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.org-edit__member-avatar--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-active);
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+}
+.org-edit__member-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.org-edit__member-name {
+  font-size: var(--type-text);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+.org-edit__member-email {
+  font-size: var(--type-caption);
+  color: var(--text-tertiary);
+  overflow-wrap: anywhere;
+}
+.org-edit__member .form-group {
+  flex: none;
 }
 .org-edit__footer {
   display: flex;
@@ -9287,14 +9385,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   accent-color: var(--accent-primary);
 }
 
-.intake-url-box { margin-bottom: var(--space-4); }
-.intake-url-box label {
-  display: block;
-  font-size: var(--type-control);
-  font-weight: var(--weight-semibold);
-  color: var(--text-secondary);
-  margin-bottom: var(--space-2);
-}
 .intake-url-row {
   display: flex;
   gap: var(--space-2);
