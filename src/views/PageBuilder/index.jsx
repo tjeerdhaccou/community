@@ -6,7 +6,7 @@ import { useToast } from '../../components/Toast'
 import { useConfirm } from '../../components/ConfirmDialog'
 import { getPublicSiteUrl } from '../../lib/subdomain'
 import { loadFonts } from '../../lib/fonts'
-import { SECTION_TYPES, FONT_THEMES, COLOR_THEMES, getThemeSwatches, tempId, withSectionDefaults } from './constants'
+import { SECTION_TYPES, FONT_THEMES, COLOR_THEMES, getThemeSwatches, swatchStyle, tempId, withSectionDefaults } from './constants'
 import SectionEditor from './SectionEditor'
 import AddSectionButton from './AddSectionButton'
 
@@ -380,40 +380,40 @@ export default function PageBuilder() {
     <div className="page-builder">
       {/* Header */}
       <div className="view-header">
-        <div>
-          <h1><i className="fa-solid fa-wand-magic-sparkles" style={{ marginRight: 10, color: 'var(--accent-primary)' }} />Paginabouwer</h1>
-        </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <label className="pb-toggle" title={isPublic ? 'Pagina is zichtbaar voor bezoekers' : 'Pagina is niet zichtbaar'}>
-            <input
-              type="checkbox"
-              checked={isPublic}
-              onChange={async (e) => {
-                const newValue = e.target.checked
-                setIsPublic(newValue)
-                const { error } = await supabase.from('projects').update({ is_public: newValue }).eq('id', project.id)
-                if (error) {
-                  setIsPublic(!newValue)
-                  toast.error('Kon status niet wijzigen')
-                } else {
-                  toast.success(newValue ? 'Pagina gepubliceerd' : 'Pagina op concept gezet')
-                }
-              }}
-            />
-            <span className="pb-toggle__slider" />
-            <span className="pb-toggle__label">{isPublic ? 'Gepubliceerd' : 'Concept'}</span>
-          </label>
-          {publicUrl && (
-            <button type="button" className="btn-secondary" onClick={openPreview} disabled={publishing || conceptSaving} title="Bekijk concept zonder te publiceren">
-              <i className="fa-solid fa-eye" /> Voorbeeld
-            </button>
-          )}
+        <div className="view-header__row">
+          <h1>Paginabouwer</h1>
+          <div className="view-header__tools">
+            <label className="pb-toggle" title={isPublic ? 'Pagina is zichtbaar voor bezoekers' : 'Pagina is niet zichtbaar'}>
+              <input
+                type="checkbox"
+                checked={isPublic}
+                onChange={async (e) => {
+                  const newValue = e.target.checked
+                  setIsPublic(newValue)
+                  const { error } = await supabase.from('projects').update({ is_public: newValue }).eq('id', project.id)
+                  if (error) {
+                    setIsPublic(!newValue)
+                    toast.error('Kon status niet wijzigen')
+                  } else {
+                    toast.success(newValue ? 'Pagina gepubliceerd' : 'Pagina op concept gezet')
+                  }
+                }}
+              />
+              <span className="pb-toggle__slider" />
+              <span className="pb-toggle__label">{isPublic ? 'Gepubliceerd' : 'Concept'}</span>
+            </label>
+            {publicUrl && (
+              <button type="button" className="btn-secondary" onClick={openPreview} disabled={publishing || conceptSaving} title="Bekijk concept zonder te publiceren">
+                <i className="fa-solid fa-eye" /> Voorbeeld
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Publish bar — dirty state */}
       {isDirty && (
-        <div className="pb-publish-bar pb-publish-bar--dirty">
+        <div className="pb-publish-bar">
           <div className="pb-publish-bar__msg">
             <i className="fa-solid fa-circle-dot" />
             Niet-opgeslagen wijzigingen
@@ -434,7 +434,7 @@ export default function PageBuilder() {
 
       {/* Publish bar — concept saved but not live */}
       {!isDirty && isConceptSaved && (
-        <div className="pb-publish-bar pb-publish-bar--concept">
+        <div className="pb-publish-bar pb-publish-bar--saved">
           <div className="pb-publish-bar__msg">
             <i className="fa-solid fa-circle-check" />
             Concept opgeslagen, nog niet zichtbaar voor bezoekers
@@ -451,8 +451,8 @@ export default function PageBuilder() {
       )}
 
       {/* Color theme picker */}
-      <div className="pb-theme-section">
-        <div className="pb-theme-section__label">Kleurenthema</div>
+      <div className="form-group pb-theme-section">
+        <label>Kleurenthema</label>
         <div className="pb-color-theme-picker">
           {colorTheme === 'custom' && (
             <button
@@ -465,7 +465,7 @@ export default function PageBuilder() {
                   <span
                     key={k}
                     className="pb-color-theme-chip__dot"
-                    style={{ background: project?.custom_colors?.[k] || '#ccc' }} /* allow-hex: swatch van het gekozen palet */
+                    style={swatchStyle(project?.custom_colors?.[k] || '#ccc')} /* allow-hex: swatch van het gekozen palet */
                   />
                 ))}
               </div>
@@ -483,7 +483,7 @@ export default function PageBuilder() {
               >
                 <div className="pb-color-theme-chip__swatches">
                   {previewColors.map(([k, color]) => (
-                    <span key={k} className="pb-color-theme-chip__dot" style={{ background: color }} />
+                    <span key={k} className="pb-color-theme-chip__dot" style={swatchStyle(color)} />
                   ))}
                 </div>
                 <span className="pb-color-theme-chip__name">{theme.label}</span>
@@ -494,8 +494,8 @@ export default function PageBuilder() {
       </div>
 
       {/* Font theme picker */}
-      <div className="pb-font-picker">
-        <label>Typografie thema</label>
+      <div className="form-group pb-font-picker">
+        <label>Lettertype</label>
         <div className="pb-font-picker__options">
           {FONT_THEMES.map(ft => (
             <button
@@ -504,7 +504,7 @@ export default function PageBuilder() {
               className={`pb-font-chip ${fontTheme === ft.value ? 'pb-font-chip--active' : ''}`}
               onClick={() => { setFontTheme(ft.value); setIsDirty(true) }}
             >
-              <span className="pb-font-chip__label" style={{ fontFamily: ft.heading }}>{ft.label}</span>
+              <span className="pb-font-chip__label" style={{ '--pb-font': ft.heading }}>{ft.label}</span>
               <span className="pb-font-chip__preview">{ft.heading} + {ft.body}</span>
             </button>
           ))}
@@ -518,25 +518,26 @@ export default function PageBuilder() {
             <i className="fa-solid fa-panorama" /> Openingsbeeld
           </div>
           <div className="pb-hero-editor__body">
-            <div className="pb-hero-editor__image">
+            <div className="form-group pb-block__media">
+              <label>Afbeelding</label>
               {heroSection.image_url ? (
-                <div className="pb-hero-editor__img-wrap">
-                  <img src={heroSection.image_url} alt="" />
-                  <div className="pb-hero-editor__img-overlay">
-                    <label className="btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                <div className="pb-block__img-container">
+                  <img src={heroSection.image_url} alt="" className="pb-block__img-preview" />
+                  <div className="pb-block__img-actions">
+                    <label className="btn-secondary btn-sm">
                       <i className="fa-solid fa-refresh" /> Vervangen
-                      <input type="file" accept="image/*" onChange={e => handleImageUpload(heroSection.id, e)} style={{ display: 'none' }} />
+                      <input type="file" accept="image/*" onChange={e => handleImageUpload(heroSection.id, e)} hidden />
                     </label>
-                    <button type="button" className="btn-secondary btn-sm" onClick={() => updateSection(heroSection.id, 'image_url', null)}>
+                    <button type="button" className="btn-icon btn-icon--danger" onClick={() => updateSection(heroSection.id, 'image_url', null)} title="Afbeelding verwijderen" aria-label="Afbeelding verwijderen">
                       <i className="fa-solid fa-trash" />
                     </button>
                   </div>
                 </div>
               ) : (
-                <label className="pb-block__img-upload" style={{ minHeight: 160 }}>
+                <label className="pb-block__img-upload">
                   <i className="fa-solid fa-cloud-arrow-up" />
-                  <span>Header afbeelding uploaden</span>
-                  <input type="file" accept="image/*" onChange={e => handleImageUpload(heroSection.id, e)} style={{ display: 'none' }} />
+                  <span>Afbeelding uploaden</span>
+                  <input type="file" accept="image/*" onChange={e => handleImageUpload(heroSection.id, e)} hidden />
                 </label>
               )}
             </div>
@@ -557,7 +558,7 @@ export default function PageBuilder() {
       {/* CTA banner editor */}
       <div className="pb-cta-editor">
         <div className="pb-cta-editor__header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div className="pb-cta-editor__title">
             <i className="fa-solid fa-bullhorn" />
             <span>Actieblok</span>
           </div>
@@ -566,13 +567,13 @@ export default function PageBuilder() {
               <i className="fa-solid fa-plus" /> Toevoegen
             </button>
           ) : (
-            <button type="button" className="btn-icon btn-sm" onClick={() => deleteSection(ctaSection.id)} title="Verwijderen" style={{ color: 'var(--accent-red)' }}>
+            <button type="button" className="btn-icon btn-icon--danger" onClick={() => deleteSection(ctaSection.id)} title="Verwijderen" aria-label="Verwijderen">
               <i className="fa-solid fa-trash" />
             </button>
           )}
         </div>
         {!project?.intake_enabled && !ctaSection && (
-          <p className="form-hint" style={{ padding: '0 16px 12px' }}>Zet eerst het aanmeldformulier aan in Instellingen.</p>
+          <p className="form-hint pb-cta-editor__hint">Zet eerst het aanmeldformulier aan in Instellingen.</p>
         )}
         {ctaSection && (
           <div className="pb-cta-editor__body">
@@ -594,7 +595,7 @@ export default function PageBuilder() {
                 <label>Achtergrond</label>
                 <div className="pb-swatches">
                   {getThemeSwatches(colorTheme).map(({ key, color, label }) => (
-                    <button key={key} type="button" className={`pb-swatch ${(ctaSection.bg_color || null) === (key === 'white' ? null : color) ? 'pb-swatch--active' : ''}`} style={{ background: color }} title={label} onClick={() => updateSection(ctaSection.id, 'bg_color', key === 'white' ? null : color)} />
+                    <button key={key} type="button" className={`pb-swatch ${(ctaSection.bg_color || null) === (key === 'white' ? null : color) ? 'pb-swatch--active' : ''}`} style={swatchStyle(color)} title={label} aria-label={label} onClick={() => updateSection(ctaSection.id, 'bg_color', key === 'white' ? null : color)} />
                   ))}
                 </div>
               </div>
@@ -602,19 +603,18 @@ export default function PageBuilder() {
                 <label>Knopkleur</label>
                 <div className="pb-swatches">
                   {getThemeSwatches(colorTheme).map(({ key, color, label }) => (
-                    <button key={key} type="button" className={`pb-swatch ${(ctaBtnColor || null) === (key === 'white' ? null : color) ? 'pb-swatch--active' : ''}`} style={{ background: color }} title={label} onClick={() => { setCtaBtnColor(key === 'white' ? null : color); setIsDirty(true) }} />
+                    <button key={key} type="button" className={`pb-swatch ${(ctaBtnColor || null) === (key === 'white' ? null : color) ? 'pb-swatch--active' : ''}`} style={swatchStyle(color)} title={label} aria-label={label} onClick={() => { setCtaBtnColor(key === 'white' ? null : color); setIsDirty(true) }} />
                   ))}
                 </div>
               </div>
               <div className="form-group">
                 <label>Tekstkleur</label>
-                <div className="pb-text-color-toggle">
-                  <button type="button" className={`pb-text-color-btn ${(ctaSection.text_color || 'dark') === 'dark' ? 'pb-text-color-btn--active' : ''}`} onClick={() => updateSection(ctaSection.id, 'text_color', 'dark')}>
-                    <span className="pb-text-color-dot" style={{ background: (COLOR_THEMES[colorTheme] || COLOR_THEMES.clean).text }} /> Donker
+                <div className="pb-choice">
+                  <button type="button" className={`pb-choice__btn ${(ctaSection.text_color || 'dark') === 'dark' ? 'pb-choice__btn--active' : ''}`} aria-pressed={(ctaSection.text_color || 'dark') === 'dark'} onClick={() => updateSection(ctaSection.id, 'text_color', 'dark')}>
+                    <span className="pb-choice__dot" style={swatchStyle((COLOR_THEMES[colorTheme] || COLOR_THEMES.clean).text)} /> Donker
                   </button>
-                  <button type="button" className={`pb-text-color-btn ${ctaSection.text_color === 'light' ? 'pb-text-color-btn--active' : ''}`} onClick={() => updateSection(ctaSection.id, 'text_color', 'light')}>
-                    {/* allow-hex: swatch toont letterlijk wit */}
-                    <span className="pb-text-color-dot" style={{ background: '#ffffff', border: '1px solid #ccc' }} /> Licht
+                  <button type="button" className={`pb-choice__btn ${ctaSection.text_color === 'light' ? 'pb-choice__btn--active' : ''}`} aria-pressed={ctaSection.text_color === 'light'} onClick={() => updateSection(ctaSection.id, 'text_color', 'light')}>
+                    <span className="pb-choice__dot pb-choice__dot--light" /> Licht
                   </button>
                 </div>
               </div>
@@ -626,7 +626,7 @@ export default function PageBuilder() {
       {/* Content sections */}
       <div className="page-builder__sections">
         {contentSections.length === 0 && (
-          <div className="page-builder__empty">
+          <div className="empty-inline">
             <i className="fa-solid fa-layer-group" />
             <p>Nog geen secties</p>
           </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { SECTION_TYPES, COLOR_THEMES, getThemeSwatches } from './constants'
+import { SECTION_TYPES, COLOR_THEMES, getThemeSwatches, swatchStyle } from './constants'
 
 /* --- Section Editor --- */
 export default function SectionEditor({ section, index, total, colorTheme, projectMembers, onUpdate, onDelete, onMove, onImageUpload, onCarouselAdd, onCarouselRemove, onCardImageUpload, onConceptSave }) {
@@ -31,57 +31,56 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
 
   return (
     <div className={`pb-block ${collapsed ? 'pb-block--collapsed' : ''}`}>
-      <div className="pb-block__header" onClick={toggleCollapsed} style={{ cursor: 'pointer' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
-          <i className={typeInfo.icon} style={{ color: 'var(--text-tertiary)', flexShrink: 0 }} />
-          {collapsed ? (
-            <span className="pb-block__collapsed-label">
-              <strong>{typeInfo.label}</strong>
-              {section.title && <span className="pb-block__collapsed-title">: {section.title}</span>}
-            </span>
-          ) : (
-            <select
-              value={section.section_type}
-              onChange={e => {
-                e.stopPropagation()
-                const newType = e.target.value
-                onUpdate(section.id, 'section_type', newType)
-                if (newType === 'cards' && (section.images || []).filter(c => c && typeof c === 'object').length === 0) {
-                  onUpdate(section.id, 'images', [{ title: '', body: '' }])
-                }
-              }}
-              onClick={e => e.stopPropagation()}
-              className="pb-block__type-select"
-            >
-              {SECTION_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-            </select>
-          )}
+      <div className="pb-block__header" onClick={toggleCollapsed}>
+        <div className="pb-block__title">
+          <i className={typeInfo.icon} />
+          <span className="pb-block__title-text">
+            <strong>{typeInfo.label}</strong>
+            {section.title && <span className="pb-block__title-sub">: {section.title}</span>}
+          </span>
         </div>
         <div className="pb-block__actions" onClick={e => e.stopPropagation()}>
-          <button type="button" className="btn-icon btn-sm" onClick={() => onMove(index, -1)} disabled={index === 0} title="Omhoog">
+          <button type="button" className="btn-icon" onClick={() => onMove(index, -1)} disabled={index === 0} title="Omhoog" aria-label="Omhoog">
             <i className="fa-solid fa-arrow-up" />
           </button>
-          <button type="button" className="btn-icon btn-sm" onClick={() => onMove(index, 1)} disabled={index === total - 1} title="Omlaag">
+          <button type="button" className="btn-icon" onClick={() => onMove(index, 1)} disabled={index === total - 1} title="Omlaag" aria-label="Omlaag">
             <i className="fa-solid fa-arrow-down" />
           </button>
-          <button type="button" className="btn-icon btn-sm" onClick={handleSave} title="Concept opslaan" disabled={saving}>
-            <i className={saved ? 'fa-solid fa-check' : saving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk'} style={{ color: saved ? 'var(--accent-green, #3BD269)' : undefined }} />
+          <button type="button" className={`btn-icon ${saved ? 'btn-icon--success' : ''}`} onClick={handleSave} title="Concept opslaan" aria-label="Concept opslaan" disabled={saving}>
+            <i className={saved ? 'fa-solid fa-check' : saving ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-floppy-disk'} />
           </button>
-          <button type="button" className="btn-icon btn-sm" onClick={() => onDelete(section.id)} title="Verwijderen" style={{ color: 'var(--accent-red)' }}>
+          <button type="button" className="btn-icon btn-icon--danger" onClick={() => onDelete(section.id)} title="Verwijderen" aria-label="Verwijderen">
             <i className="fa-solid fa-trash" />
           </button>
-          <button type="button" className="btn-icon btn-sm pb-block__toggle" onClick={e => { e.stopPropagation(); toggleCollapsed() }} title={collapsed ? 'Uitklappen' : 'Inklappen'}>
+          <button type="button" className="btn-icon" onClick={e => { e.stopPropagation(); toggleCollapsed() }} title={collapsed ? 'Uitklappen' : 'Inklappen'} aria-label={collapsed ? 'Uitklappen' : 'Inklappen'} aria-expanded={!collapsed}>
             <i className={`fa-solid fa-chevron-${collapsed ? 'down' : 'up'}`} />
           </button>
         </div>
       </div>
 
       {!collapsed && <div className="pb-block__body">
+        <div className="form-group pb-block__type">
+          <label htmlFor={`pb-type-${section.id}`}>Soort sectie</label>
+          <select
+            id={`pb-type-${section.id}`}
+            value={section.section_type}
+            onChange={e => {
+              const newType = e.target.value
+              onUpdate(section.id, 'section_type', newType)
+              if (newType === 'cards' && (section.images || []).filter(c => c && typeof c === 'object').length === 0) {
+                onUpdate(section.id, 'images', [{ title: '', body: '' }])
+              }
+            }}
+          >
+            {SECTION_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+          </select>
+        </div>
+
         {['text-image-left', 'text-image-right', 'text-only', 'footer'].includes(section.section_type) && (
           <div className="pb-block__fields">
             <div className="form-group">
               <label>Titel</label>
-              <input type="text" value={section.title || ''} onChange={e => onUpdate(section.id, 'title', e.target.value)} placeholder="Sectie titel" />
+              <input type="text" value={section.title || ''} onChange={e => onUpdate(section.id, 'title', e.target.value)} placeholder="Titel van de sectie" />
             </div>
             <div className="form-group">
               <label>Tekst</label>
@@ -90,36 +89,41 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
             {section.section_type === 'text-only' && (
               <div className="form-group">
                 <label>Uitlijning</label>
-                <div className="pb-align-options">
+                <div className="pb-choice">
                   {[
-                    { value: 'left', icon: 'fa-solid fa-align-left' },
-                    { value: 'center', icon: 'fa-solid fa-align-center' },
-                    { value: 'right', icon: 'fa-solid fa-align-right' },
-                  ].map(opt => (
-                    <button key={opt.value} type="button" className={`btn-icon btn-sm ${(section.text_align || 'left') === opt.value ? 'pb-align--active' : ''}`} onClick={() => onUpdate(section.id, 'text_align', opt.value)}>
-                      <i className={opt.icon} />
-                    </button>
-                  ))}
+                    { value: 'left', icon: 'fa-solid fa-align-left', label: 'Links' },
+                    { value: 'center', icon: 'fa-solid fa-align-center', label: 'Midden' },
+                    { value: 'right', icon: 'fa-solid fa-align-right', label: 'Rechts' },
+                  ].map(opt => {
+                    const active = (section.text_align || 'left') === opt.value
+                    return (
+                      <button key={opt.value} type="button" className={`pb-choice__btn ${active ? 'pb-choice__btn--active' : ''}`} aria-pressed={active} title={opt.label} aria-label={opt.label} onClick={() => onUpdate(section.id, 'text_align', opt.value)}>
+                        <i className={opt.icon} />
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             )}
             {section.section_type === 'text-only' && (
               <div className="form-group">
                 <label>Tekstgrootte</label>
-                <div className="pb-text-size-toggle">
+                <div className="pb-choice">
                   <button
                     type="button"
-                    className={`pb-text-size-btn ${(section.text_size || 'normal') === 'normal' ? 'pb-text-size-btn--active' : ''}`}
+                    className={`pb-choice__btn ${(section.text_size || 'normal') === 'normal' ? 'pb-choice__btn--active' : ''}`}
+                    aria-pressed={(section.text_size || 'normal') === 'normal'}
                     onClick={() => onUpdate(section.id, 'text_size', 'normal')}
                   >
-                    <span style={{ fontSize: 13 }}>Aa</span> Normaal
+                    <span className="pb-choice__aa">Aa</span> Normaal
                   </button>
                   <button
                     type="button"
-                    className={`pb-text-size-btn ${section.text_size === 'large' ? 'pb-text-size-btn--active' : ''}`}
+                    className={`pb-choice__btn ${section.text_size === 'large' ? 'pb-choice__btn--active' : ''}`}
+                    aria-pressed={section.text_size === 'large'}
                     onClick={() => onUpdate(section.id, 'text_size', 'large')}
                   >
-                    <span style={{ fontSize: 18 }}>Aa</span> Groot
+                    <span className="pb-choice__aa pb-choice__aa--large">Aa</span> Groot
                   </button>
                 </div>
               </div>
@@ -128,17 +132,17 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
         )}
 
         {['text-image-left', 'text-image-right', 'image-full'].includes(section.section_type) && (
-          <div className="pb-block__media">
+          <div className="form-group pb-block__media">
             <label>Afbeelding</label>
             {section.image_url ? (
               <div className="pb-block__img-container">
                 <img src={section.image_url} alt="" className="pb-block__img-preview" />
                 <div className="pb-block__img-actions">
-                  <label className="btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                  <label className="btn-secondary btn-sm">
                     <i className="fa-solid fa-refresh" /> Vervangen
-                    <input type="file" accept="image/*" onChange={e => onImageUpload(section.id, e)} style={{ display: 'none' }} />
+                    <input type="file" accept="image/*" onChange={e => onImageUpload(section.id, e)} hidden />
                   </label>
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => onUpdate(section.id, 'image_url', null)} style={{ color: 'var(--accent-red)' }}>
+                  <button type="button" className="btn-icon btn-icon--danger" onClick={() => onUpdate(section.id, 'image_url', null)} title="Afbeelding verwijderen" aria-label="Afbeelding verwijderen">
                     <i className="fa-solid fa-trash" />
                   </button>
                 </div>
@@ -147,27 +151,27 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
               <label className="pb-block__img-upload">
                 <i className="fa-solid fa-cloud-arrow-up" />
                 <span>Afbeelding uploaden</span>
-                <input type="file" accept="image/*" onChange={e => onImageUpload(section.id, e)} style={{ display: 'none' }} />
+                <input type="file" accept="image/*" onChange={e => onImageUpload(section.id, e)} hidden />
               </label>
             )}
           </div>
         )}
 
         {section.section_type === 'image-carousel' && (
-          <div className="pb-block__carousel-editor">
+          <div className="form-group pb-block__carousel-editor">
             <label>Afbeeldingen ({(section.images || []).length})</label>
             <div className="pb-carousel-grid">
               {(section.images || []).map((url, imgIdx) => (
                 <div key={imgIdx} className="pb-carousel-grid__item">
                   <img src={url} alt="" />
-                  <button type="button" className="pb-carousel-grid__remove" onClick={() => onCarouselRemove(section.id, imgIdx)}>
+                  <button type="button" className="item-remove pb-img-remove" onClick={() => onCarouselRemove(section.id, imgIdx)} aria-label="Afbeelding verwijderen">
                     <i className="fa-solid fa-xmark" />
                   </button>
                 </div>
               ))}
-              <label className="pb-carousel-grid__add">
+              <label className="pb-carousel-grid__add" title="Afbeelding toevoegen">
                 <i className="fa-solid fa-plus" />
-                <input type="file" accept="image/*" onChange={e => onCarouselAdd(section.id, e)} style={{ display: 'none' }} />
+                <input type="file" accept="image/*" onChange={e => onCarouselAdd(section.id, e)} hidden />
               </label>
             </div>
           </div>
@@ -188,15 +192,15 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
         )}
 
         {section.section_type === 'footer' && (
-          <div className="pb-block__auto-info" style={{ paddingBottom: 0 }}>
+          <div className="pb-block__auto-info">
             <i className="fa-solid fa-grip-lines" />
             <p>Slotsectie van de pagina, handig voor contactgegevens, adres of een afsluittekst.</p>
           </div>
         )}
         {section.section_type === 'footer' && (
-          <div className="pb-block__fields" style={{ paddingTop: 0 }}>
+          <div className="pb-block__fields">
             <div className="form-group">
-              <label>Knoptekst <span className="form-hint" style={{ display: 'inline' }}>(optioneel)</span></label>
+              <label>Knoptekst (optioneel)</label>
               <input type="text" value={section.cta_label || ''} onChange={e => onUpdate(section.id, 'cta_label', e.target.value)} placeholder="Bijv. Neem contact op" />
             </div>
             {section.cta_label && (
@@ -211,7 +215,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                     {swatches.map(({ key, color, label }) => (
                       <button key={key} type="button"
                         className={`pb-swatch ${(section.cta_btn_color || null) === (key === 'white' ? null : color) ? 'pb-swatch--active' : ''}`}
-                        style={{ background: color }} title={label}
+                        style={swatchStyle(color)} title={label} aria-label={label}
                         onClick={() => onUpdate(section.id, 'cta_btn_color', key === 'white' ? null : color)}
                       />
                     ))}
@@ -225,11 +229,11 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
         {section.section_type === 'members' && (
           <div className="pb-block__fields">
             <div className="form-group">
-              <label>Sectie titel</label>
+              <label>Titel</label>
               <input type="text" value={section.title || ''} onChange={e => onUpdate(section.id, 'title', e.target.value)} placeholder="Bijv. Ons team" />
             </div>
             <div className="form-group">
-              <label>Intro tekst <span className="form-hint" style={{ display: 'inline' }}>(bijv. aantal leden)</span></label>
+              <label>Introtekst</label>
               <input type="text" value={section.body || ''} onChange={e => onUpdate(section.id, 'body', e.target.value)} placeholder="Bijv. 47 mensen bouwen samen aan dit project" />
             </div>
             <div className="form-group">
@@ -262,7 +266,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                         : <span className="pb-member-chip__initials">{(m.profile?.full_name || '?').charAt(0)}</span>
                       }
                       <span>{m.profile?.full_name || 'Onbekend'}</span>
-                      {isSelected && <i className="fa-solid fa-check" style={{ marginLeft: 'auto', color: 'var(--accent-primary)' }} />}
+                      {isSelected && <i className="fa-solid fa-check pb-member-chip__check" />}
                     </button>
                   )
                 })}
@@ -274,7 +278,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
             {/* Per-member label */}
             {((section.images || []).filter(x => x && typeof x === 'object')).length > 0 && (
               <div className="form-group">
-                <label>Omschrijving per lid <span className="form-hint" style={{ display: 'inline' }}>(optioneel)</span></label>
+                <label>Omschrijving per lid (optioneel)</label>
                 <div className="pb-member-labels">
                   {(section.images || []).filter(x => x && typeof x === 'object').map((m, i) => (
                     <div key={m.profile_id} className="pb-member-label-row">
@@ -287,6 +291,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                         type="text"
                         value={m.label || ''}
                         placeholder="Rol of omschrijving"
+                        aria-label={`Omschrijving van ${m.name}`}
                         onChange={e => {
                           const updated = [...(section.images || []).filter(x => x && typeof x === 'object')]
                           updated[i] = { ...updated[i], label: e.target.value }
@@ -304,7 +309,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
         {section.section_type === 'cards' && (
           <div className="pb-block__fields">
             <div className="form-group">
-              <label>Sectie titel (optioneel)</label>
+              <label>Titel (optioneel)</label>
               <input
                 type="text"
                 value={section.title || ''}
@@ -314,12 +319,13 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
             </div>
             <div className="form-group">
               <label>Aantal kolommen</label>
-              <div className="pb-columns-picker">
+              <div className="pb-choice">
                 {[2, 3, 4].map(n => (
                   <button
                     key={n}
                     type="button"
-                    className={`pb-columns-btn ${(section.card_columns || 3) === n ? 'pb-columns-btn--active' : ''}`}
+                    className={`pb-choice__btn ${(section.card_columns || 3) === n ? 'pb-choice__btn--active' : ''}`}
+                    aria-pressed={(section.card_columns || 3) === n}
                     onClick={() => onUpdate(section.id, 'card_columns', n)}
                   >
                     {n}
@@ -334,8 +340,8 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                     <span>Kaart {i + 1}</span>
                     <button
                       type="button"
-                      className="btn-icon btn-sm"
-                      style={{ color: 'var(--accent-red)' }}
+                      className="item-remove"
+                      aria-label="Kaart verwijderen"
                       onClick={() => {
                         const updated = (section.images || []).filter((_, idx) => idx !== i)
                         onUpdate(section.id, 'images', updated)
@@ -349,7 +355,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                     {card.image_url ? (
                       <div className="pb-card-editor__img-wrap">
                         <img src={card.image_url} alt="" />
-                        <button type="button" className="pb-card-editor__img-remove" onClick={() => {
+                        <button type="button" className="item-remove pb-img-remove" aria-label="Afbeelding verwijderen" onClick={() => {
                           const updated = [...(section.images || [])]
                           updated[i] = { ...updated[i], image_url: null }
                           onUpdate(section.id, 'images', updated)
@@ -360,7 +366,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                     ) : (
                       <label className="pb-card-editor__img-upload">
                         <i className="fa-solid fa-image" /> Afbeelding toevoegen
-                        <input type="file" accept="image/*" onChange={e => onCardImageUpload(section.id, i, e)} style={{ display: 'none' }} />
+                        <input type="file" accept="image/*" onChange={e => onCardImageUpload(section.id, i, e)} hidden />
                       </label>
                     )}
                   </div>
@@ -373,8 +379,9 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                           key={key}
                           type="button"
                           className={`pb-swatch ${(card.bg_color || null) === (key === 'white' ? null : color) ? 'pb-swatch--active' : ''}`}
-                          style={{ background: color }}
+                          style={swatchStyle(color)}
                           title={label}
+                          aria-label={label}
                           onClick={() => {
                             const updated = [...(section.images || [])]
                             updated[i] = { ...updated[i], bg_color: key === 'white' ? null : color }
@@ -385,10 +392,10 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                     </div>
                   </div>
                   <div className="form-group">
+                    <label>Titel</label>
                     <input
                       type="text"
                       value={card.title || ''}
-                      placeholder="Kaart titel"
                       onChange={e => {
                         const updated = [...(section.images || [])]
                         updated[i] = { ...updated[i], title: e.target.value }
@@ -397,9 +404,9 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                     />
                   </div>
                   <div className="form-group">
+                    <label>Tekst</label>
                     <textarea
                       value={card.body || ''}
-                      placeholder="Kaart tekst"
                       rows={3}
                       onChange={e => {
                         const updated = [...(section.images || [])]
@@ -424,7 +431,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
 
       {!collapsed && <div className="pb-block__footer">
           <div className="pb-block__style-row">
-            <div className="pb-block__color-group">
+            <div className="form-group">
               <label>Achtergrond</label>
               <div className="pb-swatches">
                 {swatches.map(({ key, color, label }) => (
@@ -432,29 +439,32 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
                     key={key}
                     type="button"
                     className={`pb-swatch ${(section.bg_color || null) === (key === 'white' ? null : color) ? 'pb-swatch--active' : ''}`}
-                    style={{ background: color }}
+                    style={swatchStyle(color)}
                     title={label}
+                    aria-label={label}
                     onClick={() => onUpdate(section.id, 'bg_color', key === 'white' ? null : color)}
                   />
                 ))}
               </div>
             </div>
-            <div className="pb-block__color-group">
+            <div className="form-group">
               <label>Tekstkleur</label>
-              <div className="pb-text-color-toggle">
+              <div className="pb-choice">
                 <button
                   type="button"
-                  className={`pb-text-color-btn ${(section.text_color || 'dark') === 'dark' ? 'pb-text-color-btn--active' : ''}`}
+                  className={`pb-choice__btn ${(section.text_color || 'dark') === 'dark' ? 'pb-choice__btn--active' : ''}`}
+                  aria-pressed={(section.text_color || 'dark') === 'dark'}
                   onClick={() => onUpdate(section.id, 'text_color', 'dark')}
                 >
-                  <span className="pb-text-color-dot" style={{ background: activeTheme.text }} /> Donker
+                  <span className="pb-choice__dot" style={swatchStyle(activeTheme.text)} /> Donker
                 </button>
                 <button
                   type="button"
-                  className={`pb-text-color-btn ${section.text_color === 'light' ? 'pb-text-color-btn--active' : ''}`}
+                  className={`pb-choice__btn ${section.text_color === 'light' ? 'pb-choice__btn--active' : ''}`}
+                  aria-pressed={section.text_color === 'light'}
                   onClick={() => onUpdate(section.id, 'text_color', 'light')}
                 >
-                  <span className="pb-text-color-dot" style={{ background: '#ffffff', border: '1px solid #ccc' }} /> Licht{/* allow-hex: swatch toont letterlijk wit */}
+                  <span className="pb-choice__dot pb-choice__dot--light" /> Licht
                 </button>
               </div>
             </div>

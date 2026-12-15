@@ -66,3 +66,9 @@ export function withSectionDefaults(section) {
   }
   return out
 }
+
+// A swatch shows a colour that is data (theme or project colour). The class
+// paints it from --swatch, so the element itself carries no look in its style.
+export function swatchStyle(color) {
+  return { '--swatch': color }
+}
