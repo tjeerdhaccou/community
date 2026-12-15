@@ -21,6 +21,7 @@ export default function DocumentArchive() {
   const [filter, setFilter] = useState('all')
   const [modalOpen, setModalOpen] = useState(false)
 
+  const categories = CATEGORIES.filter(c => c.key === 'all' || c.key === filter || documents.some(d => d.category === c.key))
   const filtered = filter === 'all' ? documents : documents.filter(d => d.category === filter)
 
   return (
@@ -36,8 +37,10 @@ export default function DocumentArchive() {
         </div>
       </div>
 
+      {/* Only categories that hold a document, and only when there is a choice. */}
+      {categories.length > 2 && (
       <CollapsibleTagFilter>
-        {CATEGORIES.map(cat => (
+        {categories.map(cat => (
           <button key={cat.key}
             className={`tag-filter__pill ${filter === cat.key ? 'tag-filter__pill--active' : ''}`}
             onClick={() => setFilter(cat.key)}>
@@ -45,6 +48,7 @@ export default function DocumentArchive() {
           </button>
         ))}
       </CollapsibleTagFilter>
+      )}
 
       {loading ? (
         <div className="loading-inline"><p>Laden...</p></div>
