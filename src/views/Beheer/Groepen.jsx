@@ -8,6 +8,7 @@ import { useWorkgroups } from '../../hooks/useWorkgroups'
 import { useMembers } from '../../hooks/useMembers'
 import { useToast } from '../../components/Toast'
 import ConfirmModal from '../../components/ConfirmModal'
+import { useConfirm } from '../../components/ConfirmDialog'
 
 // Korte icoonnamen (consistent met bestaande workgroup-data in de DB).
 const ICON_OPTIONS = [
@@ -41,6 +42,7 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
   } = useWorkgroups()
   const { members } = useMembers()
   const toast = useToast()
+  const confirm = useConfirm()
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -118,6 +120,7 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
                 try { await addMember(wg.id, pid) } catch (e) { toast.error(e.message) }
               }}
               onRemoveMember={async (pid) => {
+                if (!(await confirm('Dit lid uit de groep halen?', { danger: true, confirmLabel: 'Uit groep halen' }))) return
                 try { await removeMember(wg.id, pid) } catch (e) { toast.error(e.message) }
               }}
               canDelete={canDo(role, 'remove_members')}

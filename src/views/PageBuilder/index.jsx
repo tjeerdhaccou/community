@@ -170,7 +170,8 @@ export default function PageBuilder() {
     setIsDirty(true)
   }
 
-  function deleteSection(id) {
+  async function deleteSection(id) {
+    if (!(await confirm('Deze sectie verwijderen?', { danger: true }))) return
     setSections(prev => prev.filter(s => s.id !== id))
     if (!id.startsWith('temp-')) setPendingDeletes(prev => [...prev, id])
     setIsDirty(true)
