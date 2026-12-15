@@ -8,7 +8,7 @@ function Avatar({ profile, className }) {
 
 /**
  * The poll in a post: options with their share, the faces of who chose what
- * (once you have voted yourself), and the list of voters behind the total.
+ * (once you have voted yourself), and the names that unfold under the total.
  */
 export default function Poll({ post, onVote }) {
   const [showVoters, setShowVoters] = useState(false)
@@ -43,36 +43,26 @@ export default function Poll({ post, onVote }) {
         )
       })}
       {canSee ? (
-        <button type="button" className="feed-poll__total feed-poll__total--link" onClick={() => setShowVoters(true)}>
-          {total} {total === 1 ? 'stem' : 'stemmen'} <i className="fa-solid fa-chevron-right" aria-hidden="true" />
+        <button type="button" className="feed-poll__total feed-poll__total--link" aria-expanded={showVoters} onClick={() => setShowVoters(v => !v)}>
+          {total} {total === 1 ? 'stem' : 'stemmen'} <i className={`fa-solid ${showVoters ? 'fa-chevron-up' : 'fa-chevron-down'}`} aria-hidden="true" />
         </button>
       ) : (
         <span className="feed-poll__total">{total} {total === 1 ? 'stem' : 'stemmen'}</span>
       )}
 
-      {showVoters && (
-        <div className="modal-overlay" onClick={() => setShowVoters(false)}>
-          <div className="modal-card modal-card--confirm poll-voters" role="dialog" aria-label="Stemmen" onClick={e => e.stopPropagation()}>
-            <div className="poll-voters__head">
-              <h3>Stemmen</h3>
-              <button type="button" className="poll-voters__close" onClick={() => setShowVoters(false)} aria-label="Sluiten">
-                <i className="fa-solid fa-xmark" />
-              </button>
-            </div>
-            <div className="poll-voters__body">
-              {post.pollOptions.map(opt => (
-                <section key={opt.id}>
-                  <h4>{opt.text}<span>{opt.vote_count}</span></h4>
-                  {(opt.voters || []).map(v => (
-                    <div key={v.id} className="poll-voters__row">
-                      <Avatar profile={v} className="feed-poll__face" />
-                      <span>{v.full_name || 'Onbekend'}</span>
-                    </div>
-                  ))}
-                </section>
+      {canSee && showVoters && (
+        <div className="poll-voters">
+          {post.pollOptions.filter(opt => (opt.voters || []).length > 0).map(opt => (
+            <section key={opt.id}>
+              <h4>{opt.text}</h4>
+              {opt.voters.map(v => (
+                <div key={v.id} className="poll-voters__row">
+                  <Avatar profile={v} className="feed-poll__face" />
+                  <span>{v.full_name || 'Onbekend'}</span>
+                </div>
               ))}
-            </div>
-          </div>
+            </section>
+          ))}
         </div>
       )}
     </div>

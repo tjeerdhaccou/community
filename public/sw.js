@@ -50,7 +50,18 @@ self.addEventListener('push', (event) => {
     renotify: true,
     data: { url: data.url || '/' },
   }
-  event.waitUntil(self.registration.showNotification(title, options))
+  event.waitUntil((async () => {
+    await self.registration.showNotification(title, options)
+    // App icon badge while the app is closed: the push carries the number of
+    // unread chat messages. Open, the app keeps the badge up to date itself.
+    try {
+      const n = Number(data.badge)
+      if (Number.isFinite(n) && 'setAppBadge' in self.navigator) {
+        if (n > 0) await self.navigator.setAppBadge(n)
+        else await self.navigator.clearAppBadge?.()
+      }
+    } catch { /* no badge on this device */ }
+  })())
 })
 
 self.addEventListener('notificationclick', (event) => {
