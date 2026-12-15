@@ -189,8 +189,7 @@ export default function OrgDashboard({ orgId: orgIdProp }) {
         ) : projects.length === 0 ? (
           <div className="empty-inline">
             <i className="fa-solid fa-city" />
-            <h3 className="empty-inline__title">Geen projecten</h3>
-            <p>Maak je eerste project aan om te beginnen.</p>
+            <p>Nog geen projecten</p>
             {isOrgAdmin && (
               <button className="btn-primary" onClick={() => setCreatingNew(true)}>
                 <i className="fa-solid fa-plus" /> Nieuw project
@@ -202,24 +201,24 @@ export default function OrgDashboard({ orgId: orgIdProp }) {
             {/* Aggregate stats */}
             <div className="org-stats-strip">
               <div className="org-stats-strip__item">
-                <i className="fa-solid fa-users org-stats-strip__icon" style={{ color: 'var(--accent-primary)' }} />
+                <i className="fa-solid fa-users org-stats-strip__icon" />
                 <span className="org-stats-strip__value">{totals.members}</span>
                 <span className="org-stats-strip__label">Leden totaal</span>
                 {totals.newMembers > 0 && <span className="org-stats-strip__trend"><i className="fa-solid fa-arrow-trend-up" /> +{totals.newMembers} deze week</span>}
               </div>
               <div className="org-stats-strip__item">
-                <i className="fa-solid fa-city org-stats-strip__icon" style={{ color: 'var(--accent-purple)' }} />
+                <i className="fa-solid fa-city org-stats-strip__icon" />
                 <span className="org-stats-strip__value">{projects.length}</span>
                 <span className="org-stats-strip__label">Projecten</span>
               </div>
               <div className="org-stats-strip__item">
-                <i className="fa-solid fa-bullhorn org-stats-strip__icon" style={{ color: 'var(--accent-yellow)' }} />
+                <i className="fa-solid fa-bullhorn org-stats-strip__icon" />
                 <span className="org-stats-strip__value">{totals.updates}</span>
                 <span className="org-stats-strip__label">Nieuws</span>
                 {totals.newUpdates > 0 && <span className="org-stats-strip__trend"><i className="fa-solid fa-arrow-trend-up" /> +{totals.newUpdates} deze week</span>}
               </div>
               <div className="org-stats-strip__item">
-                <i className="fa-solid fa-helmet-safety org-stats-strip__icon" style={{ color: 'var(--accent-orange)' }} />
+                <i className="fa-solid fa-helmet-safety org-stats-strip__icon" />
                 <span className="org-stats-strip__value">{totals.advisors}</span>
                 <span className="org-stats-strip__label">Adviseurs</span>
               </div>
@@ -228,9 +227,7 @@ export default function OrgDashboard({ orgId: orgIdProp }) {
             {/* Action items */}
             {pendingByProject.length > 0 && (
               <div className="org-actions">
-                <h2 className="org-section-title">
-                  <i className="fa-solid fa-circle-exclamation" style={{ color: 'var(--accent-orange)' }} /> Aandacht vereist
-                </h2>
+                <h2 className="org-section-title">Aandacht vereist</h2>
                 <div className="org-actions__list">
                   {pendingByProject.map(p => (
                     <div

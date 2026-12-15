@@ -217,7 +217,7 @@ export default function Settings() {
         {/* Project info */}
         <section className="settings-section">
           <h2>Projectinformatie</h2>
-          <p className="form-hint" style={{ marginBottom: 16 }}>
+          <p className="form-hint">
             De naam en tagline staan in de zijbalk en op je publieke pagina. De beschrijving zien leden op het dashboard.
           </p>
 
@@ -245,32 +245,28 @@ export default function Settings() {
         {/* Branding */}
         <section className="settings-section" id="branding">
           <h2>Logo en uitstraling</h2>
-          <p className="form-hint" style={{ marginBottom: 16 }}>
-            Een logo{isLightProject ? ' en een eigen kleur maken' : ' maakt'} de omgeving herkenbaar als die van jullie.
-          </p>
-
           <div className="form-group">
             <label>Projectlogo</label>
             <p className="form-hint">Vierkant logo, wordt getoond in de zijbalk en op kaarten.</p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 8 }}>
+            <div className="org-edit__image-row">
               {logoPreview ? (
-                <img src={logoPreview} alt="Logo" style={{ width: 64, height: 64, borderRadius: 'var(--radius-md)', objectFit: 'cover' }} />
+                <img src={logoPreview} alt="Logo" className="org-edit__logo-preview" />
               ) : (
-                <div style={{ width: 64, height: 64, borderRadius: 'var(--radius-md)', background: 'var(--bg-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-tertiary)', fontSize: 24, fontWeight: 700 }}>
+                <div className="org-edit__logo-preview org-edit__logo-preview--empty">
                   {(name || 'P')[0]}
                 </div>
               )}
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div className="org-edit__image-actions">
                 <button type="button" className="btn-secondary btn-sm" onClick={() => logoRef.current?.click()} disabled={uploadingLogo}>
                   {uploadingLogo ? 'Uploaden...' : logoPreview ? 'Wijzigen' : 'Logo kiezen'}
                 </button>
                 {logoPreview && (
-                  <button type="button" className="btn-secondary btn-sm" onClick={() => { setLogoUrl(''); setLogoPreview('') }} style={{ color: 'var(--accent-red)' }}>
+                  <button type="button" className="btn-danger btn-sm" onClick={() => { setLogoUrl(''); setLogoPreview('') }}>
                     Verwijderen
                   </button>
                 )}
               </div>
-              <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} style={{ display: 'none' }} />
+              <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} hidden />
             </div>
           </div>
 
@@ -294,14 +290,14 @@ export default function Settings() {
                 <i className="fa-solid fa-image" /> {uploadingCover ? 'Uploaden...' : 'Omslagfoto kiezen'}
               </button>
             )}
-            <input ref={coverRef} type="file" accept="image/*" onChange={handleCoverSelect} style={{ display: 'none' }} />
+            <input ref={coverRef} type="file" accept="image/*" onChange={handleCoverSelect} hidden />
           </div>
         </section>
 
         {isLightProject && (
           <section className="settings-section">
             <h2>Kleuren</h2>
-            <p className="form-hint" style={{ marginBottom: 16 }}>
+            <p className="form-hint">
               Kies een kleur uit jullie logo of huisstijl. Wij zorgen dat tekst erop leesbaar blijft, ook in donkere modus.
               Laat leeg om de standaardkleuren van buuur te houden.
             </p>
@@ -325,7 +321,7 @@ export default function Settings() {
         {/* Public project page */}
         <section className="settings-section">
           <h2>Publieke projectpagina</h2>
-          <p className="form-hint" style={{ marginBottom: 16 }}>
+          <p className="form-hint">
             Een openbare pagina voor omwonenden en geïnteresseerden. De inhoud bouw je in de Paginabouwer; hier zet je de pagina aan of uit.
           </p>
 
@@ -350,8 +346,7 @@ export default function Settings() {
                   placeholder="vlinderhaven"
                 />
                 {slug && (
-                  <span className="form-hint" style={{ marginTop: 6 }}>
-                    <i className="fa-solid fa-link" style={{ marginRight: 4 }} />
+                  <span className="form-hint">
                     {getPublicSiteUrl({ ...project, slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-') })}
                   </span>
                 )}
@@ -385,7 +380,7 @@ export default function Settings() {
         {/* Intake form */}
         <section className="settings-section" id="aanmeldformulier">
           <h2>Aanmeldformulier</h2>
-          <p className="form-hint" style={{ marginBottom: 16 }}>
+          <p className="form-hint">
             Een publiek formulier waarmee geïnteresseerden zich aanmelden. Deel de link op je website of social media;
             aanmeldingen komen binnen bij Leden, onder Ledenwerving.
           </p>
@@ -401,10 +396,11 @@ export default function Settings() {
 
           {intakeEnabled && (
             <>
-              <div className="intake-url-box">
-                <label>Link naar extern formulier</label>
+              <div className="form-group">
+                <label htmlFor="set-intake-url">Link naar extern formulier</label>
                 <div className="intake-url-row">
                   <input
+                    id="set-intake-url"
                     type="text"
                     readOnly
                     value={getIntakeUrl(project)}
@@ -446,7 +442,7 @@ export default function Settings() {
 
         <section className="settings-section">
           <h2>Uitnodigingsmail</h2>
-          <p className="form-hint" style={{ marginBottom: 16 }}>
+          <p className="form-hint">
             De tekst die nieuwe leden in hun uitnodigingsmail zien, vóór de inlogknop.
             Laat leeg om de standaardtekst van je organisatie te gebruiken.
           </p>
@@ -459,7 +455,7 @@ export default function Settings() {
               rows={5}
               placeholder={'Bijvoorbeeld:\n\nWelkom bij {projectnaam}! We zijn een collectief dat samen werkt aan duurzame woningen. Leuk dat je interesse hebt.'}
             />
-            <p className="form-hint" style={{ marginTop: 8 }}>
+            <p className="form-hint">
               Variabelen: <code>{'{naam}'}</code> = naam van de uitgenodigde, <code>{'{projectnaam}'}</code> = naam van het project.
               Lege regel tussen alinea&apos;s.
             </p>
@@ -501,13 +497,12 @@ function ColorField({ label, hint, value, onChange, invalid }) {
     <div className="form-group">
       <label htmlFor={id}>{label}</label>
       <p className="form-hint">{hint}</p>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+      <div className="color-input">
         <input
           type="color"
           aria-label={`${label} kiezen`}
           value={normalizeHex(value) || '#2F6BFF'}
           onChange={e => onChange(e.target.value)}
-          style={{ width: 44, height: 36, padding: 2, border: 'none', background: 'none', cursor: 'pointer', flex: 'none' }}
         />
         <input
           id={id}
@@ -515,13 +510,12 @@ function ColorField({ label, hint, value, onChange, invalid }) {
           value={value}
           onChange={e => onChange(e.target.value)}
           placeholder="Bijvoorbeeld #2F6BFF"
-          style={{ maxWidth: 180 }}
         />
         {value && (
           <button type="button" className="btn-secondary btn-sm" onClick={() => onChange('')}>Wissen</button>
         )}
       </div>
-      {invalid && <p className="form-hint" style={{ color: 'var(--accent-red)' }}>Geen geldige hexkleur.</p>}
+      {invalid && <p className="form-error" role="alert">Geen geldige hexkleur</p>}
     </div>
   )
 }
@@ -557,14 +551,11 @@ function DataExportSection({ projectId, projectSlug }) {
   }
 
   return (
-    <section className="settings-section" style={{ marginTop: 32 }}>
-      <h2><i className="fa-solid fa-download" style={{ marginRight: 8 }} />Data-export</h2>
-      <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--type-text)', marginBottom: 16 }}>
-        Exporteer alle projectdata conform de AVG (Art. 20 dataportabiliteit).
-        De organisatie is eigenaar van alle data in dit project.
-      </p>
+    <section className="settings-section settings-section--after-form">
+      <h2>Data-export</h2>
+      <p className="form-hint">De organisatie is eigenaar van alle data in dit project.</p>
 
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+      <div className="settings-actions">
         <button
           className="btn-secondary"
           onClick={handleExportFull}
@@ -584,19 +575,15 @@ function DataExportSection({ projectId, projectSlug }) {
       </div>
 
       {result && result !== 'error' && !result.csv && (
-        <p style={{ marginTop: 12, fontSize: 'var(--type-text)', color: 'var(--accent-green)' }}>
-          <i className="fa-solid fa-check" /> Export gedownload: {result.leden} leden, {result.prikbord} berichten, {result.updates} nieuwsberichten, {result.evenementen} events, {result.documenten} documenten, {result.intake_reacties} aanmeldingen
+        <p className="settings-status" role="status">
+          Export gedownload: {result.leden} leden, {result.prikbord} berichten, {result.updates} nieuwsberichten, {result.evenementen} events, {result.documenten} documenten, {result.intake_reacties} aanmeldingen
         </p>
       )}
       {result?.csv && (
-        <p style={{ marginTop: 12, fontSize: 'var(--type-text)', color: 'var(--accent-green)' }}>
-          <i className="fa-solid fa-check" /> CSV gedownload met {result.csv} leden
-        </p>
+        <p className="settings-status" role="status">CSV gedownload met {result.csv} leden</p>
       )}
       {result === 'error' && (
-        <p className="form-error" role="alert" style={{ marginTop: 12 }}>
-          Export mislukt. Probeer het opnieuw.
-        </p>
+        <p className="form-error" role="alert">Export mislukt. Probeer het opnieuw.</p>
       )}
     </section>
   )
