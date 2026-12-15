@@ -46,14 +46,14 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
-  const [expandedId, setExpandedId] = useState(null)
+  const [openId, setOpenId] = useState(null)
   const [confirmDel, setConfirmDel] = useState(null)
   // Deep link: ?groep=<id> (search) opens that group.
   const [searchParams, setSearchParams] = useSearchParams()
   useEffect(() => {
     const id = searchParams.get('groep')
     if (!id || loading) return
-    if (allWorkgroups.some(w => w.id === id)) setExpandedId(id)
+    if (allWorkgroups.some(w => w.id === id)) setOpenId(id)
     searchParams.delete('groep')
     setSearchParams(searchParams, { replace: true })
   }, [searchParams, loading, allWorkgroups, setSearchParams])
@@ -97,6 +97,8 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
     setConfirmDel(null)
   }
 
+  const openGroup = openId ? allWorkgroups.find(w => w.id === openId) || null : null
+
   function renderSection(title, list, hint) {
     if (list.length === 0) return null
     return (
@@ -110,19 +112,10 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
             <WorkgroupCard
               key={wg.id}
               wg={wg}
-              members={membersByWg[wg.id] || []}
-              allMembers={members}
-              expanded={expandedId === wg.id}
-              onToggle={() => setExpandedId(expandedId === wg.id ? null : wg.id)}
+              memberCount={(membersByWg[wg.id] || []).length}
+              onOpen={() => setOpenId(wg.id)}
               onEdit={() => { setEditing(wg); setModalOpen(true) }}
               onDelete={() => setConfirmDel(wg)}
-              onAddMember={async (pid) => {
-                try { await addMember(wg.id, pid) } catch (e) { toast.error(e.message) }
-              }}
-              onRemoveMember={async (pid) => {
-                if (!(await confirm('Dit lid uit de groep halen?', { danger: true, confirmLabel: 'Uit groep halen' }))) return
-                try { await removeMember(wg.id, pid) } catch (e) { toast.error(e.message) }
-              }}
               canDelete={canDo(role, 'remove_members')}
             />
           ))}
@@ -179,6 +172,25 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
         />
       )}
 
+      {openGroup && (
+        <GroupDetail
+          wg={openGroup}
+          members={membersByWg[openGroup.id] || []}
+          allMembers={members}
+          canDelete={canDo(role, 'remove_members')}
+          onClose={() => setOpenId(null)}
+          onEdit={() => { setOpenId(null); setEditing(openGroup); setModalOpen(true) }}
+          onDelete={() => { setOpenId(null); setConfirmDel(openGroup) }}
+          onAddMember={async (pid) => {
+            try { await addMember(openGroup.id, pid) } catch (e) { toast.error(e.message) }
+          }}
+          onRemoveMember={async (pid) => {
+            if (!(await confirm('Dit lid uit de groep halen?', { danger: true, confirmLabel: 'Uit groep halen' }))) return
+            try { await removeMember(openGroup.id, pid) } catch (e) { toast.error(e.message) }
+          }}
+        />
+      )}
+
       {confirmDel && (
         <ConfirmModal
           message={`Groep "${confirmDel.name}" verwijderen? De documenten die met deze groep gedeeld zijn blijven bestaan, maar de leden van de groep zien ze daarna niet meer.`}
@@ -192,10 +204,8 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
   )
 }
 
-// ===== Werkgroep-kaart =====
-function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, onDelete, onAddMember, onRemoveMember, canDelete }) {
-  const memberIds = new Set(members.map(m => m.profile?.id))
-  const addable = allMembers.filter(m => m.profile?.id && !memberIds.has(m.profile.id))
+// ===== Group card: opens the group; edit and delete are also in its menu =====
+function WorkgroupCard({ wg, memberCount, onOpen, onEdit, onDelete, canDelete }) {
   const [showMenu, setShowMenu] = useState(false)
   const menuRef = useRef(null)
 
@@ -208,7 +218,13 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
   }, [showMenu])
 
   return (
-    <div className="group-card">
+    <div
+      className="group-card"
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onOpen() } }}
+    >
       <div className="group-card__head">
         <div className="group-card__icon">
           <i className={wgIcon(wg.icon)} />
@@ -216,17 +232,11 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
         <div className="group-card__text">
           <div className="group-card__title">{wg.name}</div>
           {wg.description && <div className="group-card__desc">{wg.description}</div>}
+          <div className="group-card__meta">
+            {TYPE_LABELS[wg.type] || wg.type} · {memberCount} {memberCount === 1 ? 'lid' : 'leden'}
+          </div>
         </div>
-        <div className="group-card__meta">
-          <span className="feed-card__tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>
-            {TYPE_LABELS[wg.type] || wg.type}
-          </span>
-          <button className="btn-secondary btn-sm" onClick={onToggle} aria-expanded={expanded}>
-            <i className="fa-solid fa-users" /> {members.length}
-            <i className={`fa-solid fa-chevron-${expanded ? 'up' : 'down'} group-card__chevron`} />
-          </button>
-        </div>
-        <div className="feed-card__menu-wrap" ref={menuRef}>
+        <div className="feed-card__menu-wrap" ref={menuRef} onClick={e => e.stopPropagation()}>
           <button className="feed-card__menu-btn" onClick={() => setShowMenu(!showMenu)} aria-label="Menu">
             <i className="fa-solid fa-ellipsis" />
           </button>
@@ -244,9 +254,33 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
           )}
         </div>
       </div>
+    </div>
+  )
+}
 
-      {expanded && (
-        <div className="group-card__body">
+// ===== Opened group: who is in it, add and remove members =====
+function GroupDetail({ wg, members, allMembers, canDelete, onClose, onEdit, onDelete, onAddMember, onRemoveMember }) {
+  const memberIds = new Set(members.map(m => m.profile?.id))
+  const addable = allMembers.filter(m => m.profile?.id && !memberIds.has(m.profile.id))
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="post-detail-card" role="dialog" aria-label={wg.name} onClick={e => e.stopPropagation()}>
+        <div className="modal-detail-actions">
+          <button onClick={onEdit} title="Bewerken" aria-label="Bewerken"><i className="fa-solid fa-pen" /></button>
+          {canDelete && (
+            <button className="modal-detail-actions__danger" onClick={onDelete} title="Verwijderen" aria-label="Verwijderen"><i className="fa-solid fa-trash" /></button>
+          )}
+          <button onClick={onClose} aria-label="Sluiten"><i className="fa-solid fa-xmark" /></button>
+        </div>
+        <div className="post-detail-content group-detail">
+          <h2 className="group-detail__title">{wg.name}</h2>
+          <span className="feed-card__tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>
+            {TYPE_LABELS[wg.type] || wg.type}
+          </span>
+          {wg.description && <p className="group-detail__desc">{wg.description}</p>}
+
+          <h3 className="group-detail__label">Leden ({members.length})</h3>
           {members.length === 0 ? (
             <p className="group-card__empty">Nog geen leden</p>
           ) : (
@@ -285,7 +319,7 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
             </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   )
 }

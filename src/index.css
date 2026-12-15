@@ -11873,13 +11873,14 @@ html.more-open .sc-fab-wrap { display: none !important; }
 .group-card__text { flex: 1; min-width: 0; }
 .group-card__title { font-size: var(--type-title); font-weight: var(--weight-bold); color: var(--text-primary); overflow-wrap: anywhere; }
 .group-card__desc { font-size: var(--type-text); color: var(--text-primary); margin-top: 2px; }
-.group-card__meta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.group-card__chevron { margin-left: 6px; font-size: var(--fs-12); }
+.group-card { cursor: pointer; }
+.group-card__meta { margin-top: 4px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+/* Opened group */
+.group-detail { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.group-detail > .group-card__members, .group-detail > .form-group { align-self: stretch; }
+.group-detail__desc { margin: 0; font-size: var(--type-text); color: var(--text-primary); line-height: 1.5; }
+.group-detail__label { margin: 12px 0 0; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
 .group-card__head .feed-card__menu-wrap { margin-left: 0; flex-shrink: 0; }
-.group-card__body {
-  display: flex; flex-direction: column; gap: 12px;
-  padding: 12px 16px 16px; border-top: 1px solid var(--bg-hover);
-}
 .group-card__members { display: flex; flex-direction: column; gap: 4px; }
 .group-card__member { display: flex; align-items: center; gap: 10px; }
 .group-card__avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
@@ -11900,11 +11901,7 @@ html.more-open .sc-fab-wrap { display: none !important; }
    member count moves to its own line. The type tag goes: the caption above
    the list (Commissies, Doelgroepen) says it already. */
 @media (max-width: 768px) {
-  .group-card__head { flex-wrap: wrap; gap: 10px; padding: 14px; }
-  .group-card__text { flex: 1 1 calc(100% - 100px); }
-  .group-card__meta { order: 1; flex: 1 1 100%; padding-left: 48px; }
-  .group-card__meta .feed-card__tag { display: none; }
-  .group-card__body { padding: 12px 14px 14px; }
+  .group-card__head { gap: 10px; padding: 14px; }
 }
 
 /* ===== Mobiel: kaartkoppen die te veel op één regel willen ===== */
@@ -12699,7 +12696,8 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
   gap: 16px;
   padding: 4px 24px 24px;
 }
-.my-docs__detail-title {
+.my-docs__detail-title,
+.group-detail__title {
   margin: 0;
   font-size: 22px;
   font-weight: var(--weight-bold);

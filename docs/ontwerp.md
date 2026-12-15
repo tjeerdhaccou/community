@@ -17,6 +17,7 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 |---|---|---|
 | Label of status (soort bericht, status van een besluit, rol van een lid) | `.feed-card__tag` met `style={{ background, color }}` uit de kleurtokens `var(--tag-<kleur>-bg)` en `var(--tag-<kleur>-text)` (blue, green, orange, pink, purple, red, yellow), of `tagStyle()` voor een projectkleur. Neutraal: `var(--bg-hover)` en `var(--text-secondary)`. In Fris is dit een gekleurd stipje met tekst. Geen icoon in het label. | `PostCard.jsx`, `StatusTag` in `Besluiten.jsx` |
 | Knoppen op een geopende kaart of detailpagina (bewerken, vastpinnen, verwijderen, sluiten) | `.modal-detail-actions` met gewone `<button>`s: rond, 40 px, gevuld. Wat weg gaat krijgt `modal-detail-actions__danger`. Iconen: `fa-solid fa-pen`, `fa-thumbtack`, `fa-trash`, `fa-xmark`. Op een pagina in plaats van een venster: `.besluit-actions`. | `PostDetail.jsx`, `BesluitDetail.jsx` |
+| Een kaart in een lijst | De hele kaart is aan te tikken en opent het ding (venster of pagina). Wat je erin kunt doen, doe je daar; de kaart klapt niet zelf uit. | `PostCard.jsx`, `Groepen.jsx` |
 | Acties op een kaart in een lijst | Het menu met drie puntjes: `.feed-card__menu-btn`. Geen losse knopjes op de kaart. | `PostCard.jsx`, `UpdateCard.jsx` |
 | Losse icoonknop in een formulier of werkbalk | `.btn-icon` | `Documents.jsx` |
 | Eén item uit een lijstje halen | `.item-remove` (kruisje) | `EventDetail.jsx` |
