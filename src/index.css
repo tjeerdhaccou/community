@@ -3897,21 +3897,11 @@ select.input {
   font-weight: 600;
 }
 
+/* Only makes a button smaller: shape, border and colour come from its base
+   class (.btn-primary, .btn-secondary, .btn-danger). */
 .btn-sm {
   padding: 6px 14px;
-  border: none;
-  border-radius: var(--radius-sm, 6px);
-  font-size: var(--type-control);
-  font-weight: var(--weight-semibold);
-  display: inline-flex;
-  align-items: center;
   gap: 6px;
-  cursor: pointer;
-  transition: box-shadow 0.15s, transform 0.1s;
-}
-.btn-sm:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
 }
 
 .btn-sm--green {
@@ -4932,17 +4922,12 @@ select.input {
   gap: 12px;
 }
 
+/* Quiet caption heading, as above a group on other pages. */
 .member-dossier__section h4 {
-  font-size: var(--type-title);
-  font-weight: var(--weight-bold);
-  color: var(--text-primary);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.member-dossier__section h4 i {
+  margin: 0;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
   color: var(--text-tertiary);
-  font-size: var(--fs-13);
 }
 
 .member-dossier__section-header {
@@ -5001,7 +4986,7 @@ select.input {
   font-size: var(--type-caption);
   font-weight: var(--weight-semibold);
   color: var(--text-tertiary);
-  padding: 12px 0;
+  padding: 0;
 }
 
 /* Files */
@@ -5071,47 +5056,10 @@ select.input {
   gap: 8px;
 }
 
-.member-dossier__note-type-row {
-  display: flex;
-  gap: 4px;
-}
+.member-dossier__note-form .tag-filter { margin-bottom: 0; }
+.member-dossier__note-form .tag-filter__pill i { margin-right: 6px; }
 
-.member-dossier__note-type {
-  padding: 6px 10px;
-  border-radius: var(--radius-sm, 6px);
-  border: 1px solid var(--border-default);
-  background: none;
-  cursor: pointer;
-  color: var(--text-tertiary);
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold);
-  transition: all 0.12s;
-}
-.member-dossier__note-type:hover {
-  border-color: var(--accent-primary);
-  color: var(--text-primary);
-}
-.member-dossier__note-type--active {
-  background: var(--accent-fill);
-  color: var(--accent-on-fill);
-  border-color: var(--accent-fill);
-}
-
-.member-dossier__note-form textarea {
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm, 6px);
-  border: 1px solid var(--border-default);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-size: var(--type-control);
-  resize: vertical;
-  min-height: 60px;
-}
-
-.member-dossier__note-form .btn-sm {
-  align-self: flex-end;
-}
+.member-dossier__note-form .btn-primary { align-self: flex-start; }
 
 /* Notes timeline */
 .member-dossier__timeline {
@@ -9024,23 +8972,16 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
 .doc-request-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  background: var(--bg-hover, rgba(0,0,0,0.02));
-  border-radius: var(--radius-md, 12px);
+  gap: 14px;
   margin-bottom: 16px;
 }
 .doc-request-form__row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
-.doc-request-form__row select,
-.doc-request-form__row input {
-  flex: 1;
-}
-.doc-request-form .btn-sm {
-  align-self: flex-end;
-}
+.doc-request-form__row > .form-group { flex: 1; min-width: 0; }
+.doc-request-form__hint { margin: 0; font-size: var(--type-caption); color: var(--text-tertiary); }
+.doc-request-form .btn-primary { align-self: flex-start; }
 
 /* Admin request list in dossier */
 .admin-request-row {
@@ -12893,7 +12834,7 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
    in a confirm window; .btn-sm makes it small. */
 .btn-danger { border-radius: var(--btn-radius); justify-content: center; cursor: pointer; }
 .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-danger.btn-sm { padding: 6px 14px; border-radius: var(--radius-sm, 6px); }
+.btn-danger.btn-sm { padding: 6px 14px; }
 
 /* Small round X to take one item out of a list (action item, agenda item,
    attendee of an event). */

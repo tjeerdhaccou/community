@@ -357,8 +357,6 @@
 .tekenen-optional { color: var(--text-tertiary); font-weight: var(--weight-regular); }
 .tekenen-form .form-group input[readonly] { background: var(--bg-hover); color: var(--text-secondary); }
 /* .btn-sm drops the outline and the radius of the button it sizes: keep both here. */
-:is(.tekenen-form, .tekenen-hint) .btn-sm { border-radius: var(--btn-radius); }
-.tekenen-form .btn-secondary.btn-sm { border: 1px solid var(--border-default); }
 .tekenen-pad__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 /* Quiet text button, like the back link. */
 .tekenen-link {
