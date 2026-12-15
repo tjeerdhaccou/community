@@ -12,6 +12,8 @@ import {
 import ProposalModal from '../components/ProposalModal'
 import Skeleton from '../components/Skeleton'
 
+const FILTER_LABEL = { consent: 'Consent', vote: 'Stemming', meeting: 'Vergadering' }
+
 const TABS = [
   { key: 'open', label: 'Open' },
   { key: 'lijst', label: 'Besluitenlijst' },
@@ -50,12 +52,14 @@ export default function Besluiten() {
   const drafts = proposals.filter(p => p.status === 'draft')
   const myRunning = running.filter(p => myGroupIds.has(p.workgroup_id))
 
+  const logForms = useMemo(() => [...new Set(log.map(i => i.form).filter(Boolean))], [log])
+  const activeForm = logForms.length > 1 && logForms.includes(formFilter) ? formFilter : 'alles'
   const filteredLog = useMemo(() => {
     const q = query.trim().toLowerCase()
     return log.filter(i =>
-      (formFilter === 'alles' || i.form === formFilter)
+      (activeForm === 'alles' || i.form === activeForm)
       && (!q || `${i.title} ${i.summary_line || ''} ${i.workgroup_name || ''}`.toLowerCase().includes(q)))
-  }, [log, query, formFilter])
+  }, [log, query, activeForm])
 
   const open = (id) => navigate(`${basePath}/besluiten/${id}`)
 
@@ -114,17 +118,22 @@ export default function Besluiten() {
 
       {tab === 'lijst' && (
         <div className="besluiten-log">
-          <div className="besluiten-log__filters">
-            <div className="besluiten-search">
-              <i className="fa-solid fa-magnifying-glass" />
-              <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Zoek in besluiten" aria-label="Zoek in besluiten" />
+          {log.length > 0 && (
+            <div className="besluiten-log__filters">
+              <div className="besluiten-search">
+                <i className="fa-solid fa-magnifying-glass" />
+                <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Zoek in besluiten" aria-label="Zoek in besluiten" />
+              </div>
+              {/* Only the kinds that occur, and only when there is a choice. */}
+              {logForms.length > 1 && (
+                <div className="tag-filter">
+                  {[['alles', 'Alles'], ...logForms.map(f => [f, FILTER_LABEL[f] || FORM_LABEL[f] || f])].map(([k, l]) => (
+                    <button key={k} className={`tag-filter__pill ${activeForm === k ? 'tag-filter__pill--active' : ''}`} onClick={() => setFormFilter(k)}>{l}</button>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="tag-filter">
-              {[['alles', 'Alles'], ['consent', 'Consent'], ['vote', 'Stemming'], ['meeting', 'Vergadering']].map(([k, l]) => (
-                <button key={k} className={`tag-filter__pill ${formFilter === k ? 'tag-filter__pill--active' : ''}`} onClick={() => setFormFilter(k)}>{l}</button>
-              ))}
-            </div>
-          </div>
+          )}
           {filteredLog.length === 0 ? (
             <div className="empty-inline">
               <i className="fa-solid fa-book" />
