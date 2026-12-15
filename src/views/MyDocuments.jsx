@@ -17,11 +17,20 @@ import { isSensitiveCategory, isIdentityRequest, identityDocumentLabel, formatDa
 import { logger } from '../lib/logger'
 import { formatFileSize, fileIcon, fileIconColor, timeAgo } from '../lib/constants'
 
+// Label colours: the shared tag tokens, shown with .feed-card__tag.
+const TAG = {
+  orange:  { color: 'var(--tag-orange-text)', bg: 'var(--tag-orange-bg)' },
+  blue:    { color: 'var(--tag-blue-text)',   bg: 'var(--tag-blue-bg)' },
+  green:   { color: 'var(--tag-green-text)',  bg: 'var(--tag-green-bg)' },
+  red:     { color: 'var(--tag-red-text)',    bg: 'var(--tag-red-bg)' },
+  neutral: { color: 'var(--text-secondary)',  bg: 'var(--bg-hover)' },
+}
+
 const SIGNER_STATUS_CONFIG = {
-  pending:  { label: 'Wacht op tekenen', color: 'var(--accent-orange, #F5A623)', bg: 'rgba(245, 166, 35, 0.12)' },
-  viewed:   { label: 'Bekeken',          color: 'var(--accent-blue, #4A90D9)',   bg: 'rgba(var(--accent-blue-rgb), 0.12)' },
-  signed:   { label: 'Getekend',         color: 'var(--accent-green, #3BD269)',  bg: 'rgba(59, 210, 105, 0.12)' },
-  declined: { label: 'Geweigerd',        color: 'var(--accent-red, #E53E3E)',    bg: 'rgba(229, 62, 62, 0.12)' },
+  pending:  { label: 'Wacht op tekenen', ...TAG.orange },
+  viewed:   { label: 'Bekeken',          ...TAG.blue },
+  signed:   { label: 'Getekend',         ...TAG.green },
+  declined: { label: 'Geweigerd',        ...TAG.red },
 }
 
 const CATEGORY_LABELS = {
@@ -41,10 +50,10 @@ const TYPE_LABELS = {
 }
 
 const STATUS_CONFIG = {
-  pending: { label: 'Actie vereist', color: 'var(--accent-orange, #F5A623)', bg: 'rgba(245, 166, 35, 0.12)' },
-  submitted: { label: 'Ingediend', color: 'var(--accent-blue, #4A90D9)', bg: 'rgba(var(--accent-blue-rgb), 0.12)' },
-  approved: { label: 'Goedgekeurd', color: 'var(--accent-green, #3BD269)', bg: 'rgba(59, 210, 105, 0.12)' },
-  rejected: { label: 'Afgekeurd', color: 'var(--accent-red, #E53E3E)', bg: 'rgba(229, 62, 62, 0.12)' },
+  pending:   { label: 'Actie vereist', ...TAG.orange },
+  submitted: { label: 'Ingediend',     ...TAG.blue },
+  approved:  { label: 'Goedgekeurd',   ...TAG.green },
+  rejected:  { label: 'Afgekeurd',     ...TAG.red },
 }
 
 export default function MyDocuments() {
@@ -207,7 +216,6 @@ export default function MyDocuments() {
           <h1>Mijn dossier</h1>
           <PageSearch />
         </div>
-        <p className="view-header__subtitle view-header__subtitle--uitleg">Documenten en verzoeken van het projectteam</p>
       </div>
 
       <div className="seg-tabs">
@@ -262,7 +270,6 @@ export default function MyDocuments() {
           uploading={ownUploading}
           onUpload={triggerOwnUpload}
           onOpenDetail={setDetailFile}
-          onDelete={(file) => setConfirmDelete({ id: file.id, name: file.title || file.file_name })}
         />
       )}
 
@@ -297,7 +304,7 @@ export default function MyDocuments() {
           onSubmit={async (reason) => {
             try {
               await requestRemoval(removalTarget.id, reason)
-              toast.success('Verzoek verstuurd — het projectteam ontvangt een melding')
+              toast.success('Verzoek verstuurd. Het projectteam ontvangt een melding.')
               setRemovalTarget(null)
               setDetailFile(null)
             } catch (err) {
@@ -355,12 +362,12 @@ function RequestsTab({ pendingRequests, submittedRequests, completedRequests, pe
   return (
     <div className="my-docs">
       {both && (
-        <div className="my-docs__filter" role="group" aria-label="Soort verzoek">
+        <div className="tag-filter" role="group" aria-label="Soort verzoek">
           {[['alles', 'Alles'], ['tekenen', 'Tekenen'], ['aanleveren', 'Aanleveren']].map(([id, label]) => (
             <button
               key={id}
               type="button"
-              className={`my-docs__filter-btn ${active === id ? 'my-docs__filter-btn--active' : ''}`}
+              className={`tag-filter__pill ${active === id ? 'tag-filter__pill--active' : ''}`}
               aria-pressed={active === id}
               onClick={() => setFilter(id)}
             >
@@ -373,7 +380,6 @@ function RequestsTab({ pendingRequests, submittedRequests, completedRequests, pe
       {pending.length > 0 && (
         <section className="my-docs__section">
           <h2 className="my-docs__section-title">
-            <i className="fa-solid fa-circle-exclamation" style={{ color: 'var(--accent-orange, #F5A623)' }} />
             Actie vereist
             <span className="my-docs__count">{pending.length}</span>
           </h2>
@@ -398,7 +404,6 @@ function RequestsTab({ pendingRequests, submittedRequests, completedRequests, pe
       {submitted.length > 0 && (
         <section className="my-docs__section">
           <h2 className="my-docs__section-title">
-            <i className="fa-solid fa-clock" style={{ color: 'var(--accent-blue, #4A90D9)' }} />
             In behandeling
           </h2>
           <div className="my-docs__cards">
@@ -412,7 +417,6 @@ function RequestsTab({ pendingRequests, submittedRequests, completedRequests, pe
       {done.length > 0 && (
         <section className="my-docs__section">
           <h2 className="my-docs__section-title">
-            <i className="fa-solid fa-circle-check" style={{ color: 'var(--accent-green, #3BD269)' }} />
             Afgerond
           </h2>
           <div className="doc-list">
@@ -444,7 +448,7 @@ function CompletedRequestRow({ request: req, onOpen }) {
       <div className="doc-row__info">
         <span className="doc-row__title">{req.title}</span>
         <div className="doc-row__meta">
-          <span className="doc-row__source" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
+          <span className="feed-card__tag" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
           <span>{CATEGORY_LABELS[req.category] || req.category}</span>
           <span>{timeAgo(req.reviewed_at || req.updated_at)}</span>
         </div>
@@ -475,7 +479,7 @@ function SignatureRow({ signature, onOpen }) {
       <div className="doc-row__info">
         <span className="doc-row__title">{signature.title}</span>
         <div className="doc-row__meta">
-          <span className="doc-row__source" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
+          <span className="feed-card__tag" style={{ background: sc.bg, color: sc.color }}>{sc.label}</span>
           {signed && signature.signed_at && <span>{date(signature.signed_at)}</span>}
           {signature.countersigned_at && (
             <span>Bevestigd door {signature.org_name || 'de organisatie'}</span>
@@ -503,7 +507,7 @@ function SignatureCard({ signature, onOpen }) {
   return (
     <div className={`request-card ${isOverdue ? 'request-card--overdue' : ''}`} onClick={onOpen} role="button" tabIndex={0} style={{ cursor: 'pointer' }}>
       <div className="request-card__header">
-        <span className="request-card__type" style={{ background: sc.bg, color: sc.color }}>
+        <span className="feed-card__tag" style={{ background: sc.bg, color: sc.color }}>
           Ter ondertekening
         </span>
         {signature.due_at && (
@@ -582,10 +586,9 @@ function SignedDownloadButton({ signedPath, fileName, label = 'Download getekend
   return (
     <button
       type="button"
-      className={primary ? 'btn-primary' : 'btn-secondary'}
+      className={`${primary ? 'btn-primary' : 'btn-secondary'} btn-sm`}
       onClick={onClick}
       disabled={busy || !signedPath}
-      style={{ fontSize: 'var(--type-caption)' }}
     >
       <i className="fa-solid fa-download" />
       {busy ? 'Laden…' : label}
@@ -593,7 +596,7 @@ function SignedDownloadButton({ signedPath, fileName, label = 'Download getekend
   )
 }
 
-function DocumentsTab({ files, currentUserId, uploading, onUpload, onOpenDetail, onDelete }) {
+function DocumentsTab({ files, currentUserId, uploading, onUpload, onOpenDetail }) {
   const uploadButton = (
     <button className="btn-primary" onClick={onUpload} disabled={uploading}>
       <i className={`fa-solid ${uploading ? 'fa-spinner fa-spin' : 'fa-upload'}`} />
@@ -604,10 +607,7 @@ function DocumentsTab({ files, currentUserId, uploading, onUpload, onOpenDetail,
   // Sectie-header met titel + knop, zodat de knop niet los rechts hangt.
   const header = (
     <div className="my-docs__section-header">
-      <div>
-        <h2 className="my-docs__section-heading">Jouw documenten</h2>
-        <p className="my-docs__section-sub">Bestanden die het team met je heeft gedeeld en documenten die je zelf hebt toegevoegd.</p>
-      </div>
+      <h2 className="my-docs__section-title">Jouw documenten</h2>
       {uploadButton}
     </div>
   )
@@ -620,8 +620,7 @@ function DocumentsTab({ files, currentUserId, uploading, onUpload, onOpenDetail,
         {notice}
         <div className="empty-inline">
           <i className="fa-solid fa-folder-open" />
-          <h3 className="empty-inline__title">Geen documenten</h3>
-          <p>Er staan nog geen documenten voor je klaar. Voeg zelf iets toe met de knop hierboven.</p>
+          <h3 className="empty-inline__title">Nog geen documenten</h3>
         </div>
       </>
     )
@@ -638,7 +637,6 @@ function DocumentsTab({ files, currentUserId, uploading, onUpload, onOpenDetail,
             file={file}
             isOwn={file.uploaded_by === currentUserId}
             onOpen={() => onOpenDetail(file)}
-            onDelete={() => onDelete(file)}
           />
         ))}
       </div>
@@ -646,22 +644,18 @@ function DocumentsTab({ files, currentUserId, uploading, onUpload, onOpenDetail,
   )
 }
 
-function DocumentFileCard({ file, isOwn, onOpen, onDelete }) {
+function DocumentFileCard({ file, isOwn, onOpen }) {
   const icon = fileIcon(file.file_type || file.file_name)
   const iconColor = fileIconColor(file.file_type || file.file_name)
 
   return (
     <div className="request-card" onClick={onOpen} role="button" tabIndex={0}>
       <div className="request-card__header">
-        <span className="request-card__type" style={{ background: 'var(--accent-primary-light, rgba(var(--accent-blue-rgb), 0.12))', color: 'var(--accent-primary, #4A90D9)' }}>
+        <span className="feed-card__tag" style={{ background: TAG.blue.bg, color: TAG.blue.color }}>
           {CATEGORY_LABELS[file.category] || file.category || 'Document'}
         </span>
-        <span className="request-card__type" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>
-          {isOwn ? (
-            <><i className="fa-solid fa-user" /> Zelf toegevoegd</>
-          ) : (
-            <><i className="fa-solid fa-users" /> Door team toegevoegd</>
-          )}
+        <span className="feed-card__tag" style={{ background: TAG.neutral.bg, color: TAG.neutral.color }}>
+          {isOwn ? 'Zelf toegevoegd' : 'Door team toegevoegd'}
         </span>
         {file.file_size > 0 && (
           <span style={{ fontSize: 'var(--fs-12)', color: 'var(--text-tertiary)' }}>{formatFileSize(file.file_size)}</span>
@@ -677,20 +671,9 @@ function DocumentFileCard({ file, isOwn, onOpen, onDelete }) {
       </div>
 
       <div className="request-card__footer">
-        <div className="request-card__meta" style={{ flex: 1 }}>
+        <div className="request-card__meta">
           <span>{timeAgo(file.created_at)}</span>
         </div>
-        {isOwn && (
-          <button
-            type="button"
-            className="my-docs__card-delete"
-            onClick={(e) => { e.stopPropagation(); onDelete() }}
-            aria-label="Verwijderen"
-            title="Verwijderen"
-          >
-            <i className="fa-solid fa-trash" />
-          </button>
-        )}
       </div>
     </div>
   )
@@ -703,7 +686,7 @@ function RequestCard({ request, uploading, onUpload, onMarkReviewed, onDownload,
   return (
     <div className={`request-card ${isOverdue ? 'request-card--overdue' : ''}`} onClick={onOpen} role="button" tabIndex={0}>
       <div className="request-card__header">
-        <span className="request-card__type" style={{ background: sc.bg, color: sc.color }}>
+        <span className="feed-card__tag" style={{ background: sc.bg, color: sc.color }}>
           {TYPE_LABELS[request.type] || request.type}
         </span>
         {request.deadline && (
@@ -752,8 +735,8 @@ function RequestCard({ request, uploading, onUpload, onMarkReviewed, onDownload,
           </button>
         )}
         {request.status === 'submitted' && (
-          <span className="request-card__status-badge" style={{ background: sc.bg, color: sc.color }}>
-            <i className="fa-solid fa-clock" /> Wacht op beoordeling
+          <span className="feed-card__tag" style={{ background: sc.bg, color: sc.color }}>
+            Wacht op beoordeling
           </span>
         )}
         <div className="request-card__meta">
@@ -829,23 +812,23 @@ function IdentityCheckInfo({ request, compact }) {
 function RequestDetailModal({ request, uploading, onClose, onDownload, onUpload, onMarkReviewed }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: 600 }}>
-        <div className="modal-header">
-          <h2>{request.title}</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Sluiten">
+      <div className="modal-card my-docs__detail" onClick={e => e.stopPropagation()} style={{ maxWidth: 600 }}>
+        <div className="modal-detail-actions">
+          <button onClick={onClose} aria-label="Sluiten">
             <i className="fa-solid fa-xmark" />
           </button>
         </div>
-        <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="my-docs__detail-body">
+          <h2 className="my-docs__detail-title">{request.title}</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span className="request-card__type" style={{ background: STATUS_CONFIG[request.status]?.bg, color: STATUS_CONFIG[request.status]?.color }}>
+            <span className="feed-card__tag" style={{ background: STATUS_CONFIG[request.status]?.bg, color: STATUS_CONFIG[request.status]?.color }}>
               {TYPE_LABELS[request.type] || request.type}
             </span>
-            <span className="request-card__type" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>
+            <span className="feed-card__tag" style={{ background: TAG.neutral.bg, color: TAG.neutral.color }}>
               {CATEGORY_LABELS[request.category] || request.category}
             </span>
             {request.status !== 'pending' && (
-              <span className="request-card__type" style={{ background: STATUS_CONFIG[request.status]?.bg, color: STATUS_CONFIG[request.status]?.color }}>
+              <span className="feed-card__tag" style={{ background: STATUS_CONFIG[request.status]?.bg, color: STATUS_CONFIG[request.status]?.color }}>
                 {STATUS_CONFIG[request.status]?.label}
               </span>
             )}
@@ -970,23 +953,21 @@ function FileDetailModal({ file, isOwn, removalRequest, hasPendingRemoval, onClo
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: 720 }}>
-        <div className="modal-header">
-          <h2>{file.title}</h2>
-          <div style={{ display: 'flex', gap: 2 }}>
-            {isOwn && (
-              <button className="modal-close my-docs__modal-delete" onClick={onDelete} aria-label="Verwijderen" title="Verwijderen">
-                <i className="fa-solid fa-trash" />
-              </button>
-            )}
-            <button className="modal-close" onClick={onClose} aria-label="Sluiten">
-              <i className="fa-solid fa-xmark" />
+      <div className="modal-card my-docs__detail" onClick={e => e.stopPropagation()}>
+        <div className="modal-detail-actions">
+          {isOwn && (
+            <button className="modal-detail-actions__danger" onClick={onDelete} aria-label="Verwijderen" title="Verwijderen">
+              <i className="fa-solid fa-trash" />
             </button>
-          </div>
+          )}
+          <button onClick={onClose} aria-label="Sluiten">
+            <i className="fa-solid fa-xmark" />
+          </button>
         </div>
-        <div style={{ padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="my-docs__detail-body">
+          <h2 className="my-docs__detail-title">{file.title}</h2>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-            <span className="request-card__type" style={{ background: 'var(--accent-primary-light, rgba(var(--accent-blue-rgb), 0.12))', color: 'var(--accent-primary, #4A90D9)' }}>
+            <span className="feed-card__tag" style={{ background: TAG.blue.bg, color: TAG.blue.color }}>
               {CATEGORY_LABELS[file.category] || file.category || 'Document'}
             </span>
             {file.file_size > 0 && (

@@ -65,8 +65,13 @@ export default function PostDetail({ post, onClose, onLike, onReaction, onFollow
                 </button>
               )}
               {canModerate && (
-                <button onClick={() => onPin?.(post.id)} title={post.is_pinned ? 'Losmaken' : 'Vastpinnen'} aria-label={post.is_pinned ? 'Losmaken' : 'Vastpinnen'}>
-                  <i className={`fa-solid fa-thumbtack${post.is_pinned ? ' feed-card__pin--active' : ''}`} />
+                <button
+                  onClick={() => onPin?.(post.id)}
+                  title={post.is_pinned ? 'Losmaken' : 'Vastpinnen'}
+                  aria-label={post.is_pinned ? 'Losmaken' : 'Vastpinnen'}
+                  className={post.is_pinned ? 'modal-detail-actions__btn--active' : ''}
+                >
+                  <i className="fa-solid fa-thumbtack" />
                 </button>
               )}
               <button className="modal-detail-actions__danger" onClick={() => { onDelete?.(post.id); onClose() }} title="Verwijderen" aria-label="Verwijderen">
@@ -175,7 +180,7 @@ export default function PostDetail({ post, onClose, onLike, onReaction, onFollow
           {loading ? (
             <p className="post-detail-loading">Laden...</p>
           ) : comments.length === 0 ? (
-            <p className="post-detail-empty">Nog geen reacties. Wees de eerste!</p>
+            <p className="post-detail-empty">Nog geen reacties</p>
           ) : (
             <div className="comments-list">
               {comments.map(c => (

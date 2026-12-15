@@ -1,7 +1,7 @@
 import { useState, useRef, useLayoutEffect } from 'react'
 import { useUpdateComments } from '../hooks/useUpdates'
 import { useAuth } from '../contexts/AuthContext'
-import { UPDATE_TAG_COLORS, UPDATE_TAG_ICONS, timeAgo, REACTIONS, REACTION_MAP } from '../lib/constants'
+import { UPDATE_TAG_COLORS, timeAgo, REACTIONS, REACTION_MAP } from '../lib/constants'
 import Linkify from './Linkify'
 import { downloadProjectFile } from '../lib/storage'
 
@@ -60,12 +60,17 @@ export default function UpdateDetail({ update, onClose, onEdit, onTogglePin, onR
     }
   }
 
-  const tagColors = UPDATE_TAG_COLORS[update.tag]
+  const tagColors = UPDATE_TAG_COLORS[update.tag] || { bg: 'var(--bg-hover)', color: 'var(--text-secondary)' }
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="update-detail-card" onClick={e => e.stopPropagation()}>
         <div className="modal-detail-actions">
+          {canEdit && (
+            <button onClick={() => { onEdit?.(update); onClose() }} title="Bewerken" aria-label="Bewerken">
+              <i className="fa-solid fa-pen" />
+            </button>
+          )}
           {onTogglePin && (
             <button
               onClick={() => onTogglePin(update)}
@@ -76,11 +81,6 @@ export default function UpdateDetail({ update, onClose, onEdit, onTogglePin, onR
               <i className="fa-solid fa-thumbtack" />
             </button>
           )}
-          {canEdit && (
-            <button onClick={() => { onEdit?.(update); onClose() }} title="Bewerken" aria-label="Bewerken">
-              <i className="fa-solid fa-pen" />
-            </button>
-          )}
           <button onClick={onClose} aria-label="Sluiten">
             <i className="fa-solid fa-xmark" />
           </button>
@@ -88,15 +88,14 @@ export default function UpdateDetail({ update, onClose, onEdit, onTogglePin, onR
 
         {/* Update content */}
         <div className="post-detail-content">
+          {update.is_pinned && (
+            <div className="feed-card__pinned">
+              <i className="fa-solid fa-thumbtack" /> Vastgepind
+            </div>
+          )}
           <div className="update-detail__header">
-            {update.is_pinned && (
-              <span className="update-card__pinned-badge" title="Vastgepind">
-                <i className="fa-solid fa-thumbtack" /> Vastgepind
-              </span>
-            )}
-            {update.tag && tagColors && (
-              <span className="update-detail__tag" style={{ background: tagColors.bg, color: tagColors.color }}>
-                {UPDATE_TAG_ICONS[update.tag] && <i className={`${UPDATE_TAG_ICONS[update.tag]} update-tag__icon`} aria-hidden="true" />}
+            {update.tag && (
+              <span className="feed-card__tag" style={{ background: tagColors.bg, color: tagColors.color }}>
                 {update.tag}
               </span>
             )}
@@ -208,7 +207,7 @@ export default function UpdateDetail({ update, onClose, onEdit, onTogglePin, onR
           {loading ? (
             <p className="post-detail-loading">Laden...</p>
           ) : comments.length === 0 ? (
-            <p className="post-detail-empty">Nog geen reacties. Wees de eerste!</p>
+            <p className="post-detail-empty">Nog geen reacties</p>
           ) : (
             <div className="comments-list">
               {comments.map(c => (
