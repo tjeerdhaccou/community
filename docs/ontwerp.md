@@ -29,6 +29,7 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Aantal dat om actie vraagt | Rood, met `var(--notif-bg)` en `var(--notif-text)`: `.my-docs__count`, `.chat-conv__badge`, de tellers in het menu. | `MyDocuments.jsx` |
 | Iets nieuws sinds de vorige keer | Een blauw bolletje zonder getal: `.sidebar-dot`, `.bottom-nav-dot`. Zie `useSidebarSignals.js`. | menu |
 | Kopje boven een groep in een lijst | De rustige bijschriftstijl: `.besluiten-feed__label`, `.my-docs__section-title`, `.events-feed__group-label`. Geen icoon, geen kleur. | `Besluiten.jsx` |
+| Een onderdeel dat een groot scherm nodig heeft (paginabouwer, aanmeldformulier bewerken) | Op de telefoon blijft het menu-item staan en toont de pagina `DesktopOnly`: één regel en de knop Link delen. Bepaal de schermmaat met `useIsNarrow()`. | `PageBuilder/index.jsx`, `Ledenwerving.jsx` |
 | Lege staat | `.empty-inline` met een icoon en één korte regel: "Nog geen documenten". Geen uitleg wat je moet doen, geen punt. | `Besluiten.jsx` |
 | Laden | "Laden..." (drie punten) in `.loading-inline`, of `Skeleton` | `Besluiten.jsx` |
 | Bevestigen | `ConfirmModal`, of `useConfirm()` waar dat handiger is. Nooit `window.confirm`. Elke actie die meteen iets weghaalt of afsluit vraagt eerst om bevestiging. In een formulier dat je met een knop opslaat hoeft dat niet voor een veld dat je leegmaakt (logo, omslagfoto): opslaan is daar de bevestiging. | `Members.jsx` |

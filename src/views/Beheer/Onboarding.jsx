@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useIsNarrow } from '../../hooks/useIsNarrow'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { safeStorage } from '../../lib/safeStorage'
@@ -10,6 +11,7 @@ import { useProject } from '../../contexts/ProjectContext'
  * linkt naar de bestaande beheertool. Alleen zichtbaar voor admins.
  */
 export default function Onboarding() {
+  const narrow = useIsNarrow()
   const { project, role, basePath, onboardingActive } = useProject()
   const navigate = useNavigate()
   const [counts, setCounts] = useState({ sections: 0, invites: 0, members: 0, groups: 0 })
@@ -81,6 +83,7 @@ export default function Onboarding() {
       done: counts.sections > 0,
       to: 'page-builder',
       cta: 'Open de Paginabouwer',
+      desktopOnly: true,
     },
     {
       key: 'intake',
@@ -175,7 +178,7 @@ export default function Onboarding() {
                 <span className="dash-card__title">{step.title}</span>
                 <span className="dash-card__meta">{step.desc}</span>
                 <span className="onboarding-step__cta">
-                  {step.done ? 'Aanpassen' : step.cta}
+                  {step.desktopOnly && narrow ? 'Op een computer' : step.done ? 'Aanpassen' : step.cta}
                   <i className="fa-solid fa-arrow-right" aria-hidden="true" />
                 </span>
               </span>
