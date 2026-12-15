@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import PageSearch from '../../components/PageSearch'
 import { useSearchParams } from 'react-router-dom'
 import HeaderAction from '../../components/HeaderAction'
@@ -98,12 +98,12 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
   function renderSection(title, list, hint) {
     if (list.length === 0) return null
     return (
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
-          <h2 style={{ fontSize: 'var(--type-title)', fontWeight: 700 }}>{title}</h2>
+      <section className="groepen-sectie">
+        <div className="groepen-sectie__kop">
+          <h2 className="groepen-sectie__titel">{title}</h2>
           <span className="groepen-sectie__uitleg">{hint}</span>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="groepen-sectie__lijst">
           {list.map(wg => (
             <WorkgroupCard
               key={wg.id}
@@ -124,7 +124,7 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
             />
           ))}
         </div>
-      </div>
+      </section>
     )
   }
 
@@ -193,75 +193,88 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
 function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, onDelete, onAddMember, onRemoveMember, canDelete }) {
   const memberIds = new Set(members.map(m => m.profile?.id))
   const addable = allMembers.filter(m => m.profile?.id && !memberIds.has(m.profile.id))
+  const [showMenu, setShowMenu] = useState(false)
+  const menuRef = useRef(null)
+
+  // Close the card menu on a click outside it (same as PostCard).
+  useEffect(() => {
+    if (!showMenu) return
+    const close = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setShowMenu(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [showMenu])
 
   return (
-    <div style={{
-      background: 'var(--bg-surface)',
-      borderRadius: 'var(--radius-md, 12px)',
-      boxShadow: 'var(--shadow-sm, 0 1px 3px rgba(0,0,0,0.08))',
-      overflow: 'hidden',
-    }}>
-      <div className="wg-card__row" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: 16 }}>
-        <div className="wg-card__icon" style={{
-          flexShrink: 0, width: 38, height: 38, borderRadius: '50%',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: 'var(--bg-hover)', color: 'var(--accent-primary, #4A90D9)',
-        }}>
+    <div className="group-card">
+      <div className="group-card__head">
+        <div className="group-card__icon">
           <i className={wgIcon(wg.icon)} />
         </div>
-        <div className="wg-card__text" style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 'var(--type-title)', fontWeight: 700, color: 'var(--text-primary)' }}>{wg.name}</div>
-          {wg.description && (
-            <div style={{ fontSize: 'var(--type-text)', color: 'var(--text-primary)', marginTop: 2 }}>{wg.description}</div>
+        <div className="group-card__text">
+          <div className="group-card__title">{wg.name}</div>
+          {wg.description && <div className="group-card__desc">{wg.description}</div>}
+        </div>
+        <div className="group-card__meta">
+          <span className="feed-card__tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>
+            {TYPE_LABELS[wg.type] || wg.type}
+          </span>
+          <button className="btn-secondary btn-sm" onClick={onToggle} aria-expanded={expanded}>
+            <i className="fa-solid fa-users" /> {members.length}
+            <i className={`fa-solid fa-chevron-${expanded ? 'up' : 'down'} group-card__chevron`} />
+          </button>
+        </div>
+        <div className="feed-card__menu-wrap" ref={menuRef}>
+          <button className="feed-card__menu-btn" onClick={() => setShowMenu(!showMenu)} aria-label="Menu">
+            <i className="fa-solid fa-ellipsis" />
+          </button>
+          {showMenu && (
+            <div className="feed-card__menu">
+              <button onClick={() => { onEdit(); setShowMenu(false) }}>
+                <i className="fa-solid fa-pen" /> Bewerken
+              </button>
+              {canDelete && (
+                <button className="feed-card__menu-danger" onClick={() => { onDelete(); setShowMenu(false) }}>
+                  <i className="fa-solid fa-trash" /> Verwijderen
+                </button>
+              )}
+            </div>
           )}
         </div>
-        <span className="doc-row__source wg-card__type" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)', flexShrink: 0 }}>
-          {TYPE_LABELS[wg.type] || wg.type}
-        </span>
-        <button className="btn-secondary btn-sm" onClick={onToggle} style={{ flexShrink: 0 }}>
-          <i className="fa-solid fa-users" /> {members.length}
-          <i className={`fa-solid fa-chevron-${expanded ? 'up' : 'down'}`} style={{ marginLeft: 6, fontSize: 'var(--fs-12)' }} />
-        </button>
-        <button className="btn-secondary btn-sm" onClick={onEdit} title="Bewerken" style={{ flexShrink: 0 }}>
-          <i className="fa-solid fa-pen" />
-        </button>
-        {canDelete && (
-          <button className="btn-secondary btn-sm" onClick={onDelete} title="Verwijderen" style={{ flexShrink: 0, color: 'var(--accent-red)' }}>
-            <i className="fa-solid fa-trash" />
-          </button>
-        )}
       </div>
 
       {expanded && (
-        <div style={{ padding: '0 16px 16px', borderTop: '1px solid var(--bg-hover)' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-            {members.length === 0 ? (
-              <p style={{ fontSize: 'var(--text-caption)', color: 'var(--text-tertiary)' }}>Nog geen leden in deze groep.</p>
-            ) : members.map(m => (
-              <div key={m.profile?.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                {m.profile?.avatar_url ? (
-                  <img src={m.profile.avatar_url} alt="" style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }} />
-                ) : (
-                  <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'var(--bg-hover)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-12)', color: 'var(--text-secondary)' }}>
-                    {(m.profile?.full_name || '?')[0]}
-                  </div>
-                )}
-                <span style={{ flex: 1, fontSize: 'var(--text-body, 14px)', color: 'var(--text-primary)' }}>{m.profile?.full_name || 'Onbekend'}</span>
-                <button className="btn-secondary btn-sm" onClick={() => onRemoveMember(m.profile.id)} title="Uit groep halen">
-                  <i className="fa-solid fa-xmark" />
-                </button>
-              </div>
-            ))}
-          </div>
+        <div className="group-card__body">
+          {members.length === 0 ? (
+            <p className="group-card__empty">Nog geen leden</p>
+          ) : (
+            <div className="group-card__members">
+              {members.map(m => (
+                <div key={m.profile?.id} className="group-card__member">
+                  {m.profile?.avatar_url ? (
+                    <img src={m.profile.avatar_url} alt="" className="group-card__avatar" />
+                  ) : (
+                    <div className="group-card__avatar group-card__avatar--placeholder">
+                      {(m.profile?.full_name || '?')[0]}
+                    </div>
+                  )}
+                  <span className="group-card__member-name">{m.profile?.full_name || 'Onbekend'}</span>
+                  <button className="item-remove" onClick={() => onRemoveMember(m.profile.id)} title="Uit groep halen" aria-label="Uit groep halen">
+                    <i className="fa-solid fa-xmark" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
 
           {addable.length > 0 && (
-            <div style={{ marginTop: 12 }}>
+            <div className="form-group">
+              <label htmlFor={`wg-add-${wg.id}`}>Lid toevoegen</label>
               <select
+                id={`wg-add-${wg.id}`}
                 value=""
                 onChange={e => { if (e.target.value) onAddMember(e.target.value) }}
-                style={{ width: '100%' }}
               >
-                <option value="">+ Lid toevoegen...</option>
+                <option value="">Kies een lid</option>
                 {addable.map(m => (
                   <option key={m.profile.id} value={m.profile.id}>{m.profile.full_name || m.profile.email}</option>
                 ))}
@@ -293,7 +306,7 @@ function WorkgroupModal({ workgroup, decisionsOn, onClose, onSave }) {
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-card" onClick={e => e.stopPropagation()} style={{ maxWidth: 720 }}>
+      <div className="modal-card" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2>{isEdit ? 'Groep bewerken' : 'Nieuwe groep'}</h2>
           <button className="modal-close" onClick={onClose} aria-label="Sluiten">
@@ -322,19 +335,15 @@ function WorkgroupModal({ workgroup, decisionsOn, onClose, onSave }) {
 
           <div className="form-group">
             <label>Icoon</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <div className="group-icons">
               {ICON_OPTIONS.map(opt => (
                 <button
                   type="button"
                   key={opt}
                   onClick={() => setIcon(opt)}
-                  style={{
-                    width: 40, height: 40, borderRadius: 'var(--radius-sm, 8px)', cursor: 'pointer',
-                    border: 'none',
-                    background: icon === opt ? 'var(--accent-primary, #4A90D9)' : 'var(--bg-hover)',
-                    color: icon === opt ? 'var(--accent-on-fill, #fff)' : 'var(--text-secondary)',
-                  }}
+                  className={`group-icons__btn ${icon === opt ? 'group-icons__btn--active' : ''}`}
                   aria-label={opt}
+                  aria-pressed={icon === opt}
                 >
                   <i className={`fa-solid fa-${opt}`} />
                 </button>
@@ -342,7 +351,7 @@ function WorkgroupModal({ workgroup, decisionsOn, onClose, onSave }) {
             </div>
           </div>
 
-          <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
+          <div className="modal-actions">
             <button type="button" className="btn-secondary" onClick={onClose}>Annuleren</button>
             <button type="submit" className="btn-primary" disabled={saving || !name.trim()}>
               {saving ? 'Opslaan...' : (isEdit ? 'Opslaan' : 'Groep aanmaken')}

@@ -8,6 +8,7 @@ import ImageCropper from '../components/ImageCropper'
 import ProfileEditModal from '../components/ProfileEditModal'
 import ConfirmModal from '../components/ConfirmModal'
 import { useToast } from '../components/Toast'
+import { ROLE_COLORS, tagStyle } from '../lib/constants'
 
 const MAIN_DOMAIN = import.meta.env.VITE_MAIN_DOMAIN || 'buuur.nl'
 
@@ -248,7 +249,7 @@ export default function OrgSettings({ orgId: orgIdProp }) {
               <button type="button" className="btn-secondary btn-sm" onClick={() => logoRef.current?.click()}>
                 {uploading ? 'Uploaden...' : 'Logo wijzigen'}
               </button>
-              <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} style={{ display: 'none' }} />
+              <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} hidden />
             </div>
             <div className="form-group">
               <label htmlFor="org-name">Naam</label>
@@ -258,7 +259,7 @@ export default function OrgSettings({ orgId: orgIdProp }) {
 
           <div className="profile-section">
             <h3 className="profile-section__title">Uitnodigingsmail</h3>
-            <p className="form-hint" style={{ marginBottom: 16 }}>
+            <p className="form-hint org-settings__hint">
               Standaardtekst voor uitnodigingsmails van alle projecten in deze organisatie.
               Projecten kunnen deze overschrijven met hun eigen tekst.
             </p>
@@ -271,7 +272,7 @@ export default function OrgSettings({ orgId: orgIdProp }) {
                 rows={5}
                 placeholder={'Bijvoorbeeld:\n\nWelkom bij {projectnaam}! We helpen woongroepen om samen te bouwen aan een fijne plek.'}
               />
-              <p className="form-hint" style={{ marginTop: 8 }}>
+              <p className="form-hint">
                 Variabelen: <code>{'{naam}'}</code> = naam van de uitgenodigde, <code>{'{projectnaam}'}</code> = naam van het project.
                 Lege regel tussen alinea&apos;s.
               </p>
@@ -304,8 +305,10 @@ export default function OrgSettings({ orgId: orgIdProp }) {
                         {a.profile?.full_name || 'Onbekend'}
                         {isSelf && <span className="org-admin-row__you"> (jij)</span>}
                       </span>
-                      <span className="org-admin-row__role">{a.role === 'admin' ? 'Beheerder' : a.role}</span>
                     </div>
+                    <span className="feed-card__tag" style={tagStyle(ROLE_COLORS[a.role])}>
+                      {a.role === 'admin' ? 'Beheerder' : a.role}
+                    </span>
                     {isSelf && (
                       <i className="fa-solid fa-pen org-admin-row__edit-icon" />
                     )}
@@ -335,8 +338,10 @@ export default function OrgSettings({ orgId: orgIdProp }) {
                       </div>
                       <div className="org-admin-row__info">
                         <span className="org-admin-row__name">{inv.email}</span>
-                        <span className="org-admin-row__role">Uitgenodigd, wacht op aanmelding</span>
                       </div>
+                      <span className="feed-card__tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>
+                        Uitgenodigd
+                      </span>
                       <button
                         type="button"
                         className="btn-icon"
@@ -351,10 +356,11 @@ export default function OrgSettings({ orgId: orgIdProp }) {
               </div>
             )}
 
-            <div className="org-invite-admin">
-              <h4 className="org-invite-admin__title">Beheerder toevoegen</h4>
+            <div className="form-group org-invite-admin">
+              <label htmlFor="org-invite-email">Beheerder toevoegen</label>
               <div className="org-invite-admin__form">
                 <input
+                  id="org-invite-email"
                   type="email"
                   placeholder="E-mailadres..."
                   value={inviteEmail}

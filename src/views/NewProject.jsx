@@ -116,7 +116,7 @@ export default function NewProject({ orgId: orgIdProp }) {
               <button type="button" className="btn-secondary btn-sm" onClick={() => logoRef.current?.click()}>
                 {uploading ? 'Uploaden...' : 'Logo uploaden'}
               </button>
-              <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} style={{ display: 'none' }} />
+              <input ref={logoRef} type="file" accept="image/*" onChange={handleLogoSelect} hidden />
             </div>
           </div>
 
