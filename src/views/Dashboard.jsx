@@ -314,7 +314,7 @@ export default function Dashboard() {
         {featureEnabled('roadmap') && (
           <div className="dash-stat" onClick={() => navigate(`${basePath}/roadmap`)} role="button" tabIndex={0}>
             <i className="fa-solid fa-road dash-stat__icon" style={{ color: navColor('roadmap') }} />
-            <span className="dash-stat__value">{activePhase?.subtitle || activePhase?.name || '—'}</span>
+            <span className="dash-stat__value">{activePhase?.subtitle || activePhase?.name || ''}</span>
             <span className="dash-stat__label">Fase</span>
           </div>
         )}

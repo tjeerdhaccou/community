@@ -7113,12 +7113,6 @@ select.input {
   font-weight: var(--weight-semibold);
   color: var(--text-tertiary);
 }
-.profile-public-note__sub {
-  margin-top: 4px !important;
-  font-size: var(--type-text) !important;
-  font-weight: var(--weight-regular);
-  color: var(--text-primary) !important;
-}
 .profile-public-note button {
   flex-shrink: 0;
   white-space: nowrap;

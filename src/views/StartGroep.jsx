@@ -185,7 +185,7 @@ export default function StartGroep() {
   const panel = step === 'creating' ? (
     <div className="lp-sg__busy" role="status">
       <h2>Je groep wordt klaargezet</h2>
-      <p><i className="fa-solid fa-spinner fa-spin" aria-hidden="true" /> Een ogenblik…</p>
+      <p><i className="fa-solid fa-spinner fa-spin" aria-hidden="true" /> Een ogenblik...</p>
     </div>
   ) : step === 'code' ? (
     <>
@@ -208,7 +208,7 @@ export default function StartGroep() {
         <div className="lp-form__actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <button type="button" className="lp-back" style={{ margin: 0 }} onClick={handleResend}>Nieuwe code sturen</button>
           <button type="submit" className="lp-btn" disabled={busy || code.length < 6}>
-            {busy ? 'Controleren…' : 'Groep starten'} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            {busy ? 'Controleren...' : 'Groep starten'} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
           </button>
         </div>
       </form>
@@ -286,7 +286,7 @@ export default function StartGroep() {
 
         <div className="lp-form__actions">
           <button type="submit" className="lp-btn" disabled={busy || !formValid}>
-            {busy ? 'Versturen…' : user ? 'Groep starten' : 'Verder'} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            {busy ? 'Versturen...' : user ? 'Groep starten' : 'Verder'} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
           </button>
         </div>
       </form>

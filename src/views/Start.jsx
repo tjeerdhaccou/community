@@ -167,7 +167,7 @@ export default function Start() {
 
                 <div className="lp-form__actions">
                   <button type="submit" className="lp-btn" disabled={submitting}>
-                    {submitting ? 'Versturen…' : 'Verstuur'} <i className="fa-solid fa-paper-plane" aria-hidden="true" />
+                    {submitting ? 'Versturen...' : 'Verstuur'} <i className="fa-solid fa-paper-plane" aria-hidden="true" />
                   </button>
                 </div>
               </form>

@@ -100,7 +100,7 @@ export default function IntakeQuestionEditor({ questions, onAdd, onUpdate, onDel
     <div className="intake-editor">
       {questions.length === 0 && !adding && (
         <p className="intake-editor__empty">
-          Nog geen vragen toegevoegd. Voeg vragen toe die geïnteresseerden moeten beantwoorden.
+          Nog geen vragen
         </p>
       )}
 
@@ -177,7 +177,7 @@ export default function IntakeQuestionEditor({ questions, onAdd, onUpdate, onDel
           <div className="form-group">
             <label>Profielveld</label>
             <select value={fieldKey} onChange={e => { setFieldKey(e.target.value); setNewText('') }} autoFocus>
-              <option value="">Kies een profielveld…</option>
+              <option value="">Kies een profielveld...</option>
               {availableProfileGroups.map(g => (
                 <optgroup key={g.group} label={g.group}>
                   {g.fields.map(f => <option key={f.key} value={f.key}>{f.label}</option>)}

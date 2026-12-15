@@ -591,7 +591,7 @@ export default function PublicProject({ slugOverride }) {
       {isPreview && (
         <div className="pub-concept-banner">
           <i className="fa-solid fa-eye" />
-          <span>Dit is een <strong>voorbeeld</strong> — nog niet gepubliceerd voor bezoekers</span>
+          <span>Dit is een <strong>voorbeeld</strong>, nog niet gepubliceerd voor bezoekers</span>
         </div>
       )}
       {/* Hero */}

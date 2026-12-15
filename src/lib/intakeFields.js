@@ -48,7 +48,7 @@ export const INTAKE_FIELDS = [
   { key: 'date_of_birth', label: 'Geboortedatum', type: 'date', column: 'date_of_birth', group: 'Persoonlijk',
     help: 'We gebruiken je leeftijd alleen om de samenstelling van de groep beter te begrijpen.' },
   { key: 'gender', label: 'Geslacht', type: 'select', column: 'gender', group: 'Persoonlijk',
-    help: 'Optioneel — kies wat het beste bij je past.', options: GENDER_OPTIONS },
+    help: 'Optioneel. Kies wat het beste bij je past.', options: GENDER_OPTIONS },
   { key: 'phone', label: 'Telefoonnummer', type: 'text', column: 'phone', group: 'Persoonlijk',
     help: 'Zodat de initiatiefnemers je kunnen bereiken.' },
 

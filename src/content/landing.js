@@ -367,7 +367,7 @@ export const START = {
       messageLabel: 'Vertel iets over je woonwens',
     },
   },
-  successTitle: 'Gelukt!',
+  successTitle: 'Gelukt',
   // {naam} wordt vervangen door de voornaam uit het formulier.
   successBody: 'Bedankt {naam}, we hebben je bericht ontvangen en nemen snel contact met je op.',
   successCta: 'Terug naar de homepage',

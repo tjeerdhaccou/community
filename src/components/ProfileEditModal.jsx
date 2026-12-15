@@ -167,7 +167,7 @@ export default function ProfileEditModal({ profile, onSave, onClose, mandatory =
             <div className="form-group form-group--half">
               <label htmlFor="prof-household">Huishouden</label>
               <select id="prof-household" value={household} onChange={e => setHousehold(e.target.value)}>
-                <option value="">Kies…</option>
+                <option value="">Kies...</option>
                 {HOUSEHOLD_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>

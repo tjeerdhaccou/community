@@ -150,7 +150,7 @@ export default function ProfileIntake() {
       <div className="intake-fill">
         <div className="intake-fill__card intake-fill__card--message">
           <i className="fa-solid fa-circle-check intake-fill__icon intake-fill__icon--done" />
-          <h1>Bedankt!</h1>
+          <h1>Bedankt</h1>
           <p>Je gegevens zijn opgeslagen. De initiatiefnemers kunnen je profiel nu inzien.</p>
           <button className="btn-primary" onClick={() => navigate(basePath || '/')}>Naar dashboard</button>
         </div>

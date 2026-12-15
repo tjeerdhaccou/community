@@ -57,7 +57,7 @@ export function CatalogFieldInput({ field, value, onChange }) {
         <label htmlFor={id}>{field.label}</label>
         <CatalogFieldHelp field={field} />
         <select id={id} value={value || ''} onChange={e => onChange(field.key, e.target.value)}>
-          <option value="">Kies…</option>
+          <option value="">Kies...</option>
           {field.options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
         </select>
       </div>

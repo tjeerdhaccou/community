@@ -71,9 +71,9 @@ export default function Ledenwerving({ embedded = false }) {
         <div className="view-header__row">
           <div>
             {!embedded && <h1>Ledenwerving</h1>}
-            <p className="view-header__subtitle">
-              {pending.length > 0 ? `${pending.length} nieuwe aanmeldingen` : 'Beheer je aanmeldformulier en aanmeldingen'}
-            </p>
+            {pending.length > 0 && (
+              <p className="view-header__subtitle">{pending.length} nieuwe aanmeldingen</p>
+            )}
           </div>
         </div>
       </div>
@@ -116,7 +116,6 @@ export default function Ledenwerving({ embedded = false }) {
             <div className="ledenwerving-empty">
               <i className="fa-solid fa-clipboard-list" />
               <h3>Aanmeldformulier is niet actief</h3>
-              <p>Ga naar het tabblad "Aanmeldformulier" om het formulier aan te zetten en de vragen in te stellen.</p>
               <button className="btn-primary" onClick={() => setTab('form')}>
                 <i className="fa-solid fa-gear" /> Formulier instellen
               </button>
@@ -127,7 +126,6 @@ export default function Ledenwerving({ embedded = false }) {
             <div className="ledenwerving-empty">
               <i className="fa-solid fa-envelope-open" />
               <h3>Nog geen aanmeldingen</h3>
-              <p>Deel je intake link op je website of social media om geïnteresseerden te bereiken.</p>
             </div>
           )}
 

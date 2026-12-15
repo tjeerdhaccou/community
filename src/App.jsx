@@ -365,7 +365,7 @@ function SubdomainNoAccess({ slug }) {
         <h2>Geen toegang tot {slug}</h2>
         <p>
           Je bent ingelogd als <strong>{user?.email}</strong>. Dat kan twee dingen betekenen:
-          het adres <strong>{slug}.{mainDomain}</strong> bestaat niet — controleer de spelling —
+          het adres <strong>{slug}.{mainDomain}</strong> bestaat niet (controleer de spelling),
           of je bent geen lid van dit project.
         </p>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
