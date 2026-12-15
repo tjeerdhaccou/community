@@ -8222,7 +8222,7 @@ select.input {
   background: var(--bg-surface);
   border-radius: var(--radius-lg, 16px) var(--radius-lg, 16px) 0 0;
 }
-.modal-detail-actions button {
+:is(.modal-detail-actions, .besluit-actions) button {
   width: 32px;
   height: 32px;
   border-radius: var(--radius-sm, 6px);
@@ -8236,7 +8236,7 @@ select.input {
   cursor: pointer;
   transition: background 0.12s, color 0.12s;
 }
-.modal-detail-actions button:hover {
+:is(.modal-detail-actions, .besluit-actions) button:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
 }
@@ -12687,12 +12687,13 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
    are round, filled and dark enough to find at a glance, and they stay in view
    while you scroll. */
 .modal-detail-actions { gap: 8px; padding: 12px 16px; }
-.modal-detail-actions button {
+/* A decision is a page, not an opened card, but its buttons are the same ones. */
+:is(.modal-detail-actions, .besluit-actions) button {
   width: 40px; height: 40px; border-radius: 50%;
   background: var(--bg-hover); color: var(--text-primary); font-size: 17px;
 }
-.modal-detail-actions button:hover { background: var(--border-default); }
-.modal-detail-actions button > i { font-weight: 900; }
+:is(.modal-detail-actions, .besluit-actions) button:hover { background: var(--border-default); }
+:is(.modal-detail-actions, .besluit-actions) button > i { font-weight: 900; }
 @media (max-width: 768px) {
   .modal-overlay .modal-detail-actions { position: sticky; top: 0; z-index: 5; }
 }

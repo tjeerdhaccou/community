@@ -202,7 +202,8 @@ export default function Besluiten() {
 
 export function StatusTag({ status }) {
   const s = STATUS_TAG[status] || STATUS_TAG.closed
-  return <span className="besluiten-tag" style={{ background: s.bg, color: s.color }}>{STATUS_LABEL[status] || status}</span>
+  // The same tag as on a post on the board: one look for every label in the app.
+  return <span className="feed-card__tag" style={{ background: s.bg, color: s.color }}>{STATUS_LABEL[status] || status}</span>
 }
 
 function ProposalCard({ p, mine, onClick }) {

@@ -88,13 +88,13 @@ export default function BesluitDetail() {
           <div className="besluit-actions">
             {/* A draft is edited with the button under the title. */}
             {p.status === 'draft' && (
-              <button onClick={() => setConfirmDelete(true)} title="Concept verwijderen" aria-label="Concept verwijderen"><i className="fa-solid fa-trash" /></button>
+              <button className="modal-detail-actions__danger" onClick={() => setConfirmDelete(true)} title="Concept verwijderen" aria-label="Concept verwijderen"><i className="fa-solid fa-trash" /></button>
             )}
             {isOpen && !p.deadline_extended_at && (
               <button onClick={() => setDialog({ kind: 'extend' })} title="Deadline verlengen" aria-label="Deadline verlengen"><i className="fa-solid fa-calendar-plus" /></button>
             )}
             {isOpen && (
-              <button onClick={() => setDialog({ kind: 'withdraw' })} title="Intrekken" aria-label="Intrekken"><i className="fa-solid fa-rotate-left" /></button>
+              <button className="modal-detail-actions__danger" onClick={() => setDialog({ kind: 'withdraw' })} title="Intrekken" aria-label="Intrekken"><i className="fa-solid fa-rotate-left" /></button>
             )}
             {canNewVersion && (
               <button
@@ -217,7 +217,7 @@ export default function BesluitDetail() {
               <li key={o.unit_id} className={o.overruled ? 'is-overruled' : ''}>
                 <div className="besluit-objections__head">
                   <strong>{o.label || 'Een lid'}</strong>
-                  {o.overruled && <span className="besluiten-tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>gepasseerd</span>}
+                  {o.overruled && <span className="feed-card__tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>gepasseerd</span>}
                   {!o.overruled && isManager && allowOverrule && (
                     <button className="btn-secondary btn-sm" onClick={() => setDialog({ kind: 'overrule', unitId: o.unit_id, label: o.label })}>Passeren</button>
                   )}
