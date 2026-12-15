@@ -1,9 +1,34 @@
 import { useEffect, useRef, useState } from 'react'
-import { openProjectFile } from '../../lib/storage'
+import { openProjectFile, toStoragePath } from '../../lib/storage'
+import { pdfThumb } from '../../lib/pdfThumb'
 import { fileIcon, fileIconColor, formatFileSize, linkInfo, timeAgo } from '../../lib/constants'
 
 export function isImageDoc(doc) {
   return doc.doc_type !== 'link' && !!doc.file_type?.startsWith('image/')
+}
+
+export function isPdfDoc(doc) {
+  return doc.doc_type !== 'link' && (doc.file_type === 'application/pdf' || /\.pdf$/i.test(doc.file_name || ''))
+}
+
+// Preview of a document: the picture itself (signed URL from the page) or,
+// for a PDF, its first page, rendered once the row scrolls into view.
+function usePreview(doc, thumb) {
+  const ref = useRef(null)
+  const [pdf, setPdf] = useState(null)
+  const wanted = !thumb && isPdfDoc(doc)
+  useEffect(() => {
+    if (!wanted || !ref.current) return
+    let cancelled = false
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some(e => e.isIntersecting)) return
+      io.disconnect()
+      pdfThumb(toStoragePath(doc.file_path), doc.file_size).then(url => { if (!cancelled && url) setPdf(url) })
+    }, { rootMargin: '200px' })
+    io.observe(ref.current)
+    return () => { cancelled = true; io.disconnect() }
+  }, [wanted, doc.file_path, doc.file_size])
+  return [ref, thumb || pdf]
 }
 
 export function openDoc(doc) {
@@ -23,12 +48,13 @@ export function DocRow({ doc, thumb, place, onPlace, actions }) {
   const isLink = doc.doc_type === 'link'
   const link = isLink ? linkInfo(doc.url) : null
   const label = kindLabel(doc)
+  const [previewRef, preview] = usePreview(doc, thumb)
 
   return (
-    <div className="doc-row docs-row">
-      {thumb ? (
+    <div className="doc-row docs-row" ref={previewRef}>
+      {preview ? (
         <button type="button" className="docs-row__thumb" onClick={() => openDoc(doc)} aria-label={`${doc.title} openen`}>
-          <img src={thumb} alt="" loading="lazy" />
+          <img src={preview} alt="" loading="lazy" className={preview !== thumb ? 'docs-thumb--page' : undefined} />
         </button>
       ) : (
         <div className="doc-row__icon">
@@ -101,11 +127,12 @@ function RowMenu({ actions, title }) {
 export function DocTile({ doc, thumb, actions }) {
   const isLink = doc.doc_type === 'link'
   const link = isLink ? linkInfo(doc.url) : null
+  const [previewRef, preview] = usePreview(doc, thumb)
   return (
-    <div className="docs-tile">
+    <div className="docs-tile" ref={previewRef}>
       <button type="button" className="docs-tile__preview" onClick={() => openDoc(doc)} aria-label={`${doc.title} openen`}>
-        {thumb
-          ? <img src={thumb} alt="" loading="lazy" />
+        {preview
+          ? <img src={preview} alt="" loading="lazy" className={preview !== thumb ? 'docs-thumb--page' : undefined} />
           : isLink
             ? <i className={link.icon} style={{ color: link.color }} />
             : <i className={fileIcon(doc.file_type)} style={{ color: fileIconColor(doc.file_type) }} />}

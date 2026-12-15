@@ -81,7 +81,9 @@ export default function Documents() {
   const manageableMaps = maps.filter(canManage)
   const canCreateMap = !readOnly && (isModerator || (myWorkgroups.length > 0 && canView('view_all_docs')))
   const showMeetings = canView('view_meetings')
-  const getThumb = useThumbs(docs)
+  // Files from meetings live in the same bucket: they get a preview too.
+  const thumbDocs = useMemo(() => [...docs, ...meetingFiles], [docs, meetingFiles])
+  const getThumb = useThumbs(thumbDocs)
 
   // Een map uit de url die er niet (meer) is: terug naar het overzicht.
   useEffect(() => {
