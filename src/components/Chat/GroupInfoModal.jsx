@@ -70,11 +70,12 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
         </div>
 
         <div className="modal-form">
-          <div className="seg-tabs" role="tablist">
+          {/* A lone tab is no choice: only show the tabs to who can manage the group. */}
+          {canManage && <div className="seg-tabs" role="tablist">
             <button type="button" role="tab" aria-selected={tab === 'members'} className={`seg-tab ${tab === 'members' ? 'seg-tab--active' : ''}`} onClick={() => setTab('members')}>Leden</button>
             {canManage && !linked && <button type="button" role="tab" aria-selected={tab === 'add'} className={`seg-tab ${tab === 'add' ? 'seg-tab--active' : ''}`} onClick={() => setTab('add')}>Toevoegen</button>}
             {canManage && <button type="button" role="tab" aria-selected={tab === 'edit'} className={`seg-tab ${tab === 'edit' ? 'seg-tab--active' : ''}`} onClick={() => setTab('edit')}>Bewerken</button>}
-          </div>
+          </div>}
 
           {tab === 'members' && (
             <>

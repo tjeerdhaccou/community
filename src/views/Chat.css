@@ -639,3 +639,6 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
   [data-look="fris"] .chat-head .chat-head__back { width: 40px; height: 40px; font-size: 17px; }
   [data-look="fris"] .chat-head .chat-head__back { background: var(--bg-hover); }
 }
+/* Solid icons, as on the buttons of an opened card (Fris draws icons light by default). */
+.chat-head .chat-head__actions .chat-icon > i,
+.chat-head .chat-head__back > i { font-weight: 900; }
