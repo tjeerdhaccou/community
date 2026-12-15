@@ -188,7 +188,7 @@ export async function renderSignedPdf({ originalPdf, signature, signer, naw, pla
   const small = 11
   function line(label, value) {
     auditPage.drawText(clean(label), { x: margin, y, size: small, font: regular, color: rgb(0.4, 0.4, 0.4) })
-    auditPage.drawText(clean(String(value ?? '—')), { x: margin + 130, y, size: small, font: regular, color: rgb(0.1, 0.1, 0.1) })
+    auditPage.drawText(clean(String(value ?? '-')), { x: margin + 130, y, size: small, font: regular, color: rgb(0.1, 0.1, 0.1) })
     y -= lineGap
   }
 
@@ -196,7 +196,7 @@ export async function renderSignedPdf({ originalPdf, signature, signer, naw, pla
   line('SHA-256:',      signature.file_sha256)
   y -= 8
   line('Ondertekenaar:', signer.full_name)
-  line('E-mail:',       signer.email ?? '—')
+  line('E-mail:',       signer.email ?? '-')
   // NAW op audit-pagina (identiek aan wat op het handtekening-blok staat)
   if (naw?.street_address) line('Adres:',       naw.street_address)
   if (naw?.postal_code || naw?.city) {

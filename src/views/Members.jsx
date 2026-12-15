@@ -236,7 +236,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
                     setInviteBusy(null)
                   }}
                 >
-                  {inviteBusy === inv.id ? 'Versturen…' : 'Opnieuw versturen'}
+                  {inviteBusy === inv.id ? 'Versturen...' : 'Opnieuw versturen'}
                 </button>
                 <button
                   className="btn-icon-sm"
@@ -529,7 +529,7 @@ function OpenLinkInvite({ projectName, project }) {
   return (
     <div className="invite-modal__content">
       <p className="invite-modal__desc">
-        Deel deze link met geïnteresseerden voor <strong>{projectName}</strong>. Ze vullen eerst het intake-formulier in — jij bepaalt daarna wie je uitnodigt.
+        Deel deze link met geïnteresseerden voor <strong>{projectName}</strong>. Ze vullen eerst het intake-formulier in, jij bepaalt daarna wie je uitnodigt.
       </p>
 
       <div className="invite-modal__link-row">

@@ -142,9 +142,6 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
             </HeaderAction>
           </div>
         </div>
-        <p className="view-header__subtitle view-header__subtitle--uitleg">
-          Deel leden in groepen in: een commissie of een doelgroep. Elke groep krijgt in het Projectdossier een eigen tab met de documenten die met die groep gedeeld zijn.
-        </p>
       </div>
 
       {loading ? (
@@ -152,7 +149,7 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
       ) : allWorkgroups.length === 0 ? (
         <div className="empty-inline">
           <i className="fa-solid fa-people-group" />
-          <p>Nog geen groepen. Maak je eerste commissie of doelgroep aan.</p>
+          <p>Nog geen groepen</p>
         </div>
       ) : (
         <>
@@ -264,7 +261,7 @@ function WorkgroupCard({ wg, members, allMembers, expanded, onToggle, onEdit, on
                 onChange={e => { if (e.target.value) onAddMember(e.target.value) }}
                 style={{ width: '100%' }}
               >
-                <option value="">+ Lid toevoegen…</option>
+                <option value="">+ Lid toevoegen...</option>
                 {addable.map(m => (
                   <option key={m.profile.id} value={m.profile.id}>{m.profile.full_name || m.profile.email}</option>
                 ))}
@@ -313,8 +310,8 @@ function WorkgroupModal({ workgroup, decisionsOn, onClose, onSave }) {
           <div className="form-group">
             <label>Type</label>
             <select value={type} onChange={e => setType(e.target.value)}>
-              <option value="commissie">{decisionsOn ? 'Commissie — kan voorstellen indienen bij Besluiten' : 'Commissie — werkt samen aan een onderdeel van het project'}</option>
-              <option value="doelgroep">Doelgroep — om een deel van de leden apart te bereiken</option>
+              <option value="commissie">{decisionsOn ? 'Commissie: kan voorstellen indienen bij Besluiten' : 'Commissie: werkt samen aan een onderdeel van het project'}</option>
+              <option value="doelgroep">Doelgroep: om een deel van de leden apart te bereiken</option>
             </select>
           </div>
 
@@ -348,7 +345,7 @@ function WorkgroupModal({ workgroup, decisionsOn, onClose, onSave }) {
           <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 16 }}>
             <button type="button" className="btn-secondary" onClick={onClose}>Annuleren</button>
             <button type="submit" className="btn-primary" disabled={saving || !name.trim()}>
-              {saving ? 'Opslaan…' : (isEdit ? 'Opslaan' : 'Groep aanmaken')}
+              {saving ? 'Opslaan...' : (isEdit ? 'Opslaan' : 'Groep aanmaken')}
             </button>
           </div>
         </form>

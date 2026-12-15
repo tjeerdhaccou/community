@@ -200,7 +200,7 @@ export default function MySettings() {
                 <span className="notif-pref-row__label">Desktop-meldingen</span>
                 <span className="notif-pref-row__desc">
                   {getBrowserNotifPermission() === 'denied'
-                    ? 'Geblokkeerd in browser — pas dit aan via je browser-instellingen'
+                    ? 'Geblokkeerd in je browser. Pas dit aan in je browserinstellingen'
                     : 'Pop-up in je browser bij nieuwe activiteit (tab moet open zijn)'}
                 </span>
               </div>

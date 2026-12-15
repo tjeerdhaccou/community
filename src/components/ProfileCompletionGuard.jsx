@@ -112,7 +112,7 @@ function ProfileCompletionModal({ profile, onComplete }) {
     <div className="modal-overlay" style={{ zIndex: 9999 }}>
       <div className="modal-card modal-card--profile-edit" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
-          <h2>Welkom! Maak je profiel aan</h2>
+          <h2>Welkom. Maak je profiel aan</h2>
         </div>
 
         <p className="modal-form__intro">

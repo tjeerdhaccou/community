@@ -335,7 +335,7 @@ export default function OrgSettings({ orgId: orgIdProp }) {
                       </div>
                       <div className="org-admin-row__info">
                         <span className="org-admin-row__name">{inv.email}</span>
-                        <span className="org-admin-row__role">Uitgenodigd — wacht op aanmelding</span>
+                        <span className="org-admin-row__role">Uitgenodigd, wacht op aanmelding</span>
                       </div>
                       <button
                         type="button"

@@ -46,7 +46,7 @@ export default function BesluitDetail() {
     return (
       <div className="view-besluiten">
         <button className="besluit-back" onClick={back}><i className="fa-solid fa-arrow-left" /> Besluiten</button>
-        <div className="empty-inline"><i className="fa-solid fa-circle-question" /><p>Dit voorstel bestaat niet of je hebt er geen toegang toe.</p></div>
+        <div className="empty-inline"><i className="fa-solid fa-circle-question" /><p>Voorstel niet gevonden</p></div>
       </div>
     )
   }
@@ -447,7 +447,7 @@ function QuestionRound({ questions, answersFor, groupName, canAsk, canAnswer, us
   return (
     <section className="besluit-section besluit-questions">
       <h2>Vragenronde {questions.length > 0 && <span className="besluiten-muted">({questions.length})</span>}</h2>
-      {questions.length === 0 && <p className="besluiten-muted">Nog geen vragen. {groupName} beantwoordt vragen namens de groep.</p>}
+      {questions.length === 0 && <p className="besluiten-muted">Nog geen vragen</p>}
       <ul>
         {questions.map(q => {
           const answers = answersFor(q.id)

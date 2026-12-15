@@ -118,12 +118,12 @@ export function InstallCard() {
       {mode === 'ios' && <IosSteps name={name} />}
       {mode === 'prompt' && (
         <button type="button" className="app-install__btn" onClick={doInstall} disabled={busy}>
-          {busy ? 'Even…' : 'Installeren'}
+          {busy ? 'Even...' : 'Installeren'}
         </button>
       )}
       {mode === 'push' && (
         <button type="button" className="app-install__btn" onClick={doPush} disabled={busy}>
-          {busy ? 'Even…' : 'Meldingen aanzetten'}
+          {busy ? 'Even...' : 'Meldingen aanzetten'}
         </button>
       )}
     </section>

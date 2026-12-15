@@ -333,7 +333,7 @@ export default function PaymentRequestView() {
   }
 
   if (authLoading || loading) {
-    return <div className="pr-page pr-page--loading"><p>Laden…</p></div>
+    return <div className="pr-page pr-page--loading"><p>Laden...</p></div>
   }
 
   if (error && !ctx) {
@@ -418,7 +418,7 @@ export default function PaymentRequestView() {
               <div className="pr-state pr-state--info">
                 <i className="fa-solid fa-spinner fa-spin" />
                 <div>
-                  <strong>Betaling wordt verwerkt…</strong>
+                  <strong>Betaling wordt verwerkt...</strong>
                   <p>Een moment geduld terwijl we de bevestiging van Mollie ophalen.</p>
                 </div>
               </div>
@@ -529,8 +529,8 @@ export default function PaymentRequestView() {
                 const methodLabel = selectedIssuer?.name
                   || selectedMethod?.name
                   || (method === 'creditcard' ? 'creditcard' : 'iDEAL')
-                if (submitting) return 'Doorverwijzen…'
-                if (isPaidReturn && !isPaid && isAgreed) return 'Betaling wordt verwerkt…'
+                if (submitting) return 'Doorverwijzen...'
+                if (isPaidReturn && !isPaid && isAgreed) return 'Betaling wordt verwerkt...'
                 if (isAgreed) return `Doorgaan naar ${methodLabel}`
                 return `Akkoord en betalen via ${methodLabel}`
               })()}
@@ -539,7 +539,7 @@ export default function PaymentRequestView() {
         )}
 
         <p className="pr-footer">
-          Betaling wordt verwerkt door Mollie. buuur zit nooit in de geldstroom — het bedrag gaat rechtstreeks naar {ctx.organization_name || 'de organisatie'}.
+          Betaling wordt verwerkt door Mollie. buuur zit nooit in de geldstroom: het bedrag gaat rechtstreeks naar {ctx.organization_name || 'de organisatie'}.
         </p>
       </div>
     </div>

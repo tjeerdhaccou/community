@@ -211,16 +211,12 @@ export default function Settings() {
     <div className="view-settings">
       <div className="view-header">
         <h1>Projectinstellingen</h1>
-        <p className="view-header__subtitle view-header__subtitle--uitleg">
-          Hier regel je hoe jullie groep heet, eruitziet en gevonden wordt. Wijzigingen gaan pas in nadat je
-          onderaan op <strong>Wijzigingen opslaan</strong> klikt.
-        </p>
       </div>
 
       <form onSubmit={handleSave} className="settings-form">
         {/* Project info */}
         <section className="settings-section">
-          <h2>Project informatie</h2>
+          <h2>Projectinformatie</h2>
           <p className="form-hint" style={{ marginBottom: 16 }}>
             De naam en tagline staan in de zijbalk en op je publieke pagina. De beschrijving zien leden op het dashboard.
           </p>

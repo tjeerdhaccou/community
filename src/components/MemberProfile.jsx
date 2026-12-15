@@ -543,7 +543,7 @@ function MemberDossier({ profileId, projectId }) {
         </div>
 
         {files.length === 0 ? (
-          <p className="member-dossier__empty">Nog geen documenten in dit dossier.</p>
+          <p className="member-dossier__empty">Nog geen documenten</p>
         ) : (
           <div className="member-dossier__files">
             {files.map(f => (
@@ -611,7 +611,7 @@ function MemberDossier({ profileId, projectId }) {
         </form>
 
         {notes.length === 0 ? (
-          <p className="member-dossier__empty">Nog geen notities.</p>
+          <p className="member-dossier__empty">Nog geen notities</p>
         ) : (
           <div className="member-dossier__timeline">
             {notes.map(n => (
@@ -789,7 +789,7 @@ function DossierRequests({ profileId, projectId }) {
       {loading ? (
         <p className="member-dossier__empty">Laden...</p>
       ) : requests.length === 0 ? (
-        <p className="member-dossier__empty">Geen documentverzoeken.</p>
+        <p className="member-dossier__empty">Geen documentverzoeken</p>
       ) : (
         <div>
           {requests.map(req => {

@@ -21,7 +21,7 @@ function SupportAttachment({ message }) {
   }, [message.attachment_path])
 
   const isImage = (message.attachment_type || '').startsWith('image/')
-  if (!url) return <div className="sc-att sc-att--loading">Bijlage laden…</div>
+  if (!url) return <div className="sc-att sc-att--loading">Bijlage laden...</div>
   if (isImage) {
     return (
       <a href={url} target="_blank" rel="noreferrer">
@@ -200,12 +200,12 @@ function SupportWidgetView({ conversation, demo = false }) {
       <div className="sc-body" ref={bodyRef}>
         {demo && note && <div className="sc-demo-note">{note}</div>}
         {loading ? (
-          <div className="sc-hint">Even laden…</div>
+          <div className="sc-hint">Even laden...</div>
         ) : messages.length === 0 ? (
           <>
             <div className="sc-msg sc-msg--in">
               <div className="sc-bubble sc-bubble--in">
-                Hoi! Waarmee kunnen we je helpen? Stel hieronder je vraag, dan reageren we zo snel mogelijk.
+                Hoi, waarmee kunnen we je helpen? Stel hieronder je vraag, dan reageren we zo snel mogelijk.
               </div>
             </div>
           </>
@@ -265,7 +265,7 @@ function SupportWidgetView({ conversation, demo = false }) {
             className="sc-input"
             value={draft}
             onChange={e => setDraft(e.target.value)}
-            placeholder="Typ een bericht…"
+            placeholder="Typ een bericht..."
             aria-label="Bericht"
             autoFocus
           />

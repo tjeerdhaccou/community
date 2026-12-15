@@ -121,7 +121,7 @@ export default function ProfessionalUpdates() {
         filtered.length === 0 ? (
           <div className="empty-inline">
             <i className="fa-solid fa-hard-hat" />
-            <p>Nog geen updates{(phaseFilter !== 'Alles' || rolFilter !== 'Alles') ? ' in deze selectie' : ' van adviseurs'}.</p>
+            <p>Nog geen updates{(phaseFilter !== 'Alles' || rolFilter !== 'Alles') ? ' in deze selectie' : ' van adviseurs'}</p>
           </div>
         ) : (
           <div className="pro-updates-list">
