@@ -13040,3 +13040,32 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
   .modal-delete .modal-delete__label { display: none; }
   .modal-delete { flex-shrink: 0; }
 }
+
+/* Mijn dossier: filter above the requests (only with both kinds present). */
+.my-docs__filter {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: -12px;
+}
+.my-docs__filter-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.my-docs__filter-btn--active {
+  background: var(--text-primary);
+  color: var(--bg-surface, #fff);
+}
+/* On a phone a request card grows with its content instead of clipping it. */
+@media (max-width: 768px) {
+  .my-docs__cards { grid-template-columns: minmax(0, 1fr); }
+  .request-card { height: auto; min-height: 0; overflow: visible; }
+  .request-card__title { -webkit-line-clamp: 2; flex-shrink: 0; }
+  .request-card__footer { flex-wrap: wrap; }
+}
