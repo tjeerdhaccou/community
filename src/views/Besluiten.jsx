@@ -7,7 +7,7 @@ import { useWorkgroups } from '../hooks/useWorkgroups'
 import { canDo } from '../lib/permissions'
 import { promptDemoSignup } from '../lib/demo'
 import {
-  FORM_LABEL, STATUS_LABEL, STATUS_TAG, fractionText, formatDate, submitGroupsFor, timeLeft,
+  FORM_LABEL, STATUS_LABEL, STATUS_TAG, formatDate, submitGroupsFor, timeLeft,
 } from '../lib/decisions'
 import ProposalModal from '../components/ProposalModal'
 import Skeleton from '../components/Skeleton'
@@ -75,13 +75,6 @@ export default function Besluiten() {
             )}
           </div>
         </div>
-        {rules && (
-          <p className="view-header__subtitle">
-            {rules.vote_unit === 'household' ? 'Eén stem per huishouden' : 'Eén stem per persoon'} ·
-            {rules.quorum_num > 0 ? ` minstens ${fractionText(rules.quorum_num, rules.quorum_den)} moet reageren` : ' geen quorum'}
-            {!rules.formal_online_decisions && ' · stemmingen zijn voorbereidend voor de ALV'}
-          </p>
-        )}
       </div>
 
       <div className="seg-tabs besluiten-tabs">
@@ -98,7 +91,7 @@ export default function Besluiten() {
         running.length === 0 ? (
           <div className="empty-inline">
             <i className="fa-solid fa-check-to-slot" />
-            <p>Er lopen op dit moment geen voorstellen.</p>
+            <p>Geen lopende voorstellen</p>
             {log.length > 0 && <button className="btn-secondary" onClick={() => setTab('lijst')}>Bekijk de besluitenlijst</button>}
           </div>
         ) : (
@@ -111,7 +104,7 @@ export default function Besluiten() {
             )}
             {otherRunning.length > 0 && (
               <section>
-                <h3 className="besluiten-feed__label">{waiting.length > 0 ? 'Ook lopend' : 'Lopend'}</h3>
+                {waiting.length > 0 && <h3 className="besluiten-feed__label">Ook lopend</h3>}
                 {otherRunning.map(p => <ProposalCard key={p.id} p={p} mine={eligibleIds.has(p.id) ? 'done' : readOnly ? null : 'none'} onClick={() => open(p.id)} />)}
               </section>
             )}
@@ -135,32 +128,29 @@ export default function Besluiten() {
           {filteredLog.length === 0 ? (
             <div className="empty-inline">
               <i className="fa-solid fa-book" />
-              <p>{log.length === 0 ? 'Nog geen besluiten. Gesloten voorstellen komen hier automatisch te staan.' : 'Geen besluiten gevonden.'}</p>
+              <p>{log.length === 0 ? 'Nog geen besluiten' : 'Geen besluiten gevonden'}</p>
             </div>
           ) : (
             <ul className="besluiten-log__list">
-              {filteredLog.map(i => (
-                <li key={`${i.source}-${i.id}`}>
-                  <button
-                    className="besluiten-log__row"
-                    disabled={i.source !== 'proposal'}
-                    onClick={() => i.source === 'proposal' && open(i.id)}
-                  >
-                    <span className="besluiten-log__date">{formatDate(i.decided_at)}</span>
-                    <span className="besluiten-log__main">
-                      <span className="besluiten-log__title">
-                        {i.title}
-                        {i.version > 1 && <span className="besluiten-muted"> · versie {i.version}</span>}
+              {filteredLog.map(i => {
+                const isProposal = i.source === 'proposal'
+                const form = FORM_LABEL[i.form] || i.form
+                // A meeting decision repeats its form in the summary line.
+                const summary = (i.summary_line || '').replace(/^Vergaderbesluit:\s*/i, '') || (isProposal ? STATUS_LABEL[i.status] : '')
+                const meta = [formatDate(i.decided_at), form, i.workgroup_name, i.version > 1 ? `versie ${i.version}` : null].filter(Boolean)
+                return (
+                  <li key={`${i.source}-${i.id}`}>
+                    <button className="besluiten-log__row" disabled={!isProposal} onClick={() => isProposal && open(i.id)}>
+                      <span className="besluiten-log__main">
+                        <span className="besluiten-log__title">{i.title}</span>
+                        {summary && <span className="besluiten-log__summary">{summary}</span>}
+                        <span className="besluiten-muted">{meta.join(' · ')}</span>
                       </span>
-                      <span className="besluiten-log__summary">{i.summary_line}</span>
-                    </span>
-                    <span className="besluiten-log__meta">
-                      {i.source === 'proposal' && <StatusTag status={i.status} />}
-                      <span className="besluiten-muted">{FORM_LABEL[i.form] || i.form}{i.workgroup_name ? ` · ${i.workgroup_name}` : ''}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+                      {isProposal && <i className="fa-solid fa-chevron-right besluiten-log__chevron" aria-hidden="true" />}
+                    </button>
+                  </li>
+                )
+              })}
             </ul>
           )}
         </div>
@@ -168,18 +158,24 @@ export default function Besluiten() {
 
       {tab === 'commissie' && canSubmit && (
         <div className="besluiten-feed">
-          <section>
-            <h3 className="besluiten-feed__label">Concepten</h3>
-            {drafts.length === 0 ? (
-              <p className="besluiten-muted besluiten-empty-line">Geen concepten. Een concept is alleen zichtbaar voor je eigen commissie en beheerders.</p>
-            ) : drafts.map(p => <ProposalCard key={p.id} p={p} onClick={() => open(p.id)} />)}
-          </section>
-          <section>
-            <h3 className="besluiten-feed__label">Lopend namens jouw groep</h3>
-            {myRunning.length === 0
-              ? <p className="besluiten-muted besluiten-empty-line">Geen lopende voorstellen.</p>
-              : myRunning.map(p => <ProposalCard key={p.id} p={p} onClick={() => open(p.id)} showManage />)}
-          </section>
+          {drafts.length === 0 && myRunning.length === 0 && (
+            <div className="empty-inline">
+              <i className="fa-solid fa-pen-to-square" />
+              <p>Geen concepten of lopende voorstellen</p>
+            </div>
+          )}
+          {drafts.length > 0 && (
+            <section>
+              <h3 className="besluiten-feed__label">Concepten</h3>
+              {drafts.map(p => <ProposalCard key={p.id} p={p} onClick={() => open(p.id)} />)}
+            </section>
+          )}
+          {myRunning.length > 0 && (
+            <section>
+              <h3 className="besluiten-feed__label">Lopend namens jouw groep</h3>
+              {myRunning.map(p => <ProposalCard key={p.id} p={p} onClick={() => open(p.id)} />)}
+            </section>
+          )}
         </div>
       )}
 
@@ -200,30 +196,31 @@ export function StatusTag({ status }) {
   return <span className="besluiten-tag" style={{ background: s.bg, color: s.color }}>{STATUS_LABEL[status] || status}</span>
 }
 
-function ProposalCard({ p, mine, onClick, showManage = false }) {
+function ProposalCard({ p, mine, onClick }) {
   const total = p.electorate_size || 0
   const pct = total > 0 ? Math.min(100, Math.round((p.response_count / total) * 100)) : 0
+  const running = p.status === 'published'
+  const kind = [FORM_LABEL[p.form], p.is_heavy ? 'zwaar besluit' : null, p.version > 1 ? `versie ${p.version}` : null].filter(Boolean).join(' · ')
   return (
-    <button className={`proposal-card ${mine === 'pending' ? 'proposal-card--pending' : ''}`} onClick={onClick}>
+    <button className="proposal-card" onClick={onClick}>
       <div className="proposal-card__top">
-        <StatusTag status={p.status} />
-        <span className="besluiten-muted">{FORM_LABEL[p.form]}{p.is_heavy ? ' · zwaar besluit' : ''}{p.version > 1 ? ` · versie ${p.version}` : ''}</span>
-        {p.status === 'published' && <span className="proposal-card__time">{timeLeft(p.deadline)}</span>}
+        {/* Everything in Open is running: only another status gets a tag. */}
+        {!running && <StatusTag status={p.status} />}
+        <span className="besluiten-muted">{kind}</span>
+        {running && <span className="proposal-card__time">{timeLeft(p.deadline)}</span>}
       </div>
       <h3 className="proposal-card__title">{p.title}</h3>
-      <p className="proposal-card__summary">{p.summary}</p>
+      {p.summary && <p className="proposal-card__summary">{p.summary}</p>}
       <div className="proposal-card__bottom">
-        <span className="besluiten-muted">Namens {p.workgroup?.name || 'de commissie'}</span>
-        {p.status === 'published' && (
+        {running && (
           <span className="proposal-card__progress" title={`${p.response_count} van ${total} reageerden`}>
             <span className="proposal-progress"><span style={{ width: `${pct}%` }} /></span>
             <span className="besluiten-muted">{p.response_count}/{total}</span>
           </span>
         )}
-        {mine === 'pending' && <span className="proposal-card__mine proposal-card__mine--todo">Nog niet gereageerd</span>}
+        {p.workgroup?.name && <span className="besluiten-muted">{p.workgroup.name}</span>}
+        {mine === 'pending' && <span className="proposal-card__mine proposal-card__mine--todo">Reageren <i className="fa-solid fa-arrow-right" /></span>}
         {mine === 'done' && <span className="proposal-card__mine proposal-card__mine--done"><i className="fa-solid fa-check" /> Gereageerd</span>}
-        {mine === 'none' && <span className="proposal-card__mine">Niet stemgerechtigd</span>}
-        {showManage && <span className="proposal-card__mine">Beheren <i className="fa-solid fa-arrow-right" /></span>}
       </div>
     </button>
   )
