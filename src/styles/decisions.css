@@ -100,35 +100,31 @@
 
 /* ── Detail ──────────────────────────────────────────────────────────────── */
 .besluit-detail { position: relative; }
+.besluit-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 16px; }
 .besluit-back {
-  display: inline-flex; align-items: center; gap: 6px; margin-bottom: 16px;
+  display: inline-flex; align-items: center; gap: 6px;
   background: none; border: 0; padding: 0; cursor: pointer;
   font: inherit; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary);
 }
 .besluit-back:hover { color: var(--text-primary); }
 
-.besluit-actions { position: absolute; top: 0; right: 0; display: flex; gap: 6px; }
+/* Same round, flat icon buttons as on a post or an event. */
+.besluit-actions { display: flex; gap: 8px; }
 .besluit-actions button {
-  width: 32px; height: 32px; border-radius: var(--radius-md); border: 0; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--bg-surface); color: var(--text-secondary); box-shadow: var(--shadow-xs);
-  transition: transform 150ms ease, box-shadow 150ms ease;
+  background: var(--bg-hover); color: var(--text-primary); font-size: 14px;
+  transition: background 150ms ease;
 }
 @media (hover: hover) {
-  .besluit-actions button:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); color: var(--text-primary); }
+  .besluit-actions button:hover { background: var(--bg-active, rgba(0,0,0,0.08)); }
 }
-.besluit-actions .besluit-actions__danger { color: var(--accent-red); }
 
-.besluit-head { margin-bottom: 20px; padding-right: 120px; }
+.besluit-head { margin-bottom: 20px; }
 .besluit-head__tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .besluit-head h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; color: var(--text-primary); }
 [data-look="fris"] .besluit-head h1 { font-family: var(--font-display); font-weight: 400; font-size: 40px; line-height: 1.05; }
-.besluit-note {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px;
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold); color: var(--text-tertiary);
-}
-@media (max-width: 640px) { .besluit-head { padding-right: 0; } .besluit-actions { position: static; margin-bottom: 12px; } }
+.besluit-head__cta { margin-top: 14px; }
 
 .besluit-outcome {
   display: flex; flex-direction: column; gap: 4px; margin-bottom: 20px;
@@ -252,3 +248,4 @@
 .besluit-dialog { max-width: 480px; }
 
 /* Dashboard-actie: "Reageer op voorstel" gebruikt de bestaande actie-rij. */
+.view-besluiten > .besluit-back { margin-bottom: 16px; }

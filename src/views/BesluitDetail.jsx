@@ -82,31 +82,29 @@ export default function BesluitDetail() {
 
   return (
     <div className="view-besluiten besluit-detail">
-      <button className="besluit-back" onClick={back}><i className="fa-solid fa-arrow-left" /> Besluiten</button>
-
-      {/* Beheeracties: rechtsboven, 32×32 iconknoppen */}
-      {isManager && (
-        <div className="besluit-actions">
-          {p.status === 'draft' && (
-            <>
-              <button onClick={() => setEditing(true)} title="Bewerken en publiceren" aria-label="Bewerken"><i className="fa-solid fa-pen" /></button>
-              <button onClick={() => setConfirmDelete(true)} title="Concept verwijderen" aria-label="Concept verwijderen" className="besluit-actions__danger"><i className="fa-solid fa-trash" /></button>
-            </>
-          )}
-          {isOpen && !p.deadline_extended_at && (
-            <button onClick={() => setDialog({ kind: 'extend' })} title="Deadline verlengen" aria-label="Deadline verlengen"><i className="fa-solid fa-calendar-plus" /></button>
-          )}
-          {isOpen && (
-            <button onClick={() => setDialog({ kind: 'withdraw' })} title="Intrekken" aria-label="Intrekken" className="besluit-actions__danger"><i className="fa-solid fa-rotate-left" /></button>
-          )}
-          {canNewVersion && (
-            <button
-              onClick={() => guarded(async () => { const n = await d.newVersion(); navigate(`${basePath}/besluiten/${n.id}`) }, 'Nieuwe versie aangemaakt als concept')}
-              title="Nieuwe versie maken" aria-label="Nieuwe versie maken"
-            ><i className="fa-solid fa-code-branch" /></button>
-          )}
-        </div>
-      )}
+      <div className="besluit-top">
+        <button className="besluit-back" onClick={back}><i className="fa-solid fa-arrow-left" /> Besluiten</button>
+        {isManager && (
+          <div className="besluit-actions">
+            {/* A draft is edited with the button under the title. */}
+            {p.status === 'draft' && (
+              <button onClick={() => setConfirmDelete(true)} title="Concept verwijderen" aria-label="Concept verwijderen"><i className="fa-solid fa-trash" /></button>
+            )}
+            {isOpen && !p.deadline_extended_at && (
+              <button onClick={() => setDialog({ kind: 'extend' })} title="Deadline verlengen" aria-label="Deadline verlengen"><i className="fa-solid fa-calendar-plus" /></button>
+            )}
+            {isOpen && (
+              <button onClick={() => setDialog({ kind: 'withdraw' })} title="Intrekken" aria-label="Intrekken"><i className="fa-solid fa-rotate-left" /></button>
+            )}
+            {canNewVersion && (
+              <button
+                onClick={() => guarded(async () => { const n = await d.newVersion(); navigate(`${basePath}/besluiten/${n.id}`) }, 'Nieuwe versie aangemaakt als concept')}
+                title="Nieuwe versie maken" aria-label="Nieuwe versie maken"
+              ><i className="fa-solid fa-code-branch" /></button>
+            )}
+          </div>
+        )}
+      </div>
 
       <header className="besluit-head">
         <div className="besluit-head__tags">
@@ -120,13 +118,10 @@ export default function BesluitDetail() {
         </div>
         <h1>{p.title}</h1>
         <p className="besluiten-muted">
-          Namens {groupName}{p.author?.full_name ? `, ingediend door ${p.author.full_name}` : ''}
+          {[p.workgroup?.name, p.author?.full_name].filter(Boolean).join(' · ')}
         </p>
-        {p.status === 'draft' && (
-          <p className="besluit-note">
-            <i className="fa-solid fa-eye-slash" /> Concept: alleen zichtbaar voor {groupName} en beheerders.
-            {isManager && <button className="btn-primary btn-sm" onClick={() => setEditing(true)}>Bewerken en publiceren</button>}
-          </p>
+        {p.status === 'draft' && isManager && (
+          <button className="btn-primary besluit-head__cta" onClick={() => setEditing(true)}>Bewerken en publiceren</button>
         )}
       </header>
 
