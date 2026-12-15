@@ -168,11 +168,11 @@ export default function SignaturePad({ onChange, onError, disabled = false, heig
           <span style={{ position: 'absolute', left: 16, right: 16, bottom: 28, borderTop: '1px solid var(--border-default, #e0e0e8)', pointerEvents: 'none' }} />
         )}
       </div>
-      <div style={{ display: 'flex', gap: 8, marginTop: 8, fontSize: 13 }}>
-        <button type="button" className="btn-secondary" onClick={clear} disabled={disabled || !hasInk} style={{ fontSize: 13 }}>
+      <div className="tekenen-pad__actions">
+        <button type="button" className="btn-secondary btn-sm" onClick={clear} disabled={disabled || !hasInk}>
           <i className="fa-solid fa-eraser" /> Wissen
         </button>
-        <button type="button" className="btn-secondary" onClick={() => fileInputRef.current?.click()} disabled={disabled} style={{ fontSize: 13 }}>
+        <button type="button" className="btn-secondary btn-sm" onClick={() => fileInputRef.current?.click()} disabled={disabled}>
           <i className="fa-solid fa-camera" /> Foto of scan uploaden
         </button>
         <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={onFile} style={{ display: 'none' }} />

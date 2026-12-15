@@ -290,6 +290,21 @@
   top: 80px;
   max-height: calc(100vh - 100px);
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+/* It scrolls itself, so nothing in it may be squeezed. */
+.tekenen-form > * { flex-shrink: 0; }
+/* Fris: a tile with a 1px outline, like the other tiles (fris.css). */
+[data-look="fris"] .tekenen-form {
+  box-shadow: none;
+  outline: 1px solid var(--border-default);
+  outline-offset: -1px;
 }
 @media (max-width: 900px) {
   .tekenen-layout { display: block; padding-bottom: 140px; }
@@ -304,3 +319,63 @@
   padding: 0; border: none; background: none; box-shadow: none;
   accent-color: var(--accent-primary);
 }
+.tekenen-form .tekenen-akkoord { margin: 4px 0; }
+
+/* Top of the page: back link (.besluit-top in decisions.css), title, who asked. */
+.view-tekenen .tekenen-head { margin-bottom: 16px; }
+.view-header.tekenen-head h1 { margin: 0; }
+.tekenen-head__sub { display: block; margin-top: 6px; }
+.tekenen-description {
+  margin-bottom: 16px; padding: 12px;
+  background: var(--bg-hover); border-radius: var(--radius-md);
+  font-size: var(--type-control); color: var(--text-secondary); white-space: pre-wrap;
+}
+.tekenen-pages { overflow-x: auto; }
+.empty-inline .tekenen-note { font-size: var(--type-caption); color: var(--text-tertiary); }
+
+/* Bar above the document while you type on it. */
+.tekenen-hint {
+  position: sticky; top: 72px; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-bottom: 8px; padding: 8px 8px 8px 14px;
+  background: var(--bg-surface); color: var(--text-primary);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  font-size: var(--type-control); font-weight: var(--weight-semibold);
+}
+.tekenen-hint i { margin-right: 6px; color: var(--text-tertiary); }
+[data-look="fris"] .tekenen-hint { box-shadow: none; outline: 1px solid var(--border-default); outline-offset: -1px; }
+
+/* The form: fields are .form-group, buttons the shared ones. */
+.tekenen-form__title { margin: 0; font-size: var(--type-title); font-weight: var(--weight-bold); color: var(--text-primary); }
+.tekenen-form__wide { width: 100%; justify-content: center; }
+.tekenen-form__section { padding-top: 12px; border-top: 1px solid var(--border-default); }
+.tekenen-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tekenen-row--postcode { grid-template-columns: 120px 1fr; }
+.tekenen-row > .form-group { min-width: 0; }
+.tekenen-row input { width: 100%; min-width: 0; }
+.tekenen-required { color: var(--accent-red); }
+.tekenen-optional { color: var(--text-tertiary); font-weight: var(--weight-regular); }
+.tekenen-form .form-group input[readonly] { background: var(--bg-hover); color: var(--text-secondary); }
+/* .btn-sm drops the outline and the radius of the button it sizes: keep both here. */
+:is(.tekenen-form, .tekenen-hint) .btn-sm { border-radius: var(--btn-radius); }
+.tekenen-form .btn-secondary.btn-sm { border: 1px solid var(--border-default); }
+.tekenen-pad__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+/* Quiet text button, like the back link. */
+.tekenen-link {
+  align-self: center; padding: 8px; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary);
+}
+.tekenen-link:hover { color: var(--text-primary); }
+.tekenen-link:disabled { opacity: 0.5; cursor: not-allowed; }
+.tekenen-decline__actions { display: flex; gap: 8px; }
+.tekenen-decline__actions .btn-danger { flex: 1; justify-content: center; border-radius: var(--btn-radius); }
+
+/* Remove a line typed on the document: small round icon button. */
+.tekenen-annotation__del {
+  flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-hover); color: var(--text-primary); font-size: 11px; cursor: pointer;
+}
+.tekenen-annotation__del:hover { background: var(--border-default); color: var(--accent-red); }
+@media (hover: none) { .tekenen-annotation__del { width: 26px; height: 26px; font-size: 13px; } }
+[data-look="fris"] .tekenen-form__section { border-top: var(--fris-dot); }
