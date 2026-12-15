@@ -1,0 +1,18 @@
+{
+  "uitroepteken": {},
+  "knop-met-losse-opmaak": {
+    "src/views/Beheer/Groepen.jsx": 1,
+    "src/views/PageBuilder/index.jsx": 2
+  },
+  "kleur-in-opmaak": {
+    "src/components/MemberProfile.jsx": 3,
+    "src/components/ProjectDashboardCard.jsx": 1,
+    "src/views/Dashboard.jsx": 1,
+    "src/views/JoinProject.jsx": 3,
+    "src/views/MyDocuments.jsx": 1,
+    "src/views/PlatformAdmin.jsx": 4,
+    "src/views/PublicProject.jsx": 1,
+    "src/views/Tekenen.jsx": 4,
+    "src/views/Unsubscribe.jsx": 1
+  }
+}

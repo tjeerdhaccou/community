@@ -17,7 +17,7 @@ function formatNlDate(d) {
 function clean(s) {
   return String(s ?? '')
     .normalize('NFC')
-    .replace(/[^\x20-\x7E\xA0-\xFF–—‘’“”…€]/g, '?')
+    .replace(/[^\x20-\x7E\xA0-\xFF–—‘’“”…€]/g, '?') // ui-ok: the characters the PDF font can draw, not interface text
 }
 
 // Bouwt de regels die in het handtekening-blok komen. NAW-veld wordt alleen
