@@ -22,7 +22,7 @@ export default function ProfessionalUpdateCard({ update, onEdit }) {
             </div>
           )}
           <span className="pro-update-card__name">{update.author?.full_name || 'Onbekend'}</span>
-          <span className="pro-badge" style={tagStyle(color)}>{label}</span>
+          <span className="feed-card__tag" style={tagStyle(color)}>{label}</span>
           {update.phase && update.phase !== 'ALG' && (
             <span className="phase-badge">{update.phase}</span>
           )}

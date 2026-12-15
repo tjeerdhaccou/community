@@ -8,8 +8,10 @@ import useIntakeResponses from '../hooks/useIntakeResponses'
 import IntakeQuestionEditor from '../components/IntakeQuestionEditor'
 import IntakeResponseDetail from '../components/IntakeResponseDetail'
 import ImageCropper from '../components/ImageCropper'
+import { useToast } from '../components/Toast'
 
 export default function Ledenwerving({ embedded = false }) {
+  const toast = useToast()
   const { project } = useProject()
   const { questions, addQuestion, updateQuestion, deleteQuestion, reorderQuestions } = useIntakeQuestions(project?.id)
   const { responses, pending, invited, joined, rejected, updateStatus } = useIntakeResponses(project?.id, project?.name, getProjectBaseUrl(project))
@@ -57,7 +59,7 @@ export default function Ledenwerving({ embedded = false }) {
       .eq('id', project.id)
     if (error) {
       console.error('Save intake settings error:', error)
-      alert('Opslaan mislukt.')
+      toast.error('Opslaan mislukt.')
     } else {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)

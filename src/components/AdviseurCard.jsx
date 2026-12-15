@@ -19,7 +19,7 @@ export default function AdviseurCard({ profile, onEdit }) {
       </div>
 
       <h3 className="adviseur-card__name">{profile.full_name}</h3>
-      <span className="pro-badge" style={tagStyle(color)}>{typeLabel}</span>
+      <span className="feed-card__tag" style={tagStyle(color)}>{typeLabel}</span>
 
       {profile.company && (
         <p className="adviseur-card__company">{profile.company}</p>

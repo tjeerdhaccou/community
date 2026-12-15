@@ -444,7 +444,7 @@ function ActionItem({ item, canEdit, onToggle, onRemove }) {
         )}
       </div>
       {canEdit && (
-        <button className="action-item__remove" onClick={async () => { if (await confirm('Dit actiepunt verwijderen?', { danger: true })) onRemove(item.id) }} aria-label="Verwijderen">
+        <button type="button" className="item-remove" onClick={async () => { if (await confirm('Dit actiepunt verwijderen?', { danger: true })) onRemove(item.id) }} aria-label="Verwijderen">
           <i className="fa-solid fa-xmark" />
         </button>
       )}

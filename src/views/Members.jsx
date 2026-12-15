@@ -18,9 +18,12 @@ import RejectModal from '../components/RejectModal'
 import IntakeResponseDetail from '../components/IntakeResponseDetail'
 import { useUnreviewedMemberUploads } from '../hooks/useUnreviewedMemberUploads'
 import LightQuotaBanner from '../components/LightQuotaBanner'
+import { useToast } from '../components/Toast'
+import { useConfirm } from '../components/ConfirmDialog'
 
 
 export default function Members({ embedded = false, actionsEl = null }) {
+  const toast = useToast()
   const { project, role } = useProject()
   const { user, isPlatformAdmin, isOrgAdmin, orgMemberships } = useAuth()
   // Alleen org/platform admins mogen project-admins promoveren/demoteren of verwijderen
@@ -39,6 +42,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
   const inviteApi = useMemberInvites()
   const pendingInvites = canDo(role, 'invite_members') ? inviteApi.invites.filter(i => i.status === 'pending') : []
   const [inviteBusy, setInviteBusy] = useState(null)
+  const confirm = useConfirm()
   const [inviteNotice, setInviteNotice] = useState(null)
   const { pending: intakeResponses, updateStatus: updateIntakeStatus } = useIntakeResponses(project?.id, project?.name, getProjectBaseUrl(project))
   const { questions: intakeQuestions } = useIntakeQuestions(project?.id)
@@ -217,7 +221,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
                 </div>
               </div>
               <div className="member-row__right" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span className="invite-role-badge" style={tagStyle(ROLE_COLORS[inv.assigned_role || 'guest'])}>
+                <span className="feed-card__tag" style={tagStyle(ROLE_COLORS[inv.assigned_role || 'guest'])}>
                   {inv.assigned_role && inv.assigned_role !== 'guest' ? ROLE_LABELS[inv.assigned_role] : 'Gast'}
                 </span>
                 <button
@@ -228,7 +232,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
                     try {
                       await inviteApi.resendInvite(inv)
                       setInviteNotice(`Uitnodiging opnieuw verstuurd naar ${inv.email}.`)
-                    } catch (err) { alert(err.message || 'Opnieuw versturen mislukt.') }
+                    } catch (err) { toast.error(err.message || 'Opnieuw versturen mislukt.') }
                     setInviteBusy(null)
                   }}
                 >
@@ -239,8 +243,9 @@ export default function Members({ embedded = false, actionsEl = null }) {
                   title="Uitnodiging intrekken"
                   aria-label={`Uitnodiging voor ${inv.email} intrekken`}
                   onClick={async () => {
+                    if (!(await confirm('Uitnodiging intrekken?', { danger: true, confirmLabel: 'Intrekken' }))) return
                     try { await inviteApi.revokeInvite(inv.id); setInviteNotice(`Uitnodiging voor ${inv.email} ingetrokken.`) }
-                    catch (err) { alert(err.message || 'Intrekken mislukt.') }
+                    catch (err) { toast.error(err.message || 'Intrekken mislukt.') }
                   }}
                 >
                   <i className="fa-solid fa-xmark" />
@@ -286,7 +291,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
             <PendingRow
               key={m.id}
               membership={m}
-              onApprove={async () => { try { await approveMember(m.id) } catch (err) { console.error('Approve error:', err); alert('Goedkeuren mislukt: ' + (err.message || err)) } }}
+              onApprove={async () => { try { await approveMember(m.id) } catch (err) { console.error('Approve error:', err); toast.error('Goedkeuren mislukt: ' + (err.message || err)) } }}
               onReject={() => setRejectTarget(m)}
               onSelect={() => setSelectedMember(m)}
             />
@@ -603,7 +608,7 @@ function MemberRow({ membership, isMe, onClick, showFunnel, commissies = [], has
       </div>
       {label && (
         <div className="member-row__right member-row__right--badges">
-          <span className="invite-role-badge" style={label.style}>{label.text}</span>
+          <span className="feed-card__tag" style={label.style}>{label.text}</span>
         </div>
       )}
     </div>
@@ -629,10 +634,10 @@ function PendingRow({ membership, onApprove, onReject, onSelect }) {
         </div>
       </div>
       <div className="member-row__right">
-        <button className="btn-sm btn-sm--danger" onClick={e => { e.stopPropagation(); onReject() }} title="Afwijzen" aria-label="Afwijzen">
+        <button className="btn-danger btn-sm" onClick={e => { e.stopPropagation(); onReject() }} title="Afwijzen" aria-label="Afwijzen">
           <i className="fa-solid fa-xmark" />
         </button>
-        <button className="btn-sm btn-sm--green" onClick={e => { e.stopPropagation(); onApprove() }}>
+        <button className="btn-primary btn-sm btn-sm--green" onClick={e => { e.stopPropagation(); onApprove() }}>
           <i className="fa-solid fa-check" /> Goedkeuren
         </button>
       </div>

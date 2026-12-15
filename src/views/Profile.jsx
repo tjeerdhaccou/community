@@ -9,6 +9,7 @@ import { getIntakeField } from '../lib/intakeFields'
 import { useProject } from '../contexts/ProjectContext'
 import MemberProfile from '../components/MemberProfile'
 import ImageCropper from '../components/ImageCropper'
+import { useToast } from '../components/Toast'
 
 // Het publieke profiel toont alleen lichte, sociale velden. Privé/detailgegevens
 // (adres, telefoon, woonsituatie, inkomen, partner, ...) gaan via het
@@ -17,6 +18,7 @@ const HOUSEHOLD_OPTIONS = getIntakeField('household').options
 
 
 export default function Profile() {
+  const toast = useToast()
   const { profile: authProfile, reload } = useAuth()
   const { project } = useProject()
   const [firstName, setFirstName] = useState('')
@@ -178,7 +180,7 @@ export default function Profile() {
       return true
     } catch (err) {
       console.error('Error saving profile:', err)
-      alert('Profiel opslaan mislukt.')
+      toast.error('Profiel opslaan mislukt.')
       return false
     } finally {
       setSaving(false)
@@ -269,7 +271,7 @@ export default function Profile() {
                 </p>
               )}
               {isProfessional && proLabel && (
-                <span className="pro-badge" style={tagStyle(proColor)}>{proLabel}</span>
+                <span className="feed-card__tag" style={tagStyle(proColor)}>{proLabel}</span>
               )}
               <button type="button" className="btn-secondary btn-sm" onClick={() => avatarRef.current?.click()}>
                 <i className="fa-solid fa-camera" /> Foto wijzigen

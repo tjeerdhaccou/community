@@ -7,10 +7,12 @@ import { useAuth } from '../contexts/AuthContext'
 import ImageCropper from '../components/ImageCropper'
 import ProfileEditModal from '../components/ProfileEditModal'
 import ConfirmModal from '../components/ConfirmModal'
+import { useToast } from '../components/Toast'
 
 const MAIN_DOMAIN = import.meta.env.VITE_MAIN_DOMAIN || 'buuur.nl'
 
 export default function OrgSettings({ orgId: orgIdProp }) {
+  const toast = useToast()
   const params = useParams()
   const orgSlug = params.orgSlug
   const orgId = orgIdProp
@@ -189,7 +191,7 @@ export default function OrgSettings({ orgId: orgIdProp }) {
       .eq('id', adminRow.id)
     if (error) {
       console.error('Error removing admin:', error)
-      alert('Verwijderen mislukt.')
+      toast.error('Verwijderen mislukt.')
       return
     }
     setAdmins(prev => prev.filter(a => a.id !== adminRow.id))
@@ -214,7 +216,7 @@ export default function OrgSettings({ orgId: orgIdProp }) {
       setTimeout(() => setSaved(false), 2000)
     } catch (err) {
       console.error('Error saving org:', err)
-      alert('Opslaan mislukt.')
+      toast.error('Opslaan mislukt.')
     } finally {
       setSaving(false)
     }

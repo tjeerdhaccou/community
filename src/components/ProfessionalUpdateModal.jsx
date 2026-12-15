@@ -2,8 +2,10 @@ import { useState, useEffect, useRef } from 'react'
 import { uploadImage, uploadFile } from '../lib/storage'
 import { formatFileSize, PROJECT_PHASES, isTouchDevice } from '../lib/constants'
 import ImageCropper from './ImageCropper'
+import { useToast } from './Toast'
 
 export default function ProfessionalUpdateModal({ update, activePhase, onSave, onClose }) {
+  const toast = useToast()
   const isEdit = !!update?.id
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -119,7 +121,7 @@ export default function ProfessionalUpdateModal({ update, activePhase, onSave, o
       onClose()
     } catch (err) {
       console.error('Error saving:', err)
-      alert('Er ging iets mis bij het opslaan.')
+      toast.error('Er ging iets mis bij het opslaan.')
     } finally {
       setSaving(false)
     }

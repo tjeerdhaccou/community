@@ -10,8 +10,10 @@ import IntakeQuestionEditor from '../components/IntakeQuestionEditor'
 import ImageCropper from '../components/ImageCropper'
 import { useLocation } from 'react-router-dom'
 import { parseHex } from '../lib/brandAccent'
+import { useToast } from '../components/Toast'
 
 export default function Settings() {
+  const toast = useToast()
   const { project, milestones, loading: projectLoading, isLightProject, refreshProject } = useProject()
   const { hash } = useLocation()
   // Eigen kleuren (buuur light): leeg = de standaardkleuren van buuur.
@@ -154,7 +156,7 @@ export default function Settings() {
   // Resolves to true when the settings were stored (also used by the unsaved-changes question).
   async function saveSettings() {
     if (isLightProject && (accentInvalid || structureInvalid)) {
-      alert('Een van de kleuren is geen geldige hexkleur, bijvoorbeeld #2F6BFF.')
+      toast.error('Een van de kleuren is geen geldige hexkleur, bijvoorbeeld #2F6BFF.')
       return false
     }
     setSaving(true)
@@ -185,7 +187,7 @@ export default function Settings() {
 
     if (error) {
       console.error('Error saving settings:', error)
-      alert('Er ging iets mis bij het opslaan.')
+      toast.error('Er ging iets mis bij het opslaan.')
     } else {
       setSaved(true)
       setTimeout(() => setSaved(false), 3000)
@@ -286,7 +288,7 @@ export default function Settings() {
                   <button type="button" className="btn-secondary btn-sm" onClick={() => coverRef.current?.click()} disabled={uploadingCover}>
                     {uploadingCover ? 'Uploaden...' : 'Wijzigen'}
                   </button>
-                  <button type="button" className="btn-secondary btn-sm" onClick={handleRemoveCover} style={{ color: 'var(--accent-red)' }}>
+                  <button type="button" className="btn-danger btn-sm" onClick={handleRemoveCover}>
                     Verwijderen
                   </button>
                 </div>

@@ -5,6 +5,8 @@ import { useDocuments } from '../hooks/useDocuments'
 import { formatFileSize, fileIcon, fileIconColor, timeAgo } from '../lib/constants'
 import CollapsibleTagFilter from '../components/CollapsibleTagFilter'
 import { openProjectFile, downloadProjectFile } from '../lib/storage'
+import { useToast } from '../components/Toast'
+import { useConfirm } from '../components/ConfirmDialog'
 
 const CATEGORIES = [
   { key: 'all', label: 'Alles' },
@@ -20,6 +22,7 @@ export default function DocumentArchive() {
   const { documents, loading, uploadDocument, removeDocument } = useDocuments()
   const [filter, setFilter] = useState('all')
   const [modalOpen, setModalOpen] = useState(false)
+  const confirm = useConfirm()
 
   const categories = CATEGORIES.filter(c => c.key === 'all' || c.key === filter || documents.some(d => d.category === c.key))
   const filtered = filter === 'all' ? documents : documents.filter(d => d.category === filter)
@@ -81,7 +84,7 @@ export default function DocumentArchive() {
                   <i className="fa-solid fa-download" />
                 </a>
                 {canDo(role, 'moderate_board') && (
-                  <button className="btn-icon btn-icon--danger" onClick={() => window.confirm('Document verwijderen?') && removeDocument(doc.id, doc.file_path)} title="Verwijder">
+                  <button className="btn-icon btn-icon--danger" onClick={async () => { if (await confirm('Document verwijderen?', { danger: true })) removeDocument(doc.id, doc.file_path) }} title="Verwijder">
                     <i className="fa-solid fa-trash" />
                   </button>
                 )}
@@ -97,6 +100,7 @@ export default function DocumentArchive() {
 }
 
 function UploadModal({ onSave, onClose }) {
+  const toast = useToast()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [category, setCategory] = useState('overig')
@@ -112,7 +116,7 @@ function UploadModal({ onSave, onClose }) {
       await onSave({ title: title.trim(), description: description.trim(), category, file })
       onClose()
     } catch {
-      alert('Er ging iets mis bij het uploaden.')
+      toast.error('Er ging iets mis bij het uploaden.')
     } finally {
       setSaving(false)
     }

@@ -3,10 +3,12 @@ import { supabase } from '../lib/supabase'
 import { uploadImage } from '../lib/storage'
 import { getIntakeField } from '../lib/intakeFields'
 import ImageCropper from './ImageCropper'
+import { useToast } from './Toast'
 
 const HOUSEHOLD_OPTIONS = getIntakeField('household').options
 
 export default function ProfileEditModal({ profile, onSave, onClose, mandatory = false }) {
+  const toast = useToast()
   const [fullName, setFullName] = useState(profile.full_name || '')
   const [company, setCompany] = useState(profile.company || '')
   const [phone, setPhone] = useState(profile.phone || '')
@@ -95,7 +97,7 @@ export default function ProfileEditModal({ profile, onSave, onClose, mandatory =
       onSave({ ...profile, ...updates })
     } catch (err) {
       console.error('Error saving profile:', err)
-      alert('Profiel opslaan mislukt.')
+      toast.error('Profiel opslaan mislukt.')
     } finally {
       setSaving(false)
     }
