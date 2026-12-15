@@ -132,8 +132,8 @@ export default function Onboarding() {
         <h1>Aan de slag</h1>
         <p className="view-header__subtitle">
           {allDone
-            ? 'Mooi werk, je community staat klaar! 🎉'
-            : 'In een paar stappen staat jullie community klaar. Je kunt later alles nog aanpassen.'}
+            ? 'Je community staat klaar'
+            : 'In een paar stappen staat jullie community klaar'}
         </p>
       </div>
 

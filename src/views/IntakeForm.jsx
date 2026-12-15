@@ -231,7 +231,7 @@ export default function IntakeForm({ slugOverride } = {}) {
             <div className="intake-success-icon" style={{ color: brandColor }}>
               <i className="fa-solid fa-circle-check" />
             </div>
-            <h1 className="join-card__title">Bedankt, {firstName.trim()}!</h1>
+            <h1 className="join-card__title">Bedankt, {firstName.trim()}</h1>
             <p className="join-card__tagline">
               Je aanmelding voor {project.name} is ontvangen. De beheerders bekijken je aanmelding
               en nemen contact met je op via {email}.
@@ -393,7 +393,7 @@ function renderQuestion(question, field, value, onChange) {
       case 'select':
         return (
           <select id={id} value={value || ''} onChange={e => onChange(e.target.value)} required={question.required}>
-            <option value="">Kies…</option>
+            <option value="">Kies...</option>
             {field.options.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
           </select>
         )

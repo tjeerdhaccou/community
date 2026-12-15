@@ -223,7 +223,7 @@ export default function Events() {
                 className={`tag-filter__pill ${meetingFilter === l ? 'tag-filter__pill--active' : ''}`}
                 onClick={() => setMeetingFilter(l)}
               >
-                {l === 'alle' ? 'Alle' : l}
+                {l === 'alle' ? 'Alles' : l}
               </button>
             ))}
           </CollapsibleTagFilter>

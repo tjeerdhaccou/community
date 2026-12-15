@@ -38,7 +38,7 @@ export default function Unsubscribe() {
         {status === 'loading' && (
           <>
             <i className="fa-solid fa-spinner fa-spin" style={{ fontSize: 32, color: 'var(--text-tertiary, #9ba1b0)', marginBottom: 16 }} />
-            <p>Even geduld…</p>
+            <p>Even geduld...</p>
           </>
         )}
 

@@ -245,7 +245,7 @@ export default function JoinProject() {
     <div className="join-page">
       <div className="join-card join-card--wide">
         <div className="join-card__content">
-          <div className="join-card__step-badge">Welkom bij {project.name}!</div>
+          <div className="join-card__step-badge">Welkom bij {project.name}</div>
           <h1 className="join-card__title">Vertel iets over jezelf</h1>
           <p className="join-card__tagline">Zo leren andere leden je alvast een beetje kennen.</p>
 
@@ -286,7 +286,7 @@ export default function JoinProject() {
               <div className="form-group form-group--half">
                 <label htmlFor="join-household">Huishouden</label>
                 <select id="join-household" value={household} onChange={e => setHousehold(e.target.value)}>
-                  <option value="">Kies…</option>
+                  <option value="">Kies...</option>
                   {HOUSEHOLD_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>

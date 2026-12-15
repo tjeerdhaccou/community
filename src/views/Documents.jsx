@@ -218,7 +218,7 @@ export default function Documents() {
     ).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
     content = found.length
       ? <>{<div className="docs-label">{found.length} {found.length === 1 ? 'resultaat' : 'resultaten'}</div>}{rows(found, { withPlace: true })}</>
-      : <Empty text={`Niets gevonden voor "${query}". Probeer een ander woord.`} />
+      : <Empty text={`Niets gevonden voor "${query}"`} />
   } else if (!currentMap) {
     const pinned = docs.filter(d => d.pinned).slice(0, 8)
     const recent = [...docs, ...(showMeetings ? meetingFiles : [])]
@@ -254,7 +254,7 @@ export default function Documents() {
         </section>
         <section className="docs-section">
           <div className="docs-label">Recent toegevoegd</div>
-          {recent.length ? rows(recent, { withPlace: true }) : <Empty text="Nog geen documenten. Voeg een link of bestand toe om te beginnen." />}
+          {recent.length ? rows(recent, { withPlace: true }) : <Empty text="Nog geen documenten" />}
         </section>
       </>
     )
@@ -289,7 +289,7 @@ export default function Documents() {
           </section>
         )}
         {!subs.length && !loose.length && (
-          <Empty text={canManage(currentMap) ? 'Deze map is nog leeg. Voeg een document toe of maak een submap.' : 'Deze map is nog leeg.'} />
+          <Empty text="Deze map is leeg" />
         )}
       </>
     )
@@ -297,7 +297,7 @@ export default function Documents() {
     const list = subId === MEETINGS ? meetingFiles : docsInMap(currentMap).filter(d => d.folder_id === subId).sort(byPinnedThenNew)
     const auto = list.length > 0 && list.filter(isImageDoc).length * 2 >= list.length ? 'grid' : 'list'
     const mode = layout || auto
-    content = list.length === 0 ? <Empty text="Deze submap is nog leeg." /> : mode === 'grid' ? (
+    content = list.length === 0 ? <Empty text="Deze submap is leeg" /> : mode === 'grid' ? (
       <div className="docs-grid">
         {list.map(doc => <DocTile key={`${doc.source}-${doc.id}`} doc={doc} thumb={getThumb(doc)} actions={actionsFor(doc)} />)}
       </div>

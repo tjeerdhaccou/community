@@ -15,7 +15,7 @@ export default function DocumentsGrid({ updates }) {
     return (
       <div className="empty-inline">
         <i className="fa-solid fa-folder-open" />
-        <p>Nog geen documenten gedeeld.</p>
+        <p>Nog geen documenten</p>
       </div>
     )
   }

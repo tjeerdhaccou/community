@@ -70,11 +70,12 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
         </div>
 
         <div className="modal-form">
-          <div className="grp-tabs" role="tablist">
-            <button type="button" role="tab" aria-selected={tab === 'members'} className={tab === 'members' ? 'on' : ''} onClick={() => setTab('members')}>Leden</button>
-            {canManage && !linked && <button type="button" role="tab" aria-selected={tab === 'add'} className={tab === 'add' ? 'on' : ''} onClick={() => setTab('add')}>Toevoegen</button>}
-            {canManage && <button type="button" role="tab" aria-selected={tab === 'edit'} className={tab === 'edit' ? 'on' : ''} onClick={() => setTab('edit')}>Bewerken</button>}
-          </div>
+          {/* A lone tab is no choice: only show the tabs to who can manage the group. */}
+          {canManage && <div className="seg-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={tab === 'members'} className={`seg-tab ${tab === 'members' ? 'seg-tab--active' : ''}`} onClick={() => setTab('members')}>Leden</button>
+            {canManage && !linked && <button type="button" role="tab" aria-selected={tab === 'add'} className={`seg-tab ${tab === 'add' ? 'seg-tab--active' : ''}`} onClick={() => setTab('add')}>Toevoegen</button>}
+            {canManage && <button type="button" role="tab" aria-selected={tab === 'edit'} className={`seg-tab ${tab === 'edit' ? 'seg-tab--active' : ''}`} onClick={() => setTab('edit')}>Bewerken</button>}
+          </div>}
 
           {tab === 'members' && (
             <>
@@ -109,7 +110,7 @@ export default function GroupInfoModal({ thread, me, canManage, onAddMembers, on
                   )}
                 </div>
                 {canManage && (
-                  <button type="button" className="btn-secondary btn-secondary--danger" onClick={onArchive}>
+                  <button type="button" className="btn-danger" onClick={onArchive}>
                     <i className="fa-solid fa-box-archive" aria-hidden="true" /> Archiveren
                   </button>
                 )}

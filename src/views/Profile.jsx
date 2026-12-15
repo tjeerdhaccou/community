@@ -9,6 +9,7 @@ import { getIntakeField } from '../lib/intakeFields'
 import { useProject } from '../contexts/ProjectContext'
 import MemberProfile from '../components/MemberProfile'
 import ImageCropper from '../components/ImageCropper'
+import { useToast } from '../components/Toast'
 
 // Het publieke profiel toont alleen lichte, sociale velden. Privé/detailgegevens
 // (adres, telefoon, woonsituatie, inkomen, partner, ...) gaan via het
@@ -17,6 +18,7 @@ const HOUSEHOLD_OPTIONS = getIntakeField('household').options
 
 
 export default function Profile() {
+  const toast = useToast()
   const { profile: authProfile, reload } = useAuth()
   const { project } = useProject()
   const [firstName, setFirstName] = useState('')
@@ -178,7 +180,7 @@ export default function Profile() {
       return true
     } catch (err) {
       console.error('Error saving profile:', err)
-      alert('Profiel opslaan mislukt.')
+      toast.error('Profiel opslaan mislukt.')
       return false
     } finally {
       setSaving(false)
@@ -213,19 +215,12 @@ export default function Profile() {
     <div className="view-profile">
       <div className="view-header">
         <h1>Mijn profiel</h1>
-        <p className="view-header__subtitle view-header__subtitle--uitleg">
-          Je profiel zien andere leden{project?.name ? ` van ${project.name}` : ''}.
-        </p>
       </div>
 
       <div className="profile-public-note">
         <i className="fa-solid fa-eye" />
         <div>
-          <p>Alles in je profiel is zichtbaar voor andere leden. Alle velden zijn optioneel.</p>
-          <p className="profile-public-note__sub">
-            Wil je meer privé delen? De initiatiefnemers kunnen je apart om aanvullende
-            gegevens vragen via een apart formulier — die zijn niet zichtbaar voor medeleden.
-          </p>
+          <p>Andere leden zien alles in je profiel. Alle velden zijn optioneel.</p>
         </div>
         <button type="button" className="btn-secondary btn-sm" onClick={() => setShowPreview(true)}>
           <i className="fa-solid fa-user-group" /> Bekijk als ander lid
@@ -269,7 +264,7 @@ export default function Profile() {
                 </p>
               )}
               {isProfessional && proLabel && (
-                <span className="pro-badge" style={tagStyle(proColor)}>{proLabel}</span>
+                <span className="feed-card__tag" style={tagStyle(proColor)}>{proLabel}</span>
               )}
               <button type="button" className="btn-secondary btn-sm" onClick={() => avatarRef.current?.click()}>
                 <i className="fa-solid fa-camera" /> Foto wijzigen
@@ -305,7 +300,7 @@ export default function Profile() {
             <div className="form-group form-group--half">
               <label htmlFor="prof-household">Huishouden</label>
               <select id="prof-household" value={household} onChange={e => setHousehold(e.target.value)}>
-                <option value="">Kies…</option>
+                <option value="">Kies...</option>
                 {HOUSEHOLD_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </div>

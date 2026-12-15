@@ -4,6 +4,7 @@ import { uploadImage, openProjectFile } from '../lib/storage'
 import AudienceSelector from './AudienceSelector'
 import ImageCropper from './ImageCropper'
 import FilePickSheet from './FilePickSheet'
+import { useToast } from './Toast'
 
 function fileIcon(fileName = '', fileType = '') {
   const ext = fileName.split('.').pop()?.toLowerCase()
@@ -24,6 +25,7 @@ function formatBytes(bytes) {
 }
 
 export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAttachment, onRemoveAttachment, topSlot = null }) {
+  const toast = useToast()
   const isEdit = !!update?.id
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -69,7 +71,7 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
       setImageUrl(url)
     } catch (err) {
       console.error('Error uploading image:', err)
-      alert('Afbeelding uploaden mislukt.')
+      toast.error('Afbeelding uploaden mislukt.')
       setImagePreview(null)
     } finally {
       setUploading(false)
@@ -106,7 +108,7 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
       }
       setPickedAttachments(null)
     } catch (err) {
-      alert(err.message || 'Bijlage uploaden mislukt.')
+      toast.error(err.message || 'Bijlage uploaden mislukt.')
     } finally {
       setUploadingAttachment(false)
     }
@@ -122,7 +124,7 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
       await onRemoveAttachment(update.id, att.id, att.file_path)
       setAttachments(prev => prev.filter(a => a.id !== att.id))
     } catch (err) {
-      alert(err.message || 'Bijlage verwijderen mislukt.')
+      toast.error(err.message || 'Bijlage verwijderen mislukt.')
     }
   }
 
@@ -148,14 +150,14 @@ export default function UpdateModal({ update, onSave, onClose, onDelete, onAddAt
             await onAddAttachment(newId, file)
           } catch (err) {
             console.error('Attachment upload failed:', err)
-            alert(`Bijlage "${file.name}" uploaden mislukt: ${err.message}`)
+            toast.error(`Bijlage "${file.name}" uploaden mislukt: ${err.message}`)
           }
         }
       }
       onClose()
     } catch (err) {
       console.error('Error saving update:', err)
-      alert('Er ging iets mis bij het opslaan.')
+      toast.error('Er ging iets mis bij het opslaan.')
     } finally {
       setSaving(false)
     }

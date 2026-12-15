@@ -37,7 +37,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
           {collapsed ? (
             <span className="pb-block__collapsed-label">
               <strong>{typeInfo.label}</strong>
-              {section.title && <span className="pb-block__collapsed-title"> — {section.title}</span>}
+              {section.title && <span className="pb-block__collapsed-title">: {section.title}</span>}
             </span>
           ) : (
             <select
@@ -190,7 +190,7 @@ export default function SectionEditor({ section, index, total, colorTheme, proje
         {section.section_type === 'footer' && (
           <div className="pb-block__auto-info" style={{ paddingBottom: 0 }}>
             <i className="fa-solid fa-grip-lines" />
-            <p>Slotsectie van de pagina — handig voor contactgegevens, adres of een afsluittekst.</p>
+            <p>Slotsectie van de pagina, handig voor contactgegevens, adres of een afsluittekst.</p>
           </div>
         )}
         {section.section_type === 'footer' && (

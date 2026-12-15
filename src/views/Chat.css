@@ -266,7 +266,13 @@
   border: none; background: var(--bg-surface); color: var(--text-tertiary); font-size: var(--fs-11); cursor: pointer;
   box-shadow: var(--shadow-sm); display: none; align-items: center; justify-content: center;
 }
-.chat-bubble:hover .chat-bubble__del { display: flex; }
+/* With a mouse the button shows on hover; on touch after a tap on the bubble. */
+@media (hover: hover) { .chat-bubble:hover .chat-bubble__del { display: flex; } }
+.chat-bubble--sel .chat-bubble__del { display: flex; }
+@media (hover: none) {
+  .chat-bubble:has(> .chat-bubble__del) { -webkit-tap-highlight-color: transparent; }
+  .chat-bubble__del { width: 32px; height: 32px; top: -12px; right: -6px; font-size: var(--fs-13); }
+}
 .chat-bubble__del:hover { color: var(--accent-red); }
 .chat-foot--closed { text-align: center; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); padding: 16px 18px 20px; }
 
@@ -329,16 +335,11 @@
 .grp-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .grp-head h2 { font-size: var(--type-title) !important; font-weight: var(--weight-bold); }
 .grp-head__sub { font-size: var(--type-text); font-weight: var(--weight-regular); color: var(--text-primary); margin-top: 2px; }
-.grp-tabs { display: flex; gap: 4px; background: var(--bg-page); padding: 4px; border-radius: var(--radius-md); }
-.grp-tabs button {
-  flex: 1; border: none; background: transparent; padding: 7px 10px; border-radius: var(--radius-sm);
-  font-size: var(--type-control); font-weight: var(--weight-semibold); color: var(--text-secondary); cursor: pointer; font-family: inherit;
-}
-.grp-tabs button.on { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-xs); }
+/* Tabs in the group window are the shared .seg-tabs; the form owns the spacing. */
+.modal-card--chat .seg-tabs { margin-bottom: 0; }
 .grp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .grp-editform { display: flex; flex-direction: column; gap: 16px; }
-.btn-secondary--danger { color: var(--accent-red); }
-.modal-card--chat .btn-secondary, .modal-card--chat .btn-primary { font-size: var(--type-control); padding: 9px 16px; }
+.modal-card--chat .btn-secondary, .modal-card--chat .btn-primary, .modal-card--chat .btn-danger { font-size: var(--type-control); padding: 9px 16px; }
 
 @media (max-width: 768px) {
   .chat-new__menu { right: 0; }
@@ -578,18 +579,13 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
   html body.chat-thread-open:not(.chat-kb-open) .chat-foot { padding-bottom: max(36px, calc(env(safe-area-inset-bottom) + 10px)); }
 }
 
-/* Direct or groups: pill tabs above the list, like the filters on other pages. */
+/* Everything, direct or groups: view tabs above the list (.seg-tabs inside). */
 /* Same left edge as the search field above (see .chat-list__search). */
-.chat-tabs { display: flex; gap: 6px; padding: 4px 14px 12px; margin: 0; }
+.chat-tabs { padding: 4px 14px 12px; margin: 0; }
+.chat-tabs .seg-tabs { margin-bottom: 0; }
 @media (max-width: 768px) { .chat-tabs { padding: 4px 12px 12px; } }
 /* The fris look gives the search row 16px on a phone (fris.css). */
 @media (max-width: 768px) { [data-look="fris"] .chat-tabs { padding: 4px 16px 12px; } }
-.chat-tabs__count {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px;
-  border-radius: 9999px; background: var(--notif-bg); color: var(--notif-text);
-  font-size: var(--fs-11); font-weight: var(--weight-bold);
-}
 
 /* Phone: the chat list starts with the page title, like every other page. On
    desktop the list is a side panel next to the conversation and has none. */
@@ -617,3 +613,32 @@ html.scroll-locked, html.scroll-locked body { overscroll-behavior: none; }
    message in dark text instead of grey, so it stands out in the list. */
 .chat-conv--unread .chat-conv__snip { color: var(--text-primary); }
 .chat-conv__badge { min-width: 22px; height: 22px; font-size: var(--fs-12); }
+
+/* ── Header buttons: the filled round buttons of an opened card ─────────────
+   Same look as .modal-detail-actions in index.css. The destructive hover comes
+   from .modal-detail-actions__danger on the button itself. */
+.chat-head .chat-head__actions { gap: 8px; }
+.chat-head .chat-head__actions .chat-icon {
+  width: 40px; height: 40px; background: var(--bg-hover); color: var(--text-primary); font-size: 17px;
+}
+.chat-head .chat-head__actions .chat-icon:hover { background: var(--border-default); color: var(--text-primary); }
+.chat-head .chat-head__back {
+  flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  align-items: center; justify-content: center;
+  background: var(--bg-hover); color: var(--text-primary); font-size: 17px;
+}
+.chat-head .chat-head__back:hover { background: var(--border-default); }
+@media (max-width: 768px) {
+  /* As high as the avatar, so the compact header keeps its height. */
+  .chat-head .chat-head__actions { gap: 6px; }
+  .chat-head .chat-head__actions .chat-icon,
+  .chat-head .chat-head__back { width: 36px; height: 36px; font-size: 16px; }
+  .chat-head .chat-head__back { margin-left: 0; }
+  /* Fris already had a 40px back button here (fris.css): the others follow. */
+  [data-look="fris"] .chat-head .chat-head__actions .chat-icon,
+  [data-look="fris"] .chat-head .chat-head__back { width: 40px; height: 40px; font-size: 17px; }
+  [data-look="fris"] .chat-head .chat-head__back { background: var(--bg-hover); }
+}
+/* Solid icons, as on the buttons of an opened card (Fris draws icons light by default). */
+.chat-head .chat-head__actions .chat-icon > i,
+.chat-head .chat-head__back > i { font-weight: 900; }

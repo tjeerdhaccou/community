@@ -1,31 +1,40 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useProject } from '../contexts/ProjectContext'
 import { canDo } from '../lib/permissions'
-import { UPDATE_TAG_COLORS, UPDATE_TAG_ICONS, timeAgo, REACTIONS, REACTION_MAP } from '../lib/constants'
+import { UPDATE_TAG_COLORS, timeAgo, REACTIONS, REACTION_MAP } from '../lib/constants'
 
 export default function UpdateCard({ update, onEdit, onTogglePin, onReaction, onClick, featured = false }) {
   const { role } = useProject()
   const [showReactions, setShowReactions] = useState(false)
   const tagStyle = UPDATE_TAG_COLORS[update.tag] || { bg: 'var(--bg-hover)', color: 'var(--text-secondary)' }
   const canManage = canDo(role, 'publish_update')
+  const [showMenu, setShowMenu] = useState(false)
+  const menuRef = useRef(null)
+
+  // Same menu behaviour as PostCard: a click outside closes it.
+  useEffect(() => {
+    if (!showMenu) return
+    const close = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setShowMenu(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [showMenu])
 
   return (
-    <article className={`update-card${featured ? ' update-card--featured' : ''}${update.is_pinned ? ' update-card--pinned' : ''}`} onClick={onClick} style={{ cursor: 'pointer' }}>
+    <article className={`update-card${featured ? ' update-card--featured' : ''}`} onClick={onClick} style={{ cursor: 'pointer' }}>
       {update.image_url && (
         <div className="update-card__image">
           <img src={update.image_url} alt={update.title || ''} />
         </div>
       )}
       <div className="update-card__body">
+        {update.is_pinned && (
+          <div className="feed-card__pinned">
+            <i className="fa-solid fa-thumbtack" /> Vastgepind
+          </div>
+        )}
         <div className="update-card__meta">
-          {update.is_pinned && (
-            <span className="update-card__pinned-badge" title="Vastgepind">
-              <i className="fa-solid fa-thumbtack" /> Vastgepind
-            </span>
-          )}
           {update.tag && (
-            <span className="update-tag" style={{ background: tagStyle.bg, color: tagStyle.color }}>
-              {UPDATE_TAG_ICONS[update.tag] && <i className={`${UPDATE_TAG_ICONS[update.tag]} update-tag__icon`} aria-hidden="true" />}
+            <span className="feed-card__tag" style={{ background: tagStyle.bg, color: tagStyle.color }}>
               {update.tag}
             </span>
           )}
@@ -33,6 +42,29 @@ export default function UpdateCard({ update, onEdit, onTogglePin, onReaction, on
             <i className={`fa-solid ${update.is_public ? 'fa-eye' : 'fa-lock'}`} />
             {update.is_public ? 'Openbaar' : 'Alleen leden'}
           </span>
+
+          {/* Card menu, same pattern as PostCard */}
+          {canManage && (onTogglePin || onEdit) && (
+            <div className="feed-card__menu-wrap" ref={menuRef} onClick={e => e.stopPropagation()}>
+              <button className="feed-card__menu-btn" onClick={() => setShowMenu(!showMenu)} aria-label="Menu">
+                <i className="fa-solid fa-ellipsis" />
+              </button>
+              {showMenu && (
+                <div className="feed-card__menu">
+                  {onEdit && (
+                    <button onClick={() => { onEdit(update); setShowMenu(false) }}>
+                      <i className="fa-solid fa-pen" /> Bewerken
+                    </button>
+                  )}
+                  {onTogglePin && (
+                    <button onClick={() => { onTogglePin(update); setShowMenu(false) }}>
+                      <i className="fa-solid fa-thumbtack" /> {update.is_pinned ? 'Losmaken' : 'Vastpinnen'}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <h3 className="update-card__title">{update.title}</h3>
@@ -107,26 +139,6 @@ export default function UpdateCard({ update, onEdit, onTogglePin, onReaction, on
             </div>
           </div>
         </div>
-
-        {canManage && (onTogglePin || onEdit) && (
-          <div className="update-card__quick-actions" onClick={e => e.stopPropagation()}>
-            {onTogglePin && (
-              <button
-                className={`update-card__quick-btn${update.is_pinned ? ' update-card__quick-btn--active' : ''}`}
-                onClick={() => onTogglePin(update)}
-                aria-label={update.is_pinned ? 'Losmaken' : 'Vastpinnen'}
-                title={update.is_pinned ? 'Losmaken' : 'Vastpinnen'}
-              >
-                <i className="fa-solid fa-thumbtack" />
-              </button>
-            )}
-            {onEdit && (
-              <button className="update-card__quick-btn" onClick={() => onEdit(update)} aria-label="Bewerken" title="Bewerken">
-                <i className="fa-solid fa-pen" />
-              </button>
-            )}
-          </div>
-        )}
       </div>
     </article>
   )

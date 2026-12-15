@@ -73,7 +73,7 @@ export default function AdviseurTeam({ embedded = false, actionsEl = null }) {
       ) : professionals.length === 0 ? (
         <div className="empty-inline">
           <i className="fa-solid fa-hard-hat" />
-          <p>Nog geen adviseurs aan dit project gekoppeld.</p>
+          <p>Nog geen adviseurs</p>
         </div>
       ) : (
         <div className="adviseur-grid">

@@ -15,6 +15,7 @@ import { useAdminDocumentRequests } from '../hooks/useDocumentRequests'
 import { useUnreviewedMemberUploads } from '../hooks/useUnreviewedMemberUploads'
 import { useFileRemovalRequests } from '../hooks/useFileRemovalRequests'
 import ConfirmModal from './ConfirmModal'
+import { useToast } from './Toast'
 
 const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000
 
@@ -151,9 +152,9 @@ export default function MemberProfile({ profileId, membership, onClose, canManag
               <h2 className="mp-name">{profile.full_name || 'Onbekend'}</h2>
 
               <div className="mp-tags">
-                {role && <span className="mp-tag" style={tagStyle(roleColor)}>{roleLabel}</span>}
-                {proLabel && <span className="mp-tag" style={tagStyle(proColor)}>{proLabel}</span>}
-                {isNew && <span className="mp-tag mp-tag--new">Nieuw</span>}
+                {role && <span className="feed-card__tag" style={tagStyle(roleColor)}>{roleLabel}</span>}
+                {proLabel && <span className="feed-card__tag" style={tagStyle(proColor)}>{proLabel}</span>}
+                {isNew && <span className="feed-card__tag" style={{ background: 'var(--tag-green-bg)', color: 'var(--tag-green-text)' }}>Nieuw</span>}
               </div>
 
               {/* Message for everyone who can chat; phone and e-mail are private, admins only */}
@@ -369,6 +370,7 @@ function Row({ icon, label, value }) {
 }
 
 function MemberDossier({ profileId, projectId }) {
+  const toast = useToast()
   const { user } = useAuth()
   const [files, setFiles] = useState([])
   const [notes, setNotes] = useState([])
@@ -438,7 +440,7 @@ function MemberDossier({ profileId, projectId }) {
       setPicked(null)
     } catch (err) {
       console.error('Upload failed:', err)
-      alert('Upload mislukt: ' + (err.message || err))
+      toast.error('Upload mislukt: ' + (err.message || err))
     } finally {
       await fetchDossier()
       setUploading(false)
@@ -449,7 +451,7 @@ function MemberDossier({ profileId, projectId }) {
   async function handleOpenFile(f) {
     if (isSensitiveCategory(f.category)) {
       const ok = await viewSensitiveFile(f.file_path, 'member-files')
-      if (!ok) alert('Het bestand kon niet worden geopend. Sta pop-ups toe voor deze site.')
+      if (!ok) toast.error('Het bestand kon niet worden geopend. Sta pop-ups toe voor deze site.')
       return
     }
     await downloadProjectFile(f.file_path, { bucket: 'member-files', fileName: f.file_name })
@@ -465,7 +467,7 @@ function MemberDossier({ profileId, projectId }) {
     const file = files.find(f => f.id === fileId)
     if (file?.file_path) await supabase.storage.from('member-files').remove([file.file_path])
     const { error } = await supabase.from('member_files').delete().eq('id', fileId)
-    if (error) { alert('Verwijderen mislukt.'); return }
+    if (error) { toast.error('Verwijderen mislukt.'); return }
     setFiles(prev => prev.filter(f => f.id !== fileId))
   }
 
@@ -541,7 +543,7 @@ function MemberDossier({ profileId, projectId }) {
         </div>
 
         {files.length === 0 ? (
-          <p className="member-dossier__empty">Nog geen documenten in dit dossier.</p>
+          <p className="member-dossier__empty">Nog geen documenten</p>
         ) : (
           <div className="member-dossier__files">
             {files.map(f => (
@@ -609,7 +611,7 @@ function MemberDossier({ profileId, projectId }) {
         </form>
 
         {notes.length === 0 ? (
-          <p className="member-dossier__empty">Nog geen notities.</p>
+          <p className="member-dossier__empty">Nog geen notities</p>
         ) : (
           <div className="member-dossier__timeline">
             {notes.map(n => (
@@ -662,6 +664,7 @@ const CATEGORY_OPTIONS = [
 ]
 
 function DossierRequests({ profileId, projectId }) {
+  const toast = useToast()
   const { requests, loading, createRequest, reviewRequest, recordIdentityCheck, deleteRequest } = useAdminDocumentRequests(profileId)
   const isReviewer = useIsProjectReviewer()
   const typeOptions = REQUEST_TYPE_OPTIONS.filter(o => isReviewer || !o.reviewerOnly)
@@ -688,7 +691,7 @@ function DossierRequests({ profileId, projectId }) {
       setForm({ type: 'upload_request', category: 'overig', title: '', description: '', deadline: '' })
       setShowForm(false)
     } catch (err) {
-      alert(err.message)
+      toast.error(err.message)
     } finally {
       setSaving(false)
     }
@@ -700,27 +703,27 @@ function DossierRequests({ profileId, projectId }) {
       setReviewingId(null)
       setReviewNote('')
     } catch (err) {
-      alert(err.message)
+      toast.error(err.message)
     }
   }
 
   async function handleOpenResponse(file) {
     if (isSensitiveCategory(file.category)) {
       const ok = await viewSensitiveFile(file.file_path, 'member-files')
-      if (!ok) alert('Het bestand kon niet worden geopend. Sta pop-ups toe voor deze site.')
+      if (!ok) toast.error('Het bestand kon niet worden geopend. Sta pop-ups toe voor deze site.')
       return
     }
     await downloadProjectFile(file.file_path, { bucket: 'member-files', fileName: file.file_name })
   }
 
   async function handleIdentityCheck(requestId, approved) {
-    if (approved && !idForm.validUntil) { alert('Vul in tot wanneer het document geldig is.'); return }
+    if (approved && !idForm.validUntil) { toast.error('Vul in tot wanneer het document geldig is.'); return }
     try {
       await recordIdentityCheck(requestId, { approved, ...idForm })
       setReviewingId(null)
       setIdForm(f => ({ ...f, validUntil: '', note: '' }))
     } catch (err) {
-      alert(err.message)
+      toast.error(err.message)
     }
   }
 
@@ -786,7 +789,7 @@ function DossierRequests({ profileId, projectId }) {
       {loading ? (
         <p className="member-dossier__empty">Laden...</p>
       ) : requests.length === 0 ? (
-        <p className="member-dossier__empty">Geen documentverzoeken.</p>
+        <p className="member-dossier__empty">Geen documentverzoeken</p>
       ) : (
         <div>
           {requests.map(req => {
@@ -924,6 +927,7 @@ function DossierRequests({ profileId, projectId }) {
 // member. Approve = file wordt echt weg (storage + DB); reject vereist een
 // notitie zodat de member weet waarom (audit trail bewaard).
 function DossierRemovalRequests({ profileId, onFileRemoved }) {
+  const toast = useToast()
   const { requests, approve, reject } = useFileRemovalRequests({ scope: 'project' })
   const [rejectTarget, setRejectTarget] = useState(null) // request row
   const [rejectNote, setRejectNote] = useState('')
@@ -938,7 +942,7 @@ function DossierRemovalRequests({ profileId, onFileRemoved }) {
       await approve(req, null)
       onFileRemoved?.()
     } catch (err) {
-      alert('Goedkeuren mislukt: ' + (err.message || err))
+      toast.error('Goedkeuren mislukt: ' + (err.message || err))
     } finally {
       setBusy(null)
     }
@@ -952,7 +956,7 @@ function DossierRemovalRequests({ profileId, onFileRemoved }) {
       setRejectTarget(null)
       setRejectNote('')
     } catch (err) {
-      alert('Afwijzen mislukt: ' + (err.message || err))
+      toast.error('Afwijzen mislukt: ' + (err.message || err))
     } finally {
       setBusy(null)
     }
@@ -983,7 +987,7 @@ function DossierRemovalRequests({ profileId, onFileRemoved }) {
             <div className="member-dossier__removal-actions">
               <button
                 type="button"
-                className="btn-sm btn-sm--danger"
+                className="btn-danger btn-sm"
                 onClick={() => handleApprove(req)}
                 disabled={busy === req.id || !req.member_file_id}
                 title={!req.member_file_id ? 'Bestand is al verwijderd' : 'Goedkeuren en bestand verwijderen'}
@@ -993,7 +997,7 @@ function DossierRemovalRequests({ profileId, onFileRemoved }) {
               </button>
               <button
                 type="button"
-                className="btn-sm"
+                className="btn-secondary btn-sm"
                 onClick={() => setRejectTarget(req)}
                 disabled={busy === req.id}
               >

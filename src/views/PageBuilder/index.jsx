@@ -3,6 +3,7 @@ import { useProject } from '../../contexts/ProjectContext'
 import { supabase } from '../../lib/supabase'
 import { uploadImage } from '../../lib/storage'
 import { useToast } from '../../components/Toast'
+import { useConfirm } from '../../components/ConfirmDialog'
 import { getPublicSiteUrl } from '../../lib/subdomain'
 import { loadFonts } from '../../lib/fonts'
 import { SECTION_TYPES, FONT_THEMES, COLOR_THEMES, getThemeSwatches, tempId, withSectionDefaults } from './constants'
@@ -17,6 +18,7 @@ const ALL_BUILDER_FONTS = ['Inter', 'Playfair Display', 'Source Sans 3', 'Space 
 export default function PageBuilder() {
   const { project } = useProject()
   const toast = useToast()
+  const confirm = useConfirm()
   const [sections, setSections] = useState([])
   const [loading, setLoading] = useState(true)
   const [projectMembers, setProjectMembers] = useState([])
@@ -327,7 +329,7 @@ export default function PageBuilder() {
 
   // --- Discard: reload from DB ---
   async function discardChanges() {
-    if (!confirm('Wijzigingen verwerpen?')) return
+    if (!(await confirm('Wijzigingen verwerpen?', { danger: true, confirmLabel: 'Verwerpen' }))) return
     setLoading(true)
     setPendingDeletes([])
     setFontTheme(project.font_theme || 'clean')
@@ -380,7 +382,6 @@ export default function PageBuilder() {
       <div className="view-header">
         <div>
           <h1><i className="fa-solid fa-wand-magic-sparkles" style={{ marginRight: 10, color: 'var(--accent-primary)' }} />Paginabouwer</h1>
-          <p className="view-header__sub view-header__subtitle--uitleg">Bouw de publieke pagina voor je project</p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <label className="pb-toggle" title={isPublic ? 'Pagina is zichtbaar voor bezoekers' : 'Pagina is niet zichtbaar'}>
@@ -436,7 +437,7 @@ export default function PageBuilder() {
         <div className="pb-publish-bar pb-publish-bar--concept">
           <div className="pb-publish-bar__msg">
             <i className="fa-solid fa-circle-check" />
-            Concept opgeslagen — nog niet zichtbaar voor bezoekers
+            Concept opgeslagen, nog niet zichtbaar voor bezoekers
           </div>
           <div className="pb-publish-bar__actions">
             <button type="button" className="btn-secondary btn-sm" onClick={openPreview} disabled={publishing}>
@@ -457,7 +458,7 @@ export default function PageBuilder() {
             <button
               type="button"
               className="pb-color-theme-chip pb-color-theme-chip--active"
-              title="Eigen kleuren — pas je aan bij de instellingen van het project"
+              title="Eigen kleuren: pas je aan bij de instellingen van het project"
             >
               <div className="pb-color-theme-chip__swatches">
                 {['primary', 'secondary', 'accent', 'muted', 'background'].map((k) => (
@@ -627,7 +628,7 @@ export default function PageBuilder() {
         {contentSections.length === 0 && (
           <div className="page-builder__empty">
             <i className="fa-solid fa-layer-group" />
-            <p>Nog geen secties. Voeg je eerste blok toe.</p>
+            <p>Nog geen secties</p>
           </div>
         )}
 

@@ -52,6 +52,11 @@ function Attachment({ bucket, path, name, type }) {
   )
 }
 
+// True on touch screens, where a hover-only control cannot be reached.
+function noHover() {
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches
+}
+
 function formatTime(iso) {
   if (!iso) return ''
   try {
@@ -221,6 +226,8 @@ export default function Chat() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [highlightId, setHighlightId] = useState(null)
+  // Touch only: the own message that was tapped, so its delete button shows.
+  const [tappedId, setTappedId] = useState(null)
   const [mentionIds, setMentionIds] = useState(() => new Set())
 
   const bodyRef = useRef(null)
@@ -326,6 +333,8 @@ export default function Chat() {
     }, 220)
     return () => { active = false; clearTimeout(t) }
   }, [query, support.search, chat.search, teamName])
+
+  useEffect(() => { setTappedId(null) }, [selectedId])
 
   // Scroll naar onderen bij nieuw bericht / wisselen.
   useEffect(() => {
@@ -710,25 +719,27 @@ export default function Chat() {
         ) : (
           <div className="chat-convs">
             {tabbed && (
-              <div className="tag-filter chat-tabs" role="tablist" aria-label="Soort gesprek">
-                {[['alles', 'Alles', 0], ['direct', 'Direct', directUnread], ['groepen', 'Groepen', groupUnread]].map(([key, label, n]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={listTab === key}
-                    className={`tag-filter__pill ${listTab === key ? 'tag-filter__pill--active' : ''}`}
-                    onClick={() => setListTab(key)}
-                  >
-                    {label}
-                    {n > 0 && <span className="chat-tabs__count">{n > 9 ? '9+' : n}</span>}
-                  </button>
-                ))}
+              <div className="chat-tabs">
+                <div className="seg-tabs" role="tablist" aria-label="Soort gesprek">
+                  {[['alles', 'Alles', 0], ['direct', 'Direct', directUnread], ['groepen', 'Groepen', groupUnread]].map(([key, label, n]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={listTab === key}
+                      className={`seg-tab ${listTab === key ? 'seg-tab--active' : ''}`}
+                      onClick={() => setListTab(key)}
+                    >
+                      {label}
+                      {n > 0 && <span className="seg-tab__count">{n > 9 ? '9+' : n}</span>}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
             {tabbed && listTab === 'alles' && (
               everything.length === 0
-                ? <p className="chat-convs__empty">Je gesprekken verschijnen hier. Begin er een met de plus-knop.</p>
+                ? <p className="chat-convs__empty">Nog geen gesprekken</p>
                 : everything.map(renderConv)
             )}
             {(!tabbed || listTab === 'direct') && (
@@ -745,7 +756,7 @@ export default function Chat() {
                 {!tabbed && <div className="chat-convs__label">Groepen</div>}
                 {groupThreads.length === 0 ? (
                   <p className="chat-convs__empty">
-                    {canCreateGroup ? 'Start een groep rond een thema via de plus-knop.' : 'Je zit nog in geen groep.'}
+                    {canCreateGroup ? 'Nog geen groepen' : 'Je zit nog in geen groep.'}
                   </p>
                 ) : groupThreads.map(renderConv)}
               </>
@@ -813,8 +824,8 @@ export default function Chat() {
           </div>
           {isDirect && (
             <div className="chat-head__actions">
-              <button type="button" className="chat-icon" onClick={() => askHide(selected)} aria-label="Gesprek verwijderen uit je lijst" title="Verwijderen uit je lijst">
-                <i className="fa-regular fa-trash-can" aria-hidden="true" />
+              <button type="button" className="chat-icon modal-detail-actions__danger" onClick={() => askHide(selected)} aria-label="Gesprek verwijderen uit je lijst" title="Verwijderen uit je lijst">
+                <i className="fa-solid fa-trash" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -830,21 +841,25 @@ export default function Chat() {
           )}
         </header>
 
-        <div className="chat-body" ref={bodyRef}>
+        <div
+          className="chat-body"
+          ref={bodyRef}
+          onClick={tappedId ? (e) => { if (!e.target.closest('.chat-bubble')) setTappedId(null) } : undefined}
+        >
           {(support.loading || (chatOn && chat.loading)) && allThreads.length === 0 ? (
-            <div className="chat-hint">Even laden…</div>
+            <div className="chat-hint">Laden...</div>
           ) : !selected || messages.length === 0 ? (
             <div className="chat-empty">
               <div className="chat-empty__ic"><i className="fa-regular fa-comment-dots" aria-hidden="true" /></div>
               {noThread ? (
                 <>
                   <div className="chat-empty__t">Nog geen gesprek gekozen</div>
-                  <div className="chat-empty__s">Kies links een gesprek, of begin er een met een lid of een groep.</div>
+                  <div className="chat-empty__s">Kies een gesprek</div>
                 </>
               ) : !selected || selected.source === 'support' ? (
                 <>
                   <div className="chat-empty__t">Waarmee kunnen we je helpen?</div>
-                  <div className="chat-empty__s">Stel je vraag aan het team. We reageren zo snel mogelijk.</div>
+                  <div className="chat-empty__s">Stel je vraag aan het team</div>
                 </>
               ) : isGroup ? (
                 <>
@@ -877,7 +892,14 @@ export default function Chat() {
                     )}
                     <div className="chat-msg__col">
                       {showSender && <div className="chat-sender">{m.senderName}</div>}
-                      <div className={`chat-bubble ${m.mine ? 'chat-bubble--out' : 'chat-bubble--in'} ${highlightId === m.id ? 'chat-bubble--hit' : ''} ${m.deleted ? 'chat-bubble--deleted' : ''}`}>
+                      <div
+                        className={`chat-bubble ${m.mine ? 'chat-bubble--out' : 'chat-bubble--in'} ${highlightId === m.id ? 'chat-bubble--hit' : ''} ${m.deleted ? 'chat-bubble--deleted' : ''} ${canDelete && tappedId === m.id ? 'chat-bubble--sel' : ''}`}
+                        onClick={canDelete ? (e) => {
+                          // Touch has no hover: a tap on the bubble shows or hides the delete button.
+                          if (!noHover() || e.target.closest('a, button')) return
+                          setTappedId((id) => (id === m.id ? null : m.id))
+                        } : undefined}
+                      >
                         {m.deleted ? (
                           <div className="chat-bubble__text">Bericht verwijderd</div>
                         ) : (
@@ -887,8 +909,8 @@ export default function Chat() {
                           </>
                         )}
                         {canDelete && (
-                          <button type="button" className="chat-bubble__del" onClick={() => askDeleteMessage(m)} aria-label="Bericht verwijderen" title="Verwijderen">
-                            <i className="fa-solid fa-trash-can" aria-hidden="true" />
+                          <button type="button" className="chat-bubble__del" onClick={() => { setTappedId(null); askDeleteMessage(m) }} aria-label="Bericht verwijderen" title="Verwijderen">
+                            <i className="fa-solid fa-trash" aria-hidden="true" />
                           </button>
                         )}
                       </div>

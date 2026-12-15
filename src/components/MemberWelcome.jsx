@@ -129,10 +129,10 @@ export default function MemberWelcome() {
     <div className="member-welcome">
       <div className="member-welcome__head">
         <div>
-          <h3 className="member-welcome__title">Welkom bij {project.name}! 👋</h3>
+          <h3 className="member-welcome__title">Welkom bij {project.name}</h3>
           <p className="member-welcome__sub">
             {allDone
-              ? 'Alle stappen gedaan — je bent klaar om te sluiten.'
+              ? 'Alle stappen gedaan. Je kunt dit sluiten.'
               : `Een paar stappen om goed van start te gaan · ${doneCount}/${steps.length}`}
           </p>
         </div>

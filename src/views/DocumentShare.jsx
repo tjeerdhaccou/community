@@ -59,5 +59,5 @@ export default function DocumentShare() {
     )
   }
 
-  return <div className="loading-page"><p>Document openen…</p></div>
+  return <div className="loading-page"><p>Document openen...</p></div>
 }

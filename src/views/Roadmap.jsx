@@ -67,7 +67,7 @@ function RoadmapPhase({ phase, index }) {
         <div className="roadmap-phase__num" style={numStyle}>{phase.num}</div>
         <div className="roadmap-phase__info">
           <div className="roadmap-phase__name">
-            {phase.name}{phase.subtitle ? ` — ${phase.subtitle}` : ''}
+            {phase.name}{phase.subtitle ? `: ${phase.subtitle}` : ''}
           </div>
           <div className="roadmap-phase__period">
             {phase.period}
@@ -110,17 +110,12 @@ export default function Roadmap() {
         <div className="view-header__row">
           <h1>Roadmap</h1>
         </div>
-        {phases.length > 0 && (
-          <p className="view-header__subtitle view-header__subtitle--uitleg">
-            Waar het project nu staat en wat er nog komt, in {phases.length} {phases.length === 1 ? 'fase' : 'fasen'}.
-          </p>
-        )}
       </div>
 
       {phases.length === 0 ? (
         <div className="empty-inline">
           <i className="fa-solid fa-route" />
-          <p>Er staat nog geen stappenplan.</p>
+          <p>Nog geen stappenplan</p>
         </div>
       ) : (
         <div className="roadmap-phases">

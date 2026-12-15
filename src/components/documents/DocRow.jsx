@@ -49,7 +49,7 @@ export function DocRow({ doc, thumb, place, onPlace, actions }) {
           {isLink && <i className="fa-solid fa-arrow-up-right-from-square doc-row__external" />}
         </a>
         <div className="doc-row__meta">
-          {label && <span className="doc-row__badge">{label}</span>}
+          {label && <span className="feed-card__tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>{label}</span>}
           {doc.meeting_title && <span>{doc.meeting_title}</span>}
           {doc.author?.full_name && <span>{doc.author.full_name}</span>}
           {!isLink && doc.file_size > 0 && <span>{formatFileSize(doc.file_size)}</span>}

@@ -350,7 +350,8 @@ select.input {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--notif-bg);
+  /* Blue = new since last visit; red (--notif-bg) is for counts that need action. */
+  background: var(--accent-blue);
   flex-shrink: 0;
 }
 
@@ -1568,16 +1569,7 @@ select.input {
   margin-bottom: 10px;
 }
 
-.update-tag__icon { margin-right: 5px; font-size: var(--fs-10); }
 .tag-filter__icon { margin-right: 6px; font-size: var(--fs-11); }
-.update-tag {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 12px;
-  font-size: var(--fs-11);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
 
 .update-card__visibility {
   font-size: var(--fs-12);
@@ -1702,55 +1694,6 @@ select.input {
 .update-card:hover .update-card__edit { opacity: 1; }
 .update-card__edit:hover { color: var(--accent-primary); }
 
-.update-card__quick-actions {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: flex;
-  gap: 6px;
-}
-.update-card__quick-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: none;
-  background: var(--bg-surface);
-  color: var(--text-tertiary);
-  font-size: var(--type-control);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.15s, color 0.15s, background 0.15s;
-  box-shadow: var(--shadow-sm);
-}
-.update-card:hover .update-card__quick-btn { opacity: 1; }
-.update-card__quick-btn:hover { color: var(--accent-primary); }
-.update-card__quick-btn--active {
-  opacity: 1;
-  color: var(--accent-primary);
-  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
-}
-
-.update-card--pinned {
-  background: color-mix(in srgb, var(--accent-primary) 4%, var(--bg-surface));
-}
-
-.update-card__pinned-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-11);
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
-  color: var(--accent-primary);
-}
-
 .modal-detail-actions .modal-detail-actions__btn--active {
   color: var(--accent-primary);
   background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
@@ -1762,14 +1705,6 @@ select.input {
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-}
-.update-detail__tag {
-  font-size: var(--fs-11);
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
 }
 .update-detail__vis {
   font-size: var(--fs-12);
@@ -2208,19 +2143,6 @@ select.input {
 }
 .btn-danger:hover { opacity: 0.9; }
 
-.btn-icon {
-  background: none;
-  border: none;
-  color: var(--text-tertiary, #9BA1B0);
-  font-size: var(--fs-14);
-  padding: 4px;
-  border-radius: 6px;
-  transition: color 0.15s, background 0.15s;
-}
-.btn-icon:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
-}
 .btn-icon--success {
   color: var(--accent-green, #3BD269) !important;
 }
@@ -2663,24 +2585,26 @@ select.input {
   cursor: pointer;
 }
 
+/* The one icon button: flat and round, like the buttons top right in an
+   opened card (.modal-detail-actions button). No border. */
 .btn-icon {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md, 10px);
-  border: 1px solid var(--border-default);
-  background: transparent;
-  color: var(--text-tertiary);
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-hover);
+  color: var(--text-primary);
   font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.12s, border-color 0.12s;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
 }
 
-.btn-icon:hover {
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
-}
+.btn-icon:hover { background: var(--border-default); }
 
 /* Post card menu */
 .feed-card__menu-wrap {
@@ -3994,13 +3918,6 @@ select.input {
   background: var(--accent-green);
   color: #fff;
 }
-.btn-sm--danger {
-  background: rgba(229, 62, 62, 0.1);
-  color: var(--accent-red, #e53e3e);
-}
-.btn-sm--danger:hover {
-  background: rgba(229, 62, 62, 0.18);
-}
 
 .btn-icon-sm {
   width: 28px;
@@ -4699,7 +4616,7 @@ select.input {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent-red, #E53E3E);
+  background: var(--notif-bg);
   flex-shrink: 0;
 }
 
@@ -4975,16 +4892,6 @@ select.input {
   transition: border-color 0.12s;
 }
 .member-profile__funnel-select:hover { border-color: var(--accent-primary); }
-
-/* ===== Invite role badge ===== */
-
-.invite-role-badge {
-  font-size: var(--fs-11);
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 99px;
-  white-space: nowrap;
-}
 
 .form-select {
   width: 100%;
@@ -6448,17 +6355,6 @@ select.input {
   margin-left: auto;
 }
 
-/* Professional badge (reusable) */
-.pro-badge {
-  font-size: var(--fs-11);
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
 .pro-update-card__title {
   font-size: var(--type-title);
   font-weight: var(--weight-bold);
@@ -6905,10 +6801,6 @@ select.input {
   color: var(--text-primary);
   margin-bottom: 4px;
 }
-.adviseur-card .pro-badge {
-  display: inline-block;
-  margin-bottom: 8px;
-}
 .adviseur-card__company {
   font-size: var(--type-caption);
   font-weight: var(--weight-semibold);
@@ -7112,12 +7004,6 @@ select.input {
   font-size: var(--type-caption);
   font-weight: var(--weight-semibold);
   color: var(--text-tertiary);
-}
-.profile-public-note__sub {
-  margin-top: 4px !important;
-  font-size: var(--type-text) !important;
-  font-weight: var(--weight-regular);
-  color: var(--text-primary) !important;
 }
 .profile-public-note button {
   flex-shrink: 0;
@@ -8295,17 +8181,18 @@ select.input {
   color: var(--accent-primary);
   border-bottom-color: var(--accent-primary);
 }
+/* Same neutral counter as .seg-tab__count: red is for urgency, not for "how many". */
 .event-tab__count {
   background: var(--bg-hover);
   color: var(--text-secondary);
   font-size: var(--fs-12);
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: 10px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .event-tab--active .event-tab__count {
-  background: var(--notif-bg);
-  color: var(--notif-text);
+  background: var(--tag-brand-bg, rgba(74, 144, 217, 0.14));
+  color: var(--accent-primary);
 }
 .event-detail-content {
   flex: 1;
@@ -8442,8 +8329,6 @@ select.input {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: var(--type-text); color: var(--accent-orange, #F09020); margin-left: 10px;
 }
-.action-item__remove { background: none; border: none; color: var(--text-tertiary, #9BA1B0); font-size: var(--type-text); cursor: pointer; padding: 6px; }
-.action-item__remove:hover { color: var(--accent-pink, #F23578); }
 .action-add {
   display: flex; gap: 10px; align-items: center;
 }
@@ -8815,15 +8700,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   color: var(--text-tertiary);
   font-weight: var(--weight-semibold);
 }
-.doc-row__badge {
-  padding: 1px 8px;
-  border-radius: 6px;
-  font-size: var(--fs-11);
-  font-weight: 600;
-  text-transform: uppercase;
-  background: var(--bg-hover);
-  color: var(--text-secondary);
-}
 .doc-row__actions {
   display: flex;
   gap: 4px;
@@ -8860,15 +8736,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   flex-direction: column;
   gap: 32px;
 }
-.my-docs__section-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--type-title);
-  font-weight: var(--weight-bold);
-  color: var(--text-primary);
-  margin-bottom: 16px;
-}
 .my-docs__count {
   display: inline-flex;
   align-items: center;
@@ -8899,19 +8766,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   gap: 16px;
   margin-bottom: 20px;
   flex-wrap: wrap;
-}
-.my-docs__section-heading {
-  margin: 0 0 4px;
-  font-size: var(--text-h3, 18px);
-  font-weight: 600;
-  color: var(--text-primary);
-}
-.my-docs__section-sub {
-  margin: 0;
-  font-size: var(--type-text);
-  font-weight: var(--weight-regular);
-  color: var(--text-primary);
-  max-width: 60ch;
 }
 .my-docs__preview-image-link {
   display: block;
@@ -8944,27 +8798,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   color: var(--text-tertiary);
   font-size: var(--type-caption);
   font-weight: var(--weight-semibold);
-}
-.my-docs__card-delete {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm, 6px);
-  border: none;
-  background: transparent;
-  color: var(--text-tertiary);
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-  transition: background 0.12s, color 0.12s;
-  flex-shrink: 0;
-}
-.my-docs__card-delete:hover {
-  background: rgba(231, 76, 60, 0.08);
-  color: var(--accent-red);
-}
-.my-docs__modal-delete:hover {
-  color: var(--accent-red);
-  background: rgba(231, 76, 60, 0.08);
 }
 /* Privacy-uitleg bij uploaden en identiteitscontrole (migratie 128) */
 .my-docs__privacy {
@@ -9076,8 +8909,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   gap: 10px;
   transition: box-shadow 0.15s, transform 0.1s;
   cursor: pointer;
-  height: 200px;
-  overflow: hidden;
 }
 .request-card:hover {
   box-shadow: var(--shadow-md);
@@ -9092,13 +8923,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
-}
-.request-card__type {
-  padding: 2px 10px;
-  border-radius: 6px;
-  font-size: var(--type-caption);
-  color: var(--text-tertiary);
-  font-weight: var(--weight-semibold);
 }
 .request-card__deadline {
   font-size: var(--type-caption);
@@ -9187,15 +9011,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   gap: 8px;
   flex-shrink: 0;
 }
-.request-card__status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-size: var(--fs-13);
-  font-weight: 600;
-}
 .request-card__meta {
   display: flex;
   gap: 10px;
@@ -9269,56 +9084,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
 }
 
 /* Link detected preview in modal */
-/* ===== Confirm Dialog ===== */
-
-.confirm-dialog {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: var(--shadow-lg);
-  padding: 32px;
-  max-width: 380px;
-  width: 90vw;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-.confirm-dialog__icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(231, 76, 60, 0.1);
-  color: var(--accent-red, #E74C3C);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-}
-.confirm-dialog__message {
-  font-size: var(--type-text);
-  font-weight: var(--weight-regular);
-  color: var(--text-primary);
-  line-height: 1.5;
-}
-.confirm-dialog__actions {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  margin-top: 4px;
-}
-.confirm-dialog__actions .btn-secondary,
-.confirm-dialog__actions .btn-primary {
-  flex: 1;
-  justify-content: center;
-}
-.btn-primary--danger {
-  background: var(--accent-red, #E74C3C);
-}
-.btn-primary--danger:hover {
-  background: #C0392B;
-}
-
 /* ===== Notification Bell ===== */
 
 .notification-bell {
@@ -10091,14 +9856,14 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--radius-full);
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
   background: var(--notif-bg);
   color: var(--notif-text);
-  font-size: var(--fs-10);
-  font-weight: var(--weight-bold);
+  font-size: var(--fs-12);
+  font-weight: 700;
   margin-left: var(--space-1);
 }
 
@@ -12713,8 +12478,6 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .member-profile--v2 .member-profile__avatar { width: 96px; height: 96px; font-size: 40px; }
 .mp-name { margin: 14px 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--text-primary); }
 .mp-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.mp-tag { font-size: var(--fs-12); font-weight: var(--weight-semibold); padding: 4px 10px; border-radius: 9999px; text-transform: none; letter-spacing: 0; }
-.mp-tag--new { background: var(--tag-green-bg, #E6F4EA); color: var(--tag-green-text, #2E7D4F); }
 .mp-actions { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
 .mp-action {
   display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px;
@@ -12897,7 +12660,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .page-bell-btn__badge {
     position: absolute; top: -2px; right: -2px;
     min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-    background: var(--accent-red, #E53E3E); color: #fff;
+    background: var(--notif-bg); color: var(--notif-text);
     font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
   }
   .view-header .btn-primary:has(> :is(.fa-plus, .fa-user-plus)) {
@@ -12992,13 +12755,11 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
   color: var(--text-tertiary, var(--text-secondary));
 }
-.mtg-add, .mtg-remove {
+.mtg-add {
   width: 32px; height: 32px; border-radius: 50%; border: none; flex-shrink: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
 }
 .mtg-add { background: var(--bg-hover); color: var(--text-primary); }
-.mtg-remove { background: none; color: var(--text-tertiary, var(--text-secondary)); opacity: .7; }
-.mtg-remove:hover { opacity: 1; background: var(--bg-hover); }
 .mtg-list { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
 .mtg-list > * { border-bottom: 1px dashed var(--border-default); }
 .mtg-list > *:last-child { border-bottom: none; }
@@ -13042,31 +12803,9 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
   .modal-delete { flex-shrink: 0; }
 }
 
-/* Mijn dossier: filter above the requests (only with both kinds present). */
-.my-docs__filter {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: -12px;
-}
-.my-docs__filter-btn {
-  padding: 6px 14px;
-  border: none;
-  border-radius: 999px;
-  background: var(--bg-hover);
-  color: var(--text-secondary);
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-.my-docs__filter-btn--active {
-  background: var(--text-primary);
-  color: var(--bg-surface, #fff);
-}
-/* On a phone a request card grows with its content instead of clipping it. */
+/* Mijn dossier on a phone: one column, two title lines, a wrapping footer. */
 @media (max-width: 768px) {
   .my-docs__cards { grid-template-columns: minmax(0, 1fr); }
-  .request-card { height: auto; min-height: 0; overflow: visible; }
   .request-card__title { -webkit-line-clamp: 2; flex-shrink: 0; }
   .request-card__footer { flex-wrap: wrap; }
 }
@@ -13094,3 +12833,85 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
 .poll-voters h4 { margin: 0 0 2px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
 .poll-voters__row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: var(--type-text); color: var(--text-primary); }
 .poll-voters__row .feed-poll__face { width: 28px; height: 28px; box-shadow: none; font-size: 12px; }
+
+/* ===== Consistency: prikbord and Mijn dossier ===== */
+
+/* Team message on the board: label, visibility and the card menu share one row;
+   the menu pushes itself to the right like on a member post. */
+.update-card__meta { flex-wrap: wrap; }
+.update-card__meta .feed-card__menu-wrap { margin: -6px -6px -6px auto; }
+
+/* Mijn dossier: section titles are captions, like on Besluiten and the dashboard. */
+.my-docs__section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
+  color: var(--text-tertiary);
+}
+.my-docs__section-header { align-items: center; margin-bottom: 16px; }
+.my-docs__section-header .my-docs__section-title { margin-bottom: 0; }
+/* The filter sits closer to the first section than the sections to each other. */
+.my-docs > .tag-filter { margin-bottom: -12px; }
+
+/* Labels on a request card keep their own width next to the deadline. */
+.request-card__header { flex-wrap: wrap; }
+.request-card__header .feed-card__tag,
+.request-card__footer .feed-card__tag { white-space: nowrap; }
+
+/* Opened request or document: the shared action bar on top, the whole card scrolls. */
+.modal-card.my-docs__detail { display: block; overflow-y: auto; position: relative; }
+.my-docs__detail-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 24px 24px;
+}
+.my-docs__detail-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: var(--weight-bold);
+  line-height: 1.3;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* "You must act" counts look the same on the dashboard and in Mijn dossier. */
+.dash-actions__count {
+  padding: 0 6px;
+  font-size: var(--fs-12);
+  font-weight: 700;
+  background: var(--notif-bg);
+  color: var(--notif-text);
+}
+
+/* ===== Consistency: app-wide ===== */
+
+/* One red button. Same shape as .btn-primary, so the two sit well side by side
+   in a confirm window; .btn-sm makes it small. */
+.btn-danger { border-radius: var(--btn-radius); justify-content: center; cursor: pointer; }
+.btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-danger.btn-sm { padding: 6px 14px; border-radius: var(--radius-sm, 6px); }
+
+/* Small round X to take one item out of a list (action item, agenda item,
+   attendee of an event). */
+.item-remove {
+  width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; color: var(--text-tertiary); font-size: 14px; cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.item-remove:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* Role labels use .feed-card__tag everywhere; these only place it. */
+.feed-card__tag { white-space: nowrap; }
+.adviseur-card .feed-card__tag { display: inline-block; margin-bottom: 8px; }
+
+/* Fris keeps tab counters neutral on the active tab too (as .seg-tab__count). */
+[data-look="fris"] .event-tab__count,
+[data-look="fris"] .event-tab--active .event-tab__count {
+  background: var(--fris-fill-strong);
+  color: var(--text-secondary);
+}

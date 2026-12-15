@@ -97,7 +97,7 @@ export default function LightQuotaBanner({ projectId, memberCount, canRequest, p
             € {LIGHT_PLAN.yearly} per jaar
           </label>
           <button type="button" className="btn-primary" onClick={handleRequest} disabled={busy}>
-            {busy ? 'Aanvragen…' : 'Abonnement aanvragen'}
+            {busy ? 'Aanvragen...' : 'Abonnement aanvragen'}
           </button>
         </div>
       ) : (full || near) ? (
