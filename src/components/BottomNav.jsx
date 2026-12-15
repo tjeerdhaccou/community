@@ -49,10 +49,10 @@ export default function BottomNav() {
   }, [allItems])
 
   const primarySet = useMemo(() => new Set(primary.map((i) => i.to)), [primary])
-  // Beheer (instellingen, pagina bouwer, aan de slag) is desktopwerk: niet in de mobiele sheet.
+  // Beheer is in the sheet too, so an admin can find everything on a phone. A
+  // tool that needs a large screen says so on its own page (DesktopOnly).
   const moreSections = useMemo(
     () => sections
-      .filter((s) => s.label !== 'Beheer')
       .map((s) => ({ ...s, items: s.items.filter((i) => !primarySet.has(i.to)) }))
       .filter((s) => s.items.length > 0),
     [sections, primarySet],

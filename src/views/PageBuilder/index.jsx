@@ -9,6 +9,8 @@ import { loadFonts } from '../../lib/fonts'
 import { SECTION_TYPES, FONT_THEMES, COLOR_THEMES, getThemeSwatches, swatchStyle, tempId, withSectionDefaults } from './constants'
 import SectionEditor from './SectionEditor'
 import AddSectionButton from './AddSectionButton'
+import DesktopOnly from '../../components/DesktopOnly'
+import { useIsNarrow } from '../../hooks/useIsNarrow'
 
 export { COLOR_THEMES }
 
@@ -19,6 +21,7 @@ export default function PageBuilder() {
   const { project } = useProject()
   const toast = useToast()
   const confirm = useConfirm()
+  const narrow = useIsNarrow()
   const [sections, setSections] = useState([])
   const [loading, setLoading] = useState(true)
   const [projectMembers, setProjectMembers] = useState([])
@@ -374,6 +377,16 @@ export default function PageBuilder() {
   const heroSection = sections.find(s => s.section_type === 'hero')
   const ctaSection = sections.find(s => s.section_type === 'cta')
   const contentSections = sections.filter(s => s.section_type !== 'hero' && s.section_type !== 'cta')
+
+  // Building a page needs a large screen: on a phone the page only says so.
+  if (narrow) {
+    return (
+      <div className="page-builder">
+        <div className="view-header"><div className="view-header__row"><h1>Paginabouwer</h1></div></div>
+        <DesktopOnly />
+      </div>
+    )
+  }
 
   if (loading) return <div className="page-builder"><div className="loading-inline"><p>Laden...</p></div></div>
 

@@ -1,4 +1,6 @@
 import { useState, useRef } from 'react'
+import DesktopOnly from '../components/DesktopOnly'
+import { useIsNarrow } from '../hooks/useIsNarrow'
 import { useProject } from '../contexts/ProjectContext'
 import { supabase } from '../lib/supabase'
 import { uploadImage } from '../lib/storage'
@@ -11,6 +13,7 @@ import ImageCropper from '../components/ImageCropper'
 import { useToast } from '../components/Toast'
 
 export default function Ledenwerving({ embedded = false }) {
+  const narrow = useIsNarrow()
   const toast = useToast()
   const { project } = useProject()
   const { questions, addQuestion, updateQuestion, deleteQuestion, reorderQuestions } = useIntakeQuestions(project?.id)
@@ -156,7 +159,9 @@ export default function Ledenwerving({ embedded = false }) {
         </div>
       )}
 
-      {tab === 'form' && (
+      {/* Editing the form needs a large screen; reviewing applications does not. */}
+      {tab === 'form' && narrow && <DesktopOnly />}
+      {tab === 'form' && !narrow && (
         <div className="ledenwerving-settings">
           <div className="ledenwerving-card">
             <h3>Formulier status</h3>
