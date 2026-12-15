@@ -12885,6 +12885,7 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
   font-weight: 700;
   background: var(--notif-bg);
   color: var(--notif-text);
+}
 
 /* ===== Consistency: app-wide ===== */
 
