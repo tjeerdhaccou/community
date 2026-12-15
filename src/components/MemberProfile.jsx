@@ -16,6 +16,7 @@ import { useUnreviewedMemberUploads } from '../hooks/useUnreviewedMemberUploads'
 import { useFileRemovalRequests } from '../hooks/useFileRemovalRequests'
 import ConfirmModal from './ConfirmModal'
 import { useToast } from './Toast'
+import { useConfirm } from './ConfirmDialog'
 
 const FOURTEEN_DAYS = 14 * 24 * 60 * 60 * 1000
 
@@ -371,6 +372,7 @@ function Row({ icon, label, value }) {
 
 function MemberDossier({ profileId, projectId }) {
   const toast = useToast()
+  const confirm = useConfirm()
   const { user } = useAuth()
   const [files, setFiles] = useState([])
   const [notes, setNotes] = useState([])
@@ -463,6 +465,7 @@ function MemberDossier({ profileId, projectId }) {
   }
 
   async function handleDeleteFile(fileId) {
+    if (!(await confirm('Dit document verwijderen?', { danger: true }))) return
     // Eerst het bestand zelf, dan de rij: anders blijft het in de opslag staan.
     const file = files.find(f => f.id === fileId)
     if (file?.file_path) await supabase.storage.from('member-files').remove([file.file_path])
@@ -679,6 +682,7 @@ const CATEGORY_OPTIONS = [
 
 function DossierRequests({ profileId, projectId }) {
   const toast = useToast()
+  const confirm = useConfirm()
   const { requests, loading, createRequest, reviewRequest, recordIdentityCheck, deleteRequest } = useAdminDocumentRequests(profileId)
   const isReviewer = useIsProjectReviewer()
   const typeOptions = REQUEST_TYPE_OPTIONS.filter(o => isReviewer || !o.reviewerOnly)
@@ -843,7 +847,7 @@ function DossierRequests({ profileId, projectId }) {
                 </div>
 
                 <div className="doc-row__actions">
-                  <button type="button" className="doc-row__btn doc-row__btn--danger" onClick={() => deleteRequest(req.id)} title="Verwijderen" aria-label="Verwijderen">
+                  <button type="button" className="doc-row__btn doc-row__btn--danger" onClick={async () => { if (await confirm('Dit verzoek verwijderen?', { danger: true })) deleteRequest(req.id) }} title="Verwijderen" aria-label="Verwijderen">
                     <i className="fa-solid fa-trash" />
                   </button>
                 </div>

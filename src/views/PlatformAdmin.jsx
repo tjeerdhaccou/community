@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useConfirm } from '../components/ConfirmDialog'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
@@ -19,6 +20,7 @@ function tagKleur(kleur) {
 }
 
 export default function PlatformAdmin() {
+  const confirm = useConfirm()
   const { isPlatformAdmin, profile } = useAuth()
   const navigate = useNavigate()
 
@@ -118,6 +120,8 @@ export default function PlatformAdmin() {
   }
 
   async function toggleStatus(orgId, currentStatus) {
+    // Pausing shuts an organisation out at once: ask first. Activating does not need it.
+    if (currentStatus === 'active' && !(await confirm('Deze organisatie pauzeren?', { danger: true, confirmLabel: 'Pauzeren' }))) return
     const newStatus = currentStatus === 'active' ? 'paused' : 'active'
     await supabase.from('organizations').update({ status: newStatus }).eq('id', orgId)
     setOrgs(prev => prev.map(o => o.id === orgId ? { ...o, status: newStatus } : o))

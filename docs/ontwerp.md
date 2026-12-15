@@ -30,7 +30,7 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Kopje boven een groep in een lijst | De rustige bijschriftstijl: `.besluiten-feed__label`, `.my-docs__section-title`, `.events-feed__group-label`. Geen icoon, geen kleur. | `Besluiten.jsx` |
 | Lege staat | `.empty-inline` met een icoon en één korte regel: "Nog geen documenten". Geen uitleg wat je moet doen, geen punt. | `Besluiten.jsx` |
 | Laden | "Laden..." (drie punten) in `.loading-inline`, of `Skeleton` | `Besluiten.jsx` |
-| Bevestigen | `ConfirmModal`, of `useConfirm()` waar dat handiger is. Nooit `window.confirm`. Elke actie die iets weghaalt vraagt eerst om bevestiging. | `Members.jsx` |
+| Bevestigen | `ConfirmModal`, of `useConfirm()` waar dat handiger is. Nooit `window.confirm`. Elke actie die meteen iets weghaalt of afsluit vraagt eerst om bevestiging. In een formulier dat je met een knop opslaat hoeft dat niet voor een veld dat je leegmaakt (logo, omslagfoto): opslaan is daar de bevestiging. | `Members.jsx` |
 | Melding na een actie | `useToast()`: `toast.success`, `toast.error`. Nooit `alert()`. | `BesluitDetail.jsx` |
 | Formulierveld | `.form-group` met `label` en het veld. Elk veld heeft een label; een los `<input>` zonder `.form-group` krijgt niet de opmaak van de rest. | `ProposalModal.jsx`, `DossierRequests` in `MemberProfile.jsx` |
 | Venster om iets te maken of te bewerken | `.modal-card` met `.modal-header` en `.modal-close` | `PostModal.jsx` |
@@ -76,7 +76,6 @@ Vervang je een eigen variant door een bouwsteen, zet de oude klasse dan in `RETI
 ## Wat nog niet gelijk is
 
 Bekend en nog te doen; maak het niet erger en ruim het op als je er toch bent.
-- Verwijderen zonder bevestiging: een bestand of verzoek in het ledendossier, een lid uit een groep halen, een omslagfoto, en een sectie, kaart of afbeelding in de paginabouwer.
 - `NewProjectCard.jsx` heeft nog losse opmaak; het kan de klassen van de projectkaart (`.org-edit__*`) gebruiken.
 - Het kruisje in een formuliervenster (`.modal-close`) is kleiner dan de ronde knoppen op een geopende kaart.
 - Lege staten gebruiken naast `.empty-inline` nog een paar eigen klassen (`.feed-empty`, `.chat-convs__empty`, `.event-tab-empty`).
