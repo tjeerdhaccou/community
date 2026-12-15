@@ -4936,52 +4936,6 @@ select.input {
   justify-content: space-between;
 }
 
-.member-dossier__removal-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.member-dossier__removal-row {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  padding: 14px 16px;
-  background: rgba(245, 166, 35, 0.08);
-  border-radius: 8px;
-}
-.member-dossier__removal-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.member-dossier__removal-file {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: var(--weight-bold);
-  color: var(--text-primary);
-  font-size: var(--type-title);
-}
-.member-dossier__removal-file i {
-  color: var(--text-tertiary);
-}
-.member-dossier__removal-reason {
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold);
-  color: var(--text-tertiary);
-}
-.member-dossier__removal-meta {
-  font-size: var(--fs-12);
-  color: var(--text-tertiary);
-}
-.member-dossier__removal-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
 .member-dossier__empty {
   font-size: var(--type-caption);
   font-weight: var(--weight-semibold);
@@ -4989,65 +4943,23 @@ select.input {
   padding: 0;
 }
 
-/* Files */
+/* Rows in the dossier (files, requests, removal requests) are .doc-row. They
+   are not links, so they do not lift or colour on hover. */
 .member-dossier__files {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
-
-.member-dossier__file {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm, 6px);
-  background: var(--bg-base);
-  transition: background 0.1s;
-}
-.member-dossier__file:hover {
-  background: var(--bg-hover);
-}
-
-.member-dossier__file-icon {
-  font-size: 18px;
-  width: 24px;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.member-dossier__file-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.member-dossier__file-name {
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold);
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.member-dossier__file-meta {
-  font-size: var(--fs-12);
-  color: var(--text-tertiary);
-}
-
-.member-dossier__visible-badge {
-  color: var(--accent-blue, #4A90D9);
-  font-weight: var(--weight-semibold);
-}
-
-.member-dossier__file-actions {
-  display: flex;
-  gap: 2px;
-  flex-shrink: 0;
-}
+.member-dossier .doc-row { gap: 12px; padding: 12px 16px; }
+.member-dossier .doc-row:hover { box-shadow: var(--shadow-sm); transform: none; }
+.member-dossier .doc-row__title:hover { color: var(--text-primary); }
+.member-dossier .doc-row__icon { color: var(--text-tertiary); }
+.member-dossier__section h4 .my-docs__count { margin-left: 6px; }
+/* Fris: flat rows with a dotted line; the content starts on the same edge as
+   the section heading. */
+[data-look="fris"] .member-dossier__files { gap: 0; }
+[data-look="fris"] .member-dossier .doc-row { padding-left: 0; padding-right: 0; }
+[data-look="fris"] .member-dossier .doc-row:hover { background: transparent; box-shadow: none; }
 
 /* Notes form */
 .member-dossier__note-form {
@@ -5061,12 +4973,12 @@ select.input {
 
 .member-dossier__note-form .btn-primary { align-self: flex-start; }
 
-/* Notes timeline */
+/* Notes timeline: a neutral rail with one icon per note. */
 .member-dossier__timeline {
   display: flex;
   flex-direction: column;
   gap: 0;
-  border-left: 2px solid var(--border-default);
+  border-left: 1px solid var(--border-default);
   margin-left: 10px;
   padding-left: 16px;
 }
@@ -5080,7 +4992,7 @@ select.input {
 
 .member-dossier__note-dot {
   position: absolute;
-  left: -24px;
+  left: -25px;
   top: 12px;
   width: 16px;
   height: 16px;
@@ -5095,6 +5007,7 @@ select.input {
 
 .member-dossier__note-content {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -5104,29 +5017,27 @@ select.input {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-12);
-}
-
-.member-dossier__note-author {
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.member-dossier__note-date {
+  flex-wrap: wrap;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-semibold);
   color: var(--text-tertiary);
 }
 
+.member-dossier__note-author { color: var(--text-primary); }
+
 .member-dossier__note-subject {
-  font-size: var(--type-caption);
+  font-size: var(--type-text);
   font-weight: var(--weight-semibold);
   color: var(--text-primary);
 }
 
 .member-dossier__note-body {
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold);
-  color: var(--text-tertiary);
+  font-size: var(--type-text);
+  font-weight: var(--weight-regular);
+  color: var(--text-primary);
+  line-height: var(--leading-normal);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin: 0;
 }
 
@@ -8983,47 +8894,32 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
 .doc-request-form__hint { margin: 0; font-size: var(--type-caption); color: var(--text-tertiary); }
 .doc-request-form .btn-primary { align-self: flex-start; }
 
-/* Admin request list in dossier */
-.admin-request-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  background: var(--bg-surface);
-  border-radius: var(--radius-sm, 8px);
-  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0,0,0,0.06));
-  margin-bottom: 8px;
-}
-.admin-request-row__info {
-  flex: 1;
-  min-width: 0;
-}
-.admin-request-row__title {
-  font-weight: var(--weight-bold);
-  font-size: var(--type-title);
-  color: var(--text-primary);
-}
-.admin-request-row__meta {
-  font-size: var(--fs-12);
-  color: var(--text-tertiary);
-  display: flex;
-  gap: 8px;
-  margin-top: 2px;
-}
-.admin-request-row__status {
-  padding: 2px 8px;
-  border-radius: 6px;
+/* A request in the dossier: a .doc-row whose review form and buttons take a
+   full line under the title. */
+.admin-request-row { flex-wrap: wrap; align-items: flex-start; }
+.admin-request-row .doc-row__title { white-space: normal; overflow-wrap: anywhere; }
+.admin-request-row__overdue { color: var(--accent-red); }
+.admin-request-row__note {
+  margin: 4px 0 0;
   font-size: var(--type-caption);
+  font-weight: var(--weight-regular);
   color: var(--text-tertiary);
-  font-weight: var(--weight-semibold);
-  flex-shrink: 0;
+  overflow-wrap: anywhere;
 }
-.admin-request-row__actions {
+.admin-request-row__review {
+  flex: 0 0 100%;
+  min-width: 0;
   display: flex;
-  gap: 4px;
-  flex-shrink: 0;
+  flex-direction: column;
+  gap: 12px;
 }
-
+.admin-request-row__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-request-row__file { align-self: flex-start; max-width: 100%; }
+.admin-request-row__file span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Link detected preview in modal */
 /* ===== Notification Bell ===== */
 
@@ -12202,8 +12098,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .form-row:has(input[type="datetime-local"]) { flex-direction: column; gap: 16px; }
   /* Document requests in a member's dossier: fields wrap instead of squeezing. */
   .doc-request-form__row { flex-wrap: wrap; }
-  .doc-request-form__row > :is(select, input, label) { flex: 1 1 140px; min-width: 0; }
-  .doc-request-form__row > label > input { width: 100%; }
+  .doc-request-form__row > .form-group { flex: 1 1 140px; }
 }
 
 /* Phone: the top bar with search, theme and notifications is gone, so the page
