@@ -150,6 +150,8 @@ De community-app is installeerbaar als app; er is geen versie in de App Store of
 
 All styling MUST follow the Clean Design System. Full token reference: `CLEAN-DS-TOKENS.md`.
 
+**Read `docs/ontwerp.md` before building or changing any screen.** It lists the one building block to use for each job (label, icon button, tabs, filter, count, empty state, confirm, toast, back link) and the text rules. Never add a one-off variant of something in that table. `scripts/check-ui.mjs` enforces part of it on every build and pull request (`npm run check:ui`; `--update` lowers the baseline after a clean-up).
+
 Core rules:
 - **Shadows over borders** — cards defined by shadow depth, NEVER visible borders
 - **Color is earned** — only for status, data, active nav, CTAs. Never decorative.
@@ -158,7 +160,7 @@ Core rules:
 - Always use CSS variables (`var(--token-name)`), never hardcoded values
 - Hover: `translateY(-1px)` + shadow lift, 150ms. No hover on mobile.
 - Tags: 14% opacity background, darker text (see CLEAN-DS-TOKENS.md)
-- Modal detail actions: top-right corner, 32×32px icon buttons, close always rightmost
+- Modal detail actions: top-right corner, round 40px filled icon buttons (`.modal-detail-actions`), close always rightmost
 - All create/edit modals: `max-width: 720px`
 - Danger buttons: `--accent-red`, never pink
 - **Text system**: every piece of text is one of five kinds, set with tokens from `src/styles/clean-tokens.css`: page title (serif), title (`--type-title`, bold), text (`--type-text`, regular, `--text-primary`), caption (`--type-caption`, semibold, `--text-tertiary`; a hint that runs as a sentence is regular) and label (tags, badges, counters: `--fs-10` … `--fs-12`, unchanged). Controls use `--type-control`. Desktop 16/15/13/14 px, phones (`max-width: 768px`) 18/17/15/16 px. Three weights only (`--weight-regular`, `--weight-semibold`, `--weight-bold`; no 500 or 800), one grey (`--text-secondary`, `--text-tertiary` and `--text-faint` are the same colour), no `text-transform: uppercase` except the day labels in the week strip, no letter-spacing on text. Never hardcode a font size, weight or grey. Font Awesome icons inherit the weight of their parent: below 600 is the outline face, 600 and up the filled one; where an icon must stay outline inside semibold text, pin `font-weight: 400` on the icon (see the end of `src/styles/fris.css`; the sidebar switches to 900 on the active item). The legacy tokens `--text-body`, `--text-small`, `--text-heading` and friends are aliases of the type tokens.
