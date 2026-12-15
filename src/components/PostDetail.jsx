@@ -1,4 +1,5 @@
 import { useState, useRef, useLayoutEffect } from 'react'
+import Poll from './Poll'
 import { useComments } from '../hooks/usePosts'
 import { useAuth } from '../contexts/AuthContext'
 import { POST_TAG_COLORS, timeAgo, REACTIONS, REACTION_MAP } from '../lib/constants'
@@ -104,25 +105,7 @@ export default function PostDetail({ post, onClose, onLike, onReaction, onFollow
           )}
 
           {/* Inline poll */}
-          {isPoll && post.pollOptions?.length > 0 && (
-            <div className="feed-poll">
-              {post.pollOptions.map(opt => {
-                const pct = post.totalVotes > 0 ? Math.round((opt.vote_count / post.totalVotes) * 100) : 0
-                return (
-                  <button
-                    key={opt.id}
-                    className={`feed-poll__option ${opt.my_vote ? 'feed-poll__option--voted' : ''}`}
-                    onClick={() => onVotePoll?.(opt.id)}
-                  >
-                    <span className="feed-poll__bar" style={{ width: `${pct}%` }} />
-                    <span className="feed-poll__text">{opt.text}</span>
-                    <span className="feed-poll__pct">{post.hasVoted ? `${pct}%` : ''}</span>
-                  </button>
-                )
-              })}
-              <span className="feed-poll__total">{post.totalVotes} {post.totalVotes === 1 ? 'stem' : 'stemmen'}</span>
-            </div>
-          )}
+          {isPoll && post.pollOptions?.length > 0 && <Poll post={post} onVote={onVotePoll} />}
 
           {/* Actions: left = comments + follow, right = reactions */}
           <div className="feed-card__actions">

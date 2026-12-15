@@ -30,7 +30,7 @@ export function usePosts() {
         post_likes(profile_id),
         post_follows(profile_id),
         post_reactions(id, emoji, profile_id),
-        poll_options(id, text, sort_order, poll_votes(id, profile_id))
+        poll_options(id, text, sort_order, poll_votes(id, profile_id, created_at, voter:profiles!profile_id(id, full_name, avatar_url)))
       `)
       .eq('project_id', projectId)
       .eq('is_hidden', false)
@@ -56,6 +56,10 @@ export function usePosts() {
             ...o,
             vote_count: o.poll_votes?.length || 0,
             my_vote: o.poll_votes?.some(v => v.profile_id === user?.id) || false,
+            voters: (o.poll_votes || [])
+              .slice()
+              .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
+              .map(v => v.voter || { id: v.profile_id, full_name: '' }),
           }))
         const totalVotes = pollOptions.reduce((sum, o) => sum + o.vote_count, 0)
 

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import Poll from './Poll'
 import { POST_TAG_COLORS, timeAgoShort, REACTIONS, REACTION_MAP } from '../lib/constants'
 import Linkify from './Linkify'
 
@@ -99,25 +100,7 @@ export default function PostCard({ post, onReaction, onFollow, onVotePoll, onDel
       )}
 
       {/* Inline poll */}
-      {isPoll && post.pollOptions?.length > 0 && (
-        <div className="feed-poll" onClick={e => e.stopPropagation()}>
-          {post.pollOptions.map(opt => {
-            const pct = post.totalVotes > 0 ? Math.round((opt.vote_count / post.totalVotes) * 100) : 0
-            return (
-              <button
-                key={opt.id}
-                className={`feed-poll__option ${opt.my_vote ? 'feed-poll__option--voted' : ''}`}
-                onClick={() => onVotePoll?.(opt.id)}
-              >
-                <span className="feed-poll__bar" style={{ width: `${pct}%` }} />
-                <span className="feed-poll__text">{opt.text}</span>
-                <span className="feed-poll__pct">{post.hasVoted ? `${pct}%` : ''}</span>
-              </button>
-            )
-          })}
-          <span className="feed-poll__total">{post.totalVotes} {post.totalVotes === 1 ? 'stem' : 'stemmen'}</span>
-        </div>
-      )}
+      {isPoll && post.pollOptions?.length > 0 && <Poll post={post} onVote={onVotePoll} />}
 
       {/* Actions bar: left = comments + follow, right = reactions */}
       <div className="feed-card__actions" onClick={e => e.stopPropagation()}>
