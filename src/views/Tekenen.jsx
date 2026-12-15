@@ -427,7 +427,7 @@ export default function Tekenen() {
       URL.revokeObjectURL(a.href)
     } catch (err) {
       logger.error('Download mislukt', err)
-      toast.error('Download mislukt — probeer opnieuw.')
+      toast.error('Download mislukt. Probeer het opnieuw.')
     }
   }, [signer, toast])
 
@@ -455,6 +455,8 @@ export default function Tekenen() {
 
   // ===== Renderen =====
 
+  const backToDossier = () => navigate(`${basePath}/mijn-documenten`)
+
   if (loading) {
     return (
       <div className="view-tekenen">
@@ -471,7 +473,7 @@ export default function Tekenen() {
           <h3 className="empty-inline__title">Niet beschikbaar</h3>
           <p>{error || 'Dit verzoek bestaat niet.'}</p>
           <button className="btn-primary" onClick={() => navigate(`${basePath}/mijn-documenten`)}>
-            Terug naar Mijn dossier
+            Terug naar mijn dossier
           </button>
         </div>
       </div>
@@ -482,13 +484,16 @@ export default function Tekenen() {
   if (signer.status === 'signed') {
     return (
       <div className="view-tekenen">
+        <div className="besluit-top">
+          <button type="button" className="besluit-back" onClick={backToDossier}><i className="fa-solid fa-arrow-left" /> Mijn dossier</button>
+        </div>
         <div className="empty-inline">
           <i className="fa-solid fa-circle-check" style={{ color: 'var(--accent-green, #3BD269)' }} />
           <h3 className="empty-inline__title">Al getekend</h3>
           <p>Je hebt dit document getekend op {new Date(signer.signed_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>
           {signer.countersigned_file_path ? (
             <>
-              <p style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>
+              <p className="tekenen-note">
                 {signer.org_name || 'De organisatie'} heeft het op {new Date(signer.countersigned_at).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' })} bevestigd; daarmee is het rond.
               </p>
               <SignedDownloadButton signedPath={signer.countersigned_file_path} title={signer.title} label="Download volledig getekende versie" />
@@ -505,11 +510,14 @@ export default function Tekenen() {
   if (signer.status === 'declined') {
     return (
       <div className="view-tekenen">
+        <div className="besluit-top">
+          <button type="button" className="besluit-back" onClick={backToDossier}><i className="fa-solid fa-arrow-left" /> Mijn dossier</button>
+        </div>
         <div className="empty-inline">
           <i className="fa-solid fa-circle-xmark" style={{ color: 'var(--accent-red, #E53E3E)' }} />
           <h3 className="empty-inline__title">Geweigerd</h3>
           <p>Je hebt dit verzoek geweigerd{signer.decline_reason ? `: "${signer.decline_reason}"` : ''}.</p>
-          <p style={{ fontSize: 13, color: 'var(--text-tertiary)' }}>Neem contact op met het projectteam als je dit ongedaan wilt maken.</p>
+          <p className="tekenen-note">Neem contact op met het projectteam als je dit ongedaan wilt maken.</p>
         </div>
       </div>
     )
@@ -519,6 +527,9 @@ export default function Tekenen() {
   if (signer.request_status !== 'open') {
     return (
       <div className="view-tekenen">
+        <div className="besluit-top">
+          <button type="button" className="besluit-back" onClick={backToDossier}><i className="fa-solid fa-arrow-left" /> Mijn dossier</button>
+        </div>
         <div className="empty-inline">
           <i className="fa-solid fa-ban" style={{ color: 'var(--accent-orange, #F5A623)' }} />
           <h3 className="empty-inline__title">Verzoek ingetrokken</h3>
@@ -532,40 +543,29 @@ export default function Tekenen() {
     <div className="view-tekenen tekenen-layout">
       {/* Links: PDF preview */}
       <div>
-        <div className="view-header" style={{ marginBottom: 16 }}>
+        <div className="besluit-top">
+          <button type="button" className="besluit-back" onClick={backToDossier}><i className="fa-solid fa-arrow-left" /> Mijn dossier</button>
+        </div>
+        <div className="view-header tekenen-head">
           <div>
-            <h1 style={{ margin: 0 }}>{signer.title}</h1>
+            <h1>{signer.title}</h1>
             {signer.creator_name && (
-              <p className="view-header__subtitle">Aangevraagd door {signer.creator_name}</p>
+              <span className="besluiten-muted tekenen-head__sub">Aangevraagd door {signer.creator_name}</span>
             )}
           </div>
         </div>
         {signer.description && (
-          <div style={{
-            padding: 12,
-            background: 'var(--surface-secondary, #f5f5f7)',
-            borderRadius: 8,
-            fontSize: 14,
-            color: 'var(--text-secondary)',
-            marginBottom: 16,
-            whiteSpace: 'pre-wrap',
-          }}>
-            {signer.description}
-          </div>
+          <div className="tekenen-description">{signer.description}</div>
         )}
         {annotateMode && (
-          <div style={{
-            position: 'sticky', top: 72, zIndex: 2, marginBottom: 8, padding: '8px 12px',
-            background: 'var(--accent-primary, #4A90D9)', color: 'var(--accent-on-fill, #fff)', borderRadius: 8, fontSize: 13,
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-          }}>
-            <span><i className="fa-solid fa-i-cursor" /> Klik op het document waar je tekst wilt zetten. Typ, en klik ergens anders voor de volgende regel.</span>
-            <button type="button" onClick={() => { setAnnotateMode(false); setActiveAnnotation(null) }} style={{ background: 'var(--accent-on-fill, #fff)', color: 'var(--accent-primary, #4A90D9)', border: 'none', borderRadius: 6, padding: '4px 10px', fontWeight: 600, cursor: 'pointer' }}>
+          <div className="tekenen-hint">
+            <span><i className="fa-solid fa-i-cursor" /> Klik in het document om te typen</span>
+            <button type="button" className="btn-primary btn-sm" onClick={() => { setAnnotateMode(false); setActiveAnnotation(null) }}>
               Klaar
             </button>
           </div>
         )}
-        <div ref={canvasContainerRef} style={{ overflowX: 'auto' }} />
+        <div ref={canvasContainerRef} className="tekenen-pages" />
         {pageEls.map(({ page, el, widthPt }) => createPortal(
           <AnnotationLayer
             key={page}
@@ -584,20 +584,14 @@ export default function Tekenen() {
       </div>
 
       {/* Rechts: tekenform (sticky) */}
-      <aside className="tekenen-form" style={{
-        background: 'var(--surface-primary, #fff)',
-        borderRadius: 12,
-        padding: 20,
-        boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
-      }}>
-        <h3 style={{ marginTop: 0, fontSize: 16 }}>Ondertekenen</h3>
+      <aside className="tekenen-form">
+        <h3 className="tekenen-form__title">Ondertekenen</h3>
 
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-secondary btn-sm tekenen-form__wide"
           onClick={onDownloadOriginal}
           disabled={submitting}
-          style={{ width: '100%', marginBottom: 16, fontSize: 13 }}
         >
           <i className="fa-solid fa-download" />
           Download origineel om te lezen
@@ -615,11 +609,10 @@ export default function Tekenen() {
           disabled={submitting}
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: 8, marginBottom: 12 }}>
+        <div className="tekenen-row tekenen-row--postcode">
           <SignFormField
             label="Postcode"
             required
-            noMargin
             value={naw.postal_code}
             onChange={v => setNaw(p => ({ ...p, postal_code: v }))}
             placeholder="1234 AB"
@@ -628,7 +621,6 @@ export default function Tekenen() {
           <SignFormField
             label="Woonplaats"
             required
-            noMargin
             value={naw.city}
             onChange={v => setNaw(p => ({ ...p, city: v }))}
             placeholder="Amsterdam"
@@ -636,11 +628,10 @@ export default function Tekenen() {
           />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 12 }}>
+        <div className="tekenen-row">
           <SignFormField
             label="Geboortedatum"
             optional
-            noMargin
             type="date"
             value={naw.date_of_birth ?? ''}
             onChange={v => setNaw(p => ({ ...p, date_of_birth: v }))}
@@ -649,7 +640,6 @@ export default function Tekenen() {
           <SignFormField
             label="Telefoon"
             optional
-            noMargin
             value={naw.phone}
             onChange={v => setNaw(p => ({ ...p, phone: v }))}
             placeholder="+31 6 …"
@@ -659,17 +649,16 @@ export default function Tekenen() {
 
 
         {/* --- Invullen op het document --- */}
-        <div style={{ marginBottom: 14, paddingTop: 12, borderTop: '1px solid var(--border-default)' }}>
-          <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 4 }}>
+        <div className="form-group tekenen-form__section">
+          <label>
             Invullen op het document
-            <span style={{ color: 'var(--text-tertiary)', fontWeight: 400 }}> (optioneel)</span>
+            <span className="tekenen-optional"> (optioneel)</span>
           </label>
           <button
             type="button"
-            className={annotateMode ? 'btn-primary' : 'btn-secondary'}
+            className={`${annotateMode ? 'btn-primary' : 'btn-secondary'} btn-sm tekenen-form__wide`}
             onClick={() => { setAnnotateMode(m => !m); setActiveAnnotation(null) }}
             disabled={submitting}
-            style={{ width: '100%', fontSize: 13 }}
           >
             <i className="fa-solid fa-i-cursor" />
             {annotateMode ? 'Klaar met invullen' : annotations.length ? `Tekst toevoegen (${annotations.filter(a => a.text.trim()).length} regel${annotations.filter(a => a.text.trim()).length === 1 ? '' : 's'})` : 'Tekst toevoegen'}
@@ -677,9 +666,9 @@ export default function Tekenen() {
         </div>
 
         {/* --- Ondertekening --- */}
-        <div style={{ marginBottom: 12 }}>
-          <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 4 }}>
-            Handtekening<span style={{ color: 'var(--accent-red)' }}> *</span>
+        <div className="form-group">
+          <label>
+            Handtekening<span className="tekenen-required"> *</span>
           </label>
           <SignaturePad
             onChange={setSignatureBlob}
@@ -716,10 +705,9 @@ export default function Tekenen() {
 
         <button
           type="button"
-          className="btn-primary"
+          className="btn-primary tekenen-form__wide"
           onClick={onSign}
           disabled={submitting}
-          style={{ width: '100%', marginBottom: 8 }}
         >
           <i className="fa-solid fa-signature" />
           {submitting ? 'Tekenen…' : 'Teken document'}
@@ -728,37 +716,35 @@ export default function Tekenen() {
         {!declining ? (
           <button
             type="button"
+            className="tekenen-link"
             onClick={() => setDeclining(true)}
             disabled={submitting}
-            style={{ width: '100%', padding: 8, background: 'transparent', border: 'none', color: 'var(--text-secondary)', fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}
           >
             Verzoek weigeren
           </button>
         ) : (
-          <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border-default)' }}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 4 }}>Reden (optioneel)</label>
+          <div className="form-group tekenen-form__section tekenen-decline">
+            <label>Reden<span className="tekenen-optional"> (optioneel)</span></label>
             <textarea
               value={declineReason}
               onChange={(e) => setDeclineReason(e.target.value)}
               disabled={submitting}
               rows={2}
-              style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border-default)', fontSize: 14, marginBottom: 8 }}
             />
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="tekenen-decline__actions">
               <button
                 type="button"
                 onClick={onDecline}
                 disabled={submitting}
-                className="btn-secondary"
-                style={{ flex: 1, color: 'var(--accent-red)' }}
+                className="btn-danger"
               >
                 Bevestig weigeren
               </button>
               <button
                 type="button"
+                className="btn-secondary"
                 onClick={() => { setDeclining(false); setDeclineReason('') }}
                 disabled={submitting}
-                style={{ padding: '8px 12px', background: 'transparent', border: 'none', fontSize: 13, cursor: 'pointer' }}
               >
                 Annuleren
               </button>
@@ -826,11 +812,12 @@ function AnnotationLayer({ page, pageWidthPt, annotations, active, activeId, onA
             />
             <button
               type="button"
+              className="tekenen-annotation__del"
               title="Regel verwijderen"
+              aria-label="Regel verwijderen"
               onClick={() => onRemove(a.id)}
-              style={{ fontSize: Math.max(10, px * 0.9), lineHeight: 1, padding: '0 3px', border: 'none', background: 'rgba(255,255,255,0.85)', color: 'var(--accent-red, #E53E3E)', borderRadius: 3, cursor: 'pointer' }}
             >
-              ×
+              <i className="fa-solid fa-xmark" aria-hidden="true" />
             </button>
           </div>
         )
@@ -839,8 +826,8 @@ function AnnotationLayer({ page, pageWidthPt, annotations, active, activeId, onA
   )
 }
 
-// Uniform input-veld voor het teken-form. Houdt de JSX beknopt en de styling
-// consistent (Clean DS via var()'s uit index.css).
+// One field of the signing form, marked up like every other form in the app
+// (.form-group in index.css, with the Fris override in fris.css).
 function SignFormField({
   label,
   value,
@@ -851,14 +838,13 @@ function SignFormField({
   optional = false,
   readOnly = false,
   disabled = false,
-  noMargin = false,
 }) {
   return (
-    <div style={{ marginBottom: noMargin ? 0 : 12 }}>
-      <label style={{ display: 'block', fontSize: 13, fontWeight: 500, marginBottom: 4 }}>
+    <div className="form-group">
+      <label>
         {label}
-        {required && <span style={{ color: 'var(--accent-red)' }}> *</span>}
-        {optional && <span style={{ color: 'var(--text-tertiary)', fontWeight: 400 }}> (optioneel)</span>}
+        {required && <span className="tekenen-required"> *</span>}
+        {optional && <span className="tekenen-optional"> (optioneel)</span>}
       </label>
       <input
         type={type}
@@ -867,14 +853,6 @@ function SignFormField({
         placeholder={placeholder}
         readOnly={readOnly}
         disabled={disabled}
-        style={{
-          width: '100%',
-          padding: '8px 10px',
-          borderRadius: 6,
-          border: '1px solid var(--border-default)',
-          background: readOnly ? 'var(--surface-secondary, #f5f5f7)' : 'transparent',
-          fontSize: 14,
-        }}
       />
     </div>
   )
