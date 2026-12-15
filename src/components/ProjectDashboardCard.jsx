@@ -7,6 +7,7 @@ import useIntakeQuestions from '../hooks/useIntakeQuestions'
 import IntakeQuestionEditor from './IntakeQuestionEditor'
 import ImageCropper from './ImageCropper'
 import { onboardingEnabled } from '../lib/constants'
+import { useToast } from './Toast'
 
 export default function ProjectDashboardCard({ project, onSaved, isLight = false }) {
   const navigate = useNavigate()
@@ -103,6 +104,7 @@ function Stat({ icon, color, value, trend, label }) {
 }
 
 function ProjectEditForm({ project, onClose, onSaved }) {
+  const toast = useToast()
   const [name, setName] = useState(project.project_name || '')
   const [tagline, setTagline] = useState(project.project_tagline || '')
   const [location, setLocation] = useState(project.project_location || '')
@@ -165,7 +167,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
     // Find profile by email
     const { data: profile } = await supabase.from('profiles').select('id').eq('email', addEmail.trim().toLowerCase()).single()
     if (!profile) {
-      alert('Geen gebruiker gevonden met dit e-mailadres')
+      toast.error('Geen gebruiker gevonden met dit e-mailadres')
       setAddingMember(false)
       return
     }
@@ -586,7 +588,7 @@ function ProjectEditForm({ project, onClose, onSaved }) {
           />
           <button
             type="button"
-            className="btn-primary btn-primary--danger"
+            className="btn-danger"
             onClick={handleDelete}
             disabled={deleting || deleteConfirm.trim() !== project.project_name}
           >

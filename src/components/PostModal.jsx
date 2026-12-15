@@ -5,10 +5,12 @@ import { useProject } from '../contexts/ProjectContext'
 import { useWorkgroups } from '../hooks/useWorkgroups'
 import AudienceSelector from './AudienceSelector'
 import ImageCropper from './ImageCropper'
+import { useToast } from './Toast'
 
 const GUEST_TAG = 'Even voorstellen'
 
 export default function PostModal({ onSave, onClose, editPost, topSlot = null }) {
+  const toast = useToast()
   const { role } = useProject()
   const { myWorkgroups } = useWorkgroups()
   const isGuest = role === 'guest'
@@ -81,7 +83,7 @@ export default function PostModal({ onSave, onClose, editPost, topSlot = null })
       onClose()
     } catch (err) {
       console.error('Error saving post:', err)
-      alert('Er ging iets mis bij het plaatsen.')
+      toast.error('Er ging iets mis bij het plaatsen.')
     } finally {
       setSaving(false)
     }

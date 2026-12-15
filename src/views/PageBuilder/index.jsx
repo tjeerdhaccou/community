@@ -3,6 +3,7 @@ import { useProject } from '../../contexts/ProjectContext'
 import { supabase } from '../../lib/supabase'
 import { uploadImage } from '../../lib/storage'
 import { useToast } from '../../components/Toast'
+import { useConfirm } from '../../components/ConfirmDialog'
 import { getPublicSiteUrl } from '../../lib/subdomain'
 import { loadFonts } from '../../lib/fonts'
 import { SECTION_TYPES, FONT_THEMES, COLOR_THEMES, getThemeSwatches, tempId, withSectionDefaults } from './constants'
@@ -17,6 +18,7 @@ const ALL_BUILDER_FONTS = ['Inter', 'Playfair Display', 'Source Sans 3', 'Space 
 export default function PageBuilder() {
   const { project } = useProject()
   const toast = useToast()
+  const confirm = useConfirm()
   const [sections, setSections] = useState([])
   const [loading, setLoading] = useState(true)
   const [projectMembers, setProjectMembers] = useState([])
@@ -327,7 +329,7 @@ export default function PageBuilder() {
 
   // --- Discard: reload from DB ---
   async function discardChanges() {
-    if (!confirm('Wijzigingen verwerpen?')) return
+    if (!(await confirm('Wijzigingen verwerpen?', { danger: true, confirmLabel: 'Verwerpen' }))) return
     setLoading(true)
     setPendingDeletes([])
     setFontTheme(project.font_theme || 'clean')

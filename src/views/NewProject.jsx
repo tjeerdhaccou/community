@@ -3,8 +3,10 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { uploadImage } from '../lib/storage'
 import { getProjectSlugFromSubdomain } from '../lib/subdomain'
+import { useToast } from '../components/Toast'
 
 export default function NewProject({ orgId: orgIdProp }) {
+  const toast = useToast()
   const params = useParams()
   const orgSlug = params.orgSlug
   const orgId = orgIdProp
@@ -60,7 +62,7 @@ export default function NewProject({ orgId: orgIdProp }) {
       navigate(isProjectDomain() ? '/' : `/p/${project.slug || project.id}`)
     } catch (err) {
       console.error('Error creating project:', err)
-      alert('Project aanmaken mislukt.')
+      toast.error('Project aanmaken mislukt.')
     } finally {
       setSaving(false)
     }

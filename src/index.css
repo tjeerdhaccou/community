@@ -350,7 +350,8 @@ select.input {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--notif-bg);
+  /* Blue = new since last visit; red (--notif-bg) is for counts that need action. */
+  background: var(--accent-blue);
   flex-shrink: 0;
 }
 
@@ -2208,19 +2209,6 @@ select.input {
 }
 .btn-danger:hover { opacity: 0.9; }
 
-.btn-icon {
-  background: none;
-  border: none;
-  color: var(--text-tertiary, #9BA1B0);
-  font-size: var(--fs-14);
-  padding: 4px;
-  border-radius: 6px;
-  transition: color 0.15s, background 0.15s;
-}
-.btn-icon:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
-}
 .btn-icon--success {
   color: var(--accent-green, #3BD269) !important;
 }
@@ -2663,24 +2651,26 @@ select.input {
   cursor: pointer;
 }
 
+/* The one icon button: flat and round, like the buttons top right in an
+   opened card (.modal-detail-actions button). No border. */
 .btn-icon {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-md, 10px);
-  border: 1px solid var(--border-default);
-  background: transparent;
-  color: var(--text-tertiary);
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--bg-hover);
+  color: var(--text-primary);
   font-size: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.12s, border-color 0.12s;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
 }
 
-.btn-icon:hover {
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
-}
+.btn-icon:hover { background: var(--border-default); }
 
 /* Post card menu */
 .feed-card__menu-wrap {
@@ -3994,13 +3984,6 @@ select.input {
   background: var(--accent-green);
   color: #fff;
 }
-.btn-sm--danger {
-  background: rgba(229, 62, 62, 0.1);
-  color: var(--accent-red, #e53e3e);
-}
-.btn-sm--danger:hover {
-  background: rgba(229, 62, 62, 0.18);
-}
 
 .btn-icon-sm {
   width: 28px;
@@ -4699,7 +4682,7 @@ select.input {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent-red, #E53E3E);
+  background: var(--notif-bg);
   flex-shrink: 0;
 }
 
@@ -4975,16 +4958,6 @@ select.input {
   transition: border-color 0.12s;
 }
 .member-profile__funnel-select:hover { border-color: var(--accent-primary); }
-
-/* ===== Invite role badge ===== */
-
-.invite-role-badge {
-  font-size: var(--fs-11);
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 99px;
-  white-space: nowrap;
-}
 
 .form-select {
   width: 100%;
@@ -6448,17 +6421,6 @@ select.input {
   margin-left: auto;
 }
 
-/* Professional badge (reusable) */
-.pro-badge {
-  font-size: var(--fs-11);
-  font-weight: 500;
-  padding: 2px 8px;
-  border-radius: 6px;
-  white-space: nowrap;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
 .pro-update-card__title {
   font-size: var(--type-title);
   font-weight: var(--weight-bold);
@@ -6904,10 +6866,6 @@ select.input {
   font-weight: var(--weight-bold);
   color: var(--text-primary);
   margin-bottom: 4px;
-}
-.adviseur-card .pro-badge {
-  display: inline-block;
-  margin-bottom: 8px;
 }
 .adviseur-card__company {
   font-size: var(--type-caption);
@@ -8295,17 +8253,18 @@ select.input {
   color: var(--accent-primary);
   border-bottom-color: var(--accent-primary);
 }
+/* Same neutral counter as .seg-tab__count: red is for urgency, not for "how many". */
 .event-tab__count {
   background: var(--bg-hover);
   color: var(--text-secondary);
   font-size: var(--fs-12);
-  padding: 2px 8px;
+  padding: 1px 7px;
   border-radius: 10px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .event-tab--active .event-tab__count {
-  background: var(--notif-bg);
-  color: var(--notif-text);
+  background: var(--tag-brand-bg, rgba(74, 144, 217, 0.14));
+  color: var(--accent-primary);
 }
 .event-detail-content {
   flex: 1;
@@ -8442,8 +8401,6 @@ select.input {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: var(--type-text); color: var(--accent-orange, #F09020); margin-left: 10px;
 }
-.action-item__remove { background: none; border: none; color: var(--text-tertiary, #9BA1B0); font-size: var(--type-text); cursor: pointer; padding: 6px; }
-.action-item__remove:hover { color: var(--accent-pink, #F23578); }
 .action-add {
   display: flex; gap: 10px; align-items: center;
 }
@@ -9269,56 +9226,6 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
 }
 
 /* Link detected preview in modal */
-/* ===== Confirm Dialog ===== */
-
-.confirm-dialog {
-  background: var(--bg-surface);
-  border-radius: var(--radius-lg, 16px);
-  box-shadow: var(--shadow-lg);
-  padding: 32px;
-  max-width: 380px;
-  width: 90vw;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-.confirm-dialog__icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(231, 76, 60, 0.1);
-  color: var(--accent-red, #E74C3C);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-}
-.confirm-dialog__message {
-  font-size: var(--type-text);
-  font-weight: var(--weight-regular);
-  color: var(--text-primary);
-  line-height: 1.5;
-}
-.confirm-dialog__actions {
-  display: flex;
-  gap: 12px;
-  width: 100%;
-  margin-top: 4px;
-}
-.confirm-dialog__actions .btn-secondary,
-.confirm-dialog__actions .btn-primary {
-  flex: 1;
-  justify-content: center;
-}
-.btn-primary--danger {
-  background: var(--accent-red, #E74C3C);
-}
-.btn-primary--danger:hover {
-  background: #C0392B;
-}
-
 /* ===== Notification Bell ===== */
 
 .notification-bell {
@@ -10091,14 +9998,14 @@ button.search-item { width: 100%; background: none; border: none; font: inherit;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--radius-full);
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
   background: var(--notif-bg);
   color: var(--notif-text);
-  font-size: var(--fs-10);
-  font-weight: var(--weight-bold);
+  font-size: var(--fs-12);
+  font-weight: 700;
   margin-left: var(--space-1);
 }
 
@@ -12713,8 +12620,6 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .member-profile--v2 .member-profile__avatar { width: 96px; height: 96px; font-size: 40px; }
 .mp-name { margin: 14px 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--text-primary); }
 .mp-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.mp-tag { font-size: var(--fs-12); font-weight: var(--weight-semibold); padding: 4px 10px; border-radius: 9999px; text-transform: none; letter-spacing: 0; }
-.mp-tag--new { background: var(--tag-green-bg, #E6F4EA); color: var(--tag-green-text, #2E7D4F); }
 .mp-actions { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
 .mp-action {
   display: flex; flex-direction: column; align-items: center; gap: 6px; width: 76px;
@@ -12897,7 +12802,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   .page-bell-btn__badge {
     position: absolute; top: -2px; right: -2px;
     min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
-    background: var(--accent-red, #E53E3E); color: #fff;
+    background: var(--notif-bg); color: var(--notif-text);
     font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
   }
   .view-header .btn-primary:has(> :is(.fa-plus, .fa-user-plus)) {
@@ -12992,13 +12897,11 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
   color: var(--text-tertiary, var(--text-secondary));
 }
-.mtg-add, .mtg-remove {
+.mtg-add {
   width: 32px; height: 32px; border-radius: 50%; border: none; flex-shrink: 0; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
 }
 .mtg-add { background: var(--bg-hover); color: var(--text-primary); }
-.mtg-remove { background: none; color: var(--text-tertiary, var(--text-secondary)); opacity: .7; }
-.mtg-remove:hover { opacity: 1; background: var(--bg-hover); }
 .mtg-list { display: flex; flex-direction: column; list-style: none; margin: 0; padding: 0; }
 .mtg-list > * { border-bottom: 1px dashed var(--border-default); }
 .mtg-list > *:last-child { border-bottom: none; }
@@ -13094,3 +12997,32 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
 .poll-voters h4 { margin: 0 0 2px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
 .poll-voters__row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: var(--type-text); color: var(--text-primary); }
 .poll-voters__row .feed-poll__face { width: 28px; height: 28px; box-shadow: none; font-size: 12px; }
+
+/* ===== Consistency: app-wide ===== */
+
+/* One red button. Same shape as .btn-primary, so the two sit well side by side
+   in a confirm window; .btn-sm makes it small. */
+.btn-danger { border-radius: var(--btn-radius); justify-content: center; cursor: pointer; }
+.btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-danger.btn-sm { padding: 6px 14px; border-radius: var(--radius-sm, 6px); }
+
+/* Small round X to take one item out of a list (action item, agenda item,
+   attendee of an event). */
+.item-remove {
+  width: 32px; height: 32px; padding: 0; border: none; border-radius: 50%; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: none; color: var(--text-tertiary); font-size: 14px; cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+.item-remove:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+/* Role labels use .feed-card__tag everywhere; these only place it. */
+.feed-card__tag { white-space: nowrap; }
+.adviseur-card .feed-card__tag { display: inline-block; margin-bottom: 8px; }
+
+/* Fris keeps tab counters neutral on the active tab too (as .seg-tab__count). */
+[data-look="fris"] .event-tab__count,
+[data-look="fris"] .event-tab--active .event-tab__count {
+  background: var(--fris-fill-strong);
+  color: var(--text-secondary);
+}

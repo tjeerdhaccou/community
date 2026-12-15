@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { PROFESSIONAL_TYPES, PROFESSIONAL_LABELS, PROFESSIONAL_COLORS, tagStyle } from '../lib/constants'
+import { useToast } from './Toast'
 
 export default function InviteSheet({ invites, onInvite, onRevoke, onClose }) {
+  const toast = useToast()
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [type, setType] = useState('architect')
@@ -19,7 +21,7 @@ export default function InviteSheet({ invites, onInvite, onRevoke, onClose }) {
       setType('architect')
     } catch (err) {
       console.error('Error inviting:', err)
-      alert('Uitnodiging versturen mislukt.')
+      toast.error('Uitnodiging versturen mislukt.')
     } finally {
       setSaving(false)
     }
@@ -92,7 +94,7 @@ export default function InviteSheet({ invites, onInvite, onRevoke, onClose }) {
                     <span className="invite-row__name">{inv.name || inv.email}</span>
                     <span className="invite-row__email">{inv.email}</span>
                   </div>
-                  <span className="pro-badge" style={tagStyle(color)}>
+                  <span className="feed-card__tag" style={tagStyle(color)}>
                     {PROFESSIONAL_LABELS[inv.professional_type]}
                   </span>
                   {inv.status === 'pending' ? (

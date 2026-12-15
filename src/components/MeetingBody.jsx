@@ -127,7 +127,7 @@ function RemoveButton({ label, onRemove }) {
   return (
     <button
       type="button"
-      className="mtg-remove"
+      className="item-remove"
       aria-label={label}
       onClick={async () => { if (await confirm(`${label}?`, { danger: true })) onRemove() }}
     >

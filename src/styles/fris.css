@@ -1379,7 +1379,7 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 
 /* Tags and role badges keep their original size on phones. */
 @media (max-width: 768px) {
-  .invite-role-badge, .feed-card__tag, .member-row__you { font-size: 11px; }
+  .feed-card__tag, .member-row__you { font-size: 11px; }
 }
 
 /* Installed on the home screen the page runs to the very edge of the screen,

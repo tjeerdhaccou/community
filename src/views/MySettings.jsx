@@ -12,10 +12,12 @@ import {
 } from '../lib/browserNotifications'
 import { AppSettings } from '../components/AppInstall'
 import { useTheme } from '../contexts/ThemeContext'
+import { useToast } from '../components/Toast'
 
 // Personal settings: notifications, appearance, this device and your data.
 // Mijn profiel is only what other members see of you.
 export default function MySettings() {
+  const toast = useToast()
   const { profile: authProfile } = useAuth()
   const [exporting, setExporting] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -94,7 +96,7 @@ export default function MySettings() {
       logAudit('user.data_exported', 'profile', { resourceId: authProfile.id })
     } catch (err) {
       console.error('Export failed:', err)
-      alert('Data exporteren mislukt. Probeer het opnieuw.')
+      toast.error('Data exporteren mislukt. Probeer het opnieuw.')
     } finally {
       setExporting(false)
     }
@@ -122,7 +124,7 @@ export default function MySettings() {
       window.location.href = '/login'
     } catch (err) {
       console.error('Account deletion failed:', err)
-      alert('Account verwijderen mislukt. Neem contact op met privacy@crowdbuilding.com.')
+      toast.error('Account verwijderen mislukt. Neem contact op met privacy@crowdbuilding.com.')
       setDeleting(false)
     }
   }
@@ -268,8 +270,7 @@ export default function MySettings() {
 
           <button
             type="button"
-            className="btn-secondary"
-            style={{ color: 'var(--accent-red)', borderColor: 'var(--accent-red)' }}
+            className="btn-danger"
             onClick={() => setShowDeleteConfirm(true)}
           >
             <i className="fa-solid fa-trash" /> Account verwijderen
@@ -292,8 +293,7 @@ export default function MySettings() {
             <div style={{ display: 'flex', gap: 12 }}>
               <button
                 type="button"
-                className="btn-primary"
-                style={{ background: 'var(--accent-red)' }}
+                className="btn-danger"
                 onClick={handleDeleteAccount}
                 disabled={deleting}
               >
