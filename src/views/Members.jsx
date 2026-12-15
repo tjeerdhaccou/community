@@ -148,7 +148,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
           </button>
         ))}
         {/* Groups follow in the same row; the role is a label on each member. */}
-        {commissies.map(c => (
+        {commissies.filter(c => filter === `wg:${c.id}` || active.some(m => (workgroupIdsByProfile[m.profile_id] || new Set()).has(c.id))).map(c => (
           <button
             key={c.id}
             className={`tag-filter__pill ${filter === `wg:${c.id}` ? 'tag-filter__pill--active' : ''}`}
