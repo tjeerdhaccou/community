@@ -494,10 +494,10 @@ function MemberDossier({ profileId, projectId }) {
   }
 
   const NOTE_TYPES = [
-    { value: 'note', label: 'Notitie', icon: 'fa-solid fa-note-sticky' },
-    { value: 'call', label: 'Telefoongesprek', icon: 'fa-solid fa-phone' },
-    { value: 'email_sent', label: 'E-mail verstuurd', icon: 'fa-solid fa-envelope' },
-    { value: 'meeting', label: 'Afspraak', icon: 'fa-solid fa-handshake' },
+    { value: 'note', label: 'Notitie', short: 'Notitie', icon: 'fa-solid fa-note-sticky' },
+    { value: 'call', label: 'Telefoongesprek', short: 'Gebeld', icon: 'fa-solid fa-phone' },
+    { value: 'email_sent', label: 'E-mail verstuurd', short: 'Mail', icon: 'fa-solid fa-envelope' },
+    { value: 'meeting', label: 'Afspraak', short: 'Afspraak', icon: 'fa-solid fa-handshake' },
   ]
 
   const NOTE_ICONS = {
@@ -523,7 +523,7 @@ function MemberDossier({ profileId, projectId }) {
       {/* Files section */}
       <div className="member-dossier__section">
         <div className="member-dossier__section-header">
-          <h4><i className="fa-solid fa-file" /> Documenten</h4>
+          <h4>Documenten</h4>
           <button className="btn-secondary btn-sm" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
             <i className={`fa-solid ${uploading ? 'fa-spinner fa-spin' : 'fa-upload'}`} />
             {uploading ? 'Uploaden...' : 'Uploaden'}
@@ -583,29 +583,32 @@ function MemberDossier({ profileId, projectId }) {
 
       {/* Notes timeline */}
       <div className="member-dossier__section">
-        <h4><i className="fa-solid fa-clock-rotate-left" /> Tijdlijn</h4>
+        <h4>Tijdlijn</h4>
 
         <form onSubmit={handleAddNote} className="member-dossier__note-form">
-          <div className="member-dossier__note-type-row">
+          <div className="tag-filter" role="group" aria-label="Soort notitie">
             {NOTE_TYPES.map(t => (
               <button
                 key={t.value}
                 type="button"
-                className={`member-dossier__note-type ${noteType === t.value ? 'member-dossier__note-type--active' : ''}`}
+                className={`tag-filter__pill ${noteType === t.value ? 'tag-filter__pill--active' : ''}`}
+                aria-pressed={noteType === t.value}
                 onClick={() => setNoteType(t.value)}
-                title={t.label}
               >
-                <i className={t.icon} />
+                <i className={t.icon} aria-hidden="true" />{t.short}
               </button>
             ))}
           </div>
-          <textarea
-            value={newNote}
-            onChange={e => setNewNote(e.target.value)}
-            placeholder="Schrijf een notitie..."
-            rows={2}
-          />
-          <button type="submit" className="btn-primary btn-sm" disabled={savingNote || !newNote.trim()}>
+          <div className="form-group">
+            <textarea
+              value={newNote}
+              onChange={e => setNewNote(e.target.value)}
+              placeholder="Schrijf een notitie..."
+              aria-label="Notitie"
+              rows={2}
+            />
+          </div>
+          <button type="submit" className="btn-primary" disabled={savingNote || !newNote.trim()}>
             {savingNote ? 'Opslaan...' : 'Opslaan'}
           </button>
         </form>
@@ -730,59 +733,66 @@ function DossierRequests({ profileId, projectId }) {
   return (
     <div className="member-dossier__section">
       <div className="member-dossier__section-header">
-        <h4><i className="fa-solid fa-file-circle-question" /> Documentverzoeken</h4>
+        <h4>Documentverzoeken</h4>
         <button className="btn-secondary btn-sm" onClick={() => setShowForm(s => !s)}>
-          <i className={`fa-solid ${showForm ? 'fa-times' : 'fa-plus'}`} />
-          {showForm ? 'Annuleer' : 'Nieuw verzoek'}
+          <i className={`fa-solid ${showForm ? 'fa-xmark' : 'fa-plus'}`} />
+          {showForm ? 'Annuleren' : 'Nieuw verzoek'}
         </button>
       </div>
 
       {showForm && (
         <form className="doc-request-form" onSubmit={handleCreate}>
           <div className="doc-request-form__row">
-            <select value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
-              {typeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-            {form.type !== 'identity_check' && (
-              <select value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
-                {categoryOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            <div className="form-group">
+              <label htmlFor="docreq-type">Soort</label>
+              <select id="docreq-type" value={form.type} onChange={e => setForm(f => ({ ...f, type: e.target.value }))}>
+                {typeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
+            </div>
+            {form.type !== 'identity_check' && (
+              <div className="form-group">
+                <label htmlFor="docreq-category">Categorie</label>
+                <select id="docreq-category" value={form.category} onChange={e => setForm(f => ({ ...f, category: e.target.value }))}>
+                  {categoryOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
             )}
           </div>
           {form.type === 'identity_check' && (
-            <p style={{ fontSize: 'var(--type-caption)', color: 'var(--text-secondary)', margin: 0 }}>
-              Het lid uploadt niets. Je laat het identiteitsbewijs tonen in een videogesprek of op locatie en legt daarna alleen de uitkomst vast.
-            </p>
+            <p className="doc-request-form__hint">Het lid uploadt niets. Je legt alleen de uitkomst van de controle vast.</p>
           )}
-          {!isReviewer && (
-            <p style={{ fontSize: 'var(--type-caption)', color: 'var(--text-tertiary)', margin: 0 }}>
-              Financiële verzoeken en identiteitscontroles kunnen alleen door beoordelaars van dit project worden aangemaakt.
-            </p>
-          )}
-          <input
-            type="text"
-            placeholder={form.type === 'identity_check' ? "Titel, bijv. 'Identiteitscontrole'" : "Titel, bijv. 'Upload jaaropgave'"}
-            value={form.title}
-            onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-            required
-          />
-          <textarea
-            placeholder="Toelichting (optioneel)"
-            value={form.description}
-            onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
-            rows={2}
-          />
-          <div className="doc-request-form__row">
+          <div className="form-group">
+            <label htmlFor="docreq-title">Titel</label>
             <input
+              id="docreq-title"
+              type="text"
+              placeholder={form.type === 'identity_check' ? 'Identiteitscontrole' : 'Jaaropgave'}
+              value={form.title}
+              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="docreq-description">Toelichting (optioneel)</label>
+            <textarea
+              id="docreq-description"
+              value={form.description}
+              onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
+              rows={2}
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="docreq-deadline">Deadline (optioneel)</label>
+            <input
+              id="docreq-deadline"
               type="date"
               value={form.deadline}
               onChange={e => setForm(f => ({ ...f, deadline: e.target.value }))}
-              placeholder="Deadline (optioneel)"
             />
-            <button type="submit" className="btn-primary btn-sm" disabled={saving || !form.title.trim()}>
-              {saving ? 'Aanmaken...' : 'Verzoek aanmaken'}
-            </button>
           </div>
+          <button type="submit" className="btn-primary" disabled={saving || !form.title.trim()}>
+            {saving ? 'Aanmaken...' : 'Verzoek aanmaken'}
+          </button>
         </form>
       )}
 

@@ -21,7 +21,7 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Losse icoonknop in een formulier of werkbalk | `.btn-icon` | `Documents.jsx` |
 | Eén item uit een lijstje halen | `.item-remove` (kruisje) | `EventDetail.jsx` |
 | Terug naar de lijst, op een detailpagina | `.besluit-top` met `.besluit-back`: pijl en de naam van de lijst | `BesluitDetail.jsx`, `Tekenen.jsx` |
-| Hoofdactie, tweede actie, iets weghalen | `.btn-primary`, `.btn-secondary`, `.btn-danger`; klein met `.btn-sm`. Nooit een `style` op een knop. | overal |
+| Hoofdactie, tweede actie, iets weghalen | `.btn-primary`, `.btn-secondary`, `.btn-danger`; klein met `.btn-sm`, dat alleen de maat verandert. Nooit een `style` op een knop. | overal |
 | Stille tekstknop | `.link-btn` (binnen Besluiten) of `.tekenen-link` | `BesluitDetail.jsx` |
 | Wisselen tussen weergaven van één pagina | `.seg-tabs` met `.seg-tab` en `.seg-tab--active`; een aantal in `.seg-tab__count` (neutraal). Alleen tonen als er iets te kiezen valt. | `MyDocuments.jsx`, `Chat.jsx` |
 | Filteren van een lijst | `CollapsibleTagFilter` of `.tag-filter` met `.tag-filter__pill`. Toon alleen filters waar iets achter zit, en alleen als er minstens twee zijn; het actieve filter blijft altijd staan. De knop voor alles heet "Alles". | `Community.jsx`, `Besluiten.jsx` |
@@ -32,7 +32,7 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Laden | "Laden..." (drie punten) in `.loading-inline`, of `Skeleton` | `Besluiten.jsx` |
 | Bevestigen | `ConfirmModal`, of `useConfirm()` waar dat handiger is. Nooit `window.confirm`. Elke actie die iets weghaalt vraagt eerst om bevestiging. | `Members.jsx` |
 | Melding na een actie | `useToast()`: `toast.success`, `toast.error`. Nooit `alert()`. | `BesluitDetail.jsx` |
-| Formulierveld | `.form-group` met `label` en het veld | `ProposalModal.jsx` |
+| Formulierveld | `.form-group` met `label` en het veld. Elk veld heeft een label; een los `<input>` zonder `.form-group` krijgt niet de opmaak van de rest. | `ProposalModal.jsx`, `DossierRequests` in `MemberProfile.jsx` |
 | Venster om iets te maken of te bewerken | `.modal-card` met `.modal-header` en `.modal-close` | `PostModal.jsx` |
 | Geopende kaart (bericht, event, verzoek) | Een venster met bovenin `.modal-detail-actions` en de titel als kop in de inhoud | `PostDetail.jsx`, `MyDocuments.jsx` |
 | Kaart of rij in een lijst | Een bestaande kaartklasse; een nieuwe voeg je toe aan de gedeelde regels voor rijen en tegels in `src/styles/fris.css`. Geen vaste hoogte, geen gekleurde zijrand. | `fris.css` |
