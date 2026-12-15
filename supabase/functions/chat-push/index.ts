@@ -93,13 +93,20 @@ Deno.serve(async (req) => {
   const sender = firstName((msg.sender as Row)?.full_name)
   const text = msg.body?.trim() ? msg.body.trim() : '📎 Bijlage'
   const isGroup = t.kind === 'group'
-  const payload = JSON.stringify({
+  const base = {
     title: isGroup ? `${t.emoji && !String(t.emoji).startsWith('fa:') ? t.emoji + ' ' : ''}${t.title}` : ((msg.sender as Row)?.full_name || 'Nieuw bericht'),
     body: isGroup ? `${sender}: ${text}` : text,
     url: threadLink(t.project, t.id),
     tag: `chat-${t.id}`,
     threadId: t.id,
-  })
+  }
+
+  // Badge on the app icon: the recipient's unread chat messages in this project.
+  const badges = new Map<string, number>()
+  await Promise.all([...new Set(subs.map((s: Row) => s.profile_id as string))].map(async (uid) => {
+    const { data, error } = await admin.rpc('chat_unread_total', { p_profile_id: uid, p_project_id: t.project_id })
+    if (!error && typeof data === 'number') badges.set(uid, data)
+  }))
 
   let sent = 0
   const stale: string[] = []
@@ -108,7 +115,7 @@ Deno.serve(async (req) => {
     try {
       await webpush.sendNotification(
         { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-        payload,
+        JSON.stringify(badges.has(s.profile_id) ? { ...base, badge: badges.get(s.profile_id) } : base),
         { TTL: 60 * 60, urgency: 'high' },
       )
       sent++

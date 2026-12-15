@@ -303,12 +303,15 @@ export default function Chat() {
   useEffect(() => {
     if (!selected) return
     if (selected.source === 'chat') chat.loadMessages(selected.id)
-    if (selected.unread > 0) {
+    // On a phone the list is on screen until a conversation is opened: the
+    // conversation that is selected in the background must keep its badge.
+    const inView = mobileThread || !isNarrowScreen()
+    if (inView && selected.unread > 0) {
       if (selected.source === 'demo') setDemoReadIds((prev) => new Set(prev).add(selected.id))
       else if (selected.source === 'support') support.markRead(selected.id)
       else chat.markRead(selected.id)
     }
-  }, [selected?.id, selected?.unread, selected?.source]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [selected?.id, selected?.unread, selected?.source, mobileThread]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Zoeken (gedebounced) over beide bronnen.
   useEffect(() => {

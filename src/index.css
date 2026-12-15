@@ -13089,15 +13089,7 @@ a.mtg-row__main { text-decoration: none; overflow: hidden; text-overflow: ellips
   font-size: var(--fs-12); color: var(--text-secondary);
 }
 .feed-poll__total--link i { font-size: 9px; }
-.poll-voters { text-align: left; padding: 20px; max-height: 70dvh; display: flex; flex-direction: column; }
-.poll-voters__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.poll-voters__head h3 { margin: 0; font-size: var(--type-title); }
-.poll-voters__close { background: none; border: 0; padding: 6px; cursor: pointer; color: var(--text-secondary); font-size: 16px; }
-.poll-voters__body { overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-.poll-voters__body h4 {
-  margin: 0 0 6px; display: flex; justify-content: space-between; gap: 12px;
-  font-size: var(--type-text); font-weight: var(--weight-bold); color: var(--text-primary);
-}
-.poll-voters__body h4 span { color: var(--text-tertiary); font-weight: var(--weight-semibold); }
-.poll-voters__row { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: var(--type-text); color: var(--text-primary); }
+.poll-voters { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px 2px; }
+.poll-voters h4 { margin: 0 0 2px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.poll-voters__row { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: var(--type-text); color: var(--text-primary); }
 .poll-voters__row .feed-poll__face { width: 28px; height: 28px; box-shadow: none; font-size: 12px; }

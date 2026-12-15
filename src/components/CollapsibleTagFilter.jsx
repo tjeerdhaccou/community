@@ -34,7 +34,12 @@ export default function CollapsibleTagFilter({ children }) {
   useEffect(() => {
     if (!scrollMode || !ref.current) return
     const active = ref.current.querySelector('.tag-filter__pill--active')
-    if (active) active.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+    if (!active) return
+    // Only move the row itself sideways. scrollIntoView also scrolled the page
+    // up to the filter on every refresh of the list (a vote, a like).
+    const row = ref.current
+    const left = active.offsetLeft - row.offsetLeft - (row.clientWidth - active.offsetWidth) / 2
+    row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
   }, [children, scrollMode])
 
   if (scrollMode) {
