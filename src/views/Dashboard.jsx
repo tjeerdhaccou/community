@@ -25,6 +25,7 @@ import { useSidebarSignals } from '../hooks/useSidebarSignals'
 import { usePendingProposals } from '../hooks/useProposals'
 import { timeLeft } from '../lib/decisions'
 import FrisGreeting from '../components/FrisGreeting'
+import MyGroups from '../components/MyGroups'
 import MyActions from '../components/MyActions'
 import PageSearch from '../components/PageSearch'
 import PageBell from '../components/PageBell'
@@ -440,6 +441,8 @@ export default function Dashboard() {
             ))}
           </section>
         )}
+
+        {!readOnly && <MyGroups onOpen={(gid) => navigate(`${basePath}/groepen/${gid}`)} />}
 
         {feed.newMembers.length > 0 && (
           <section className="dash-list__sec">

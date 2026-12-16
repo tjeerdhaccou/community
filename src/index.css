@@ -12421,6 +12421,7 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary);
 }
 .dash-list__head i { font-size: var(--fs-11); }
+.dash-list__head--plain { cursor: default; }
 .dash-list__row { border-bottom: none; }
 .dash-list__tile {
   flex: none; width: 52px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center;

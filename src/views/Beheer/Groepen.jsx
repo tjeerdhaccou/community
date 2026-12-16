@@ -21,7 +21,7 @@ export const TYPE_LABELS = { commissie: 'Commissie', doelgroep: 'Doelgroep' }
 const ICON_ALIAS = { megaphone: 'bullhorn' }
 
 // Ondersteunt zowel korte namen ("building") als volledige FA-classes.
-function wgIcon(icon) {
+export function wgIcon(icon) {
   if (!icon) return 'fa-solid fa-people-group'
   if (icon.includes('fa-')) return icon
   return `fa-solid fa-${ICON_ALIAS[icon] || icon}`
