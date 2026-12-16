@@ -2,7 +2,7 @@
 // Cron-invoked (elke 5 min). Twee kanalen:
 //   1. LID: agent-antwoord dat het lid na X min nog niet zag → directe mail (debounce).
 //   2. TEAM: digest per org op ingestelde tijdstippen (support_settings) met alle
-//      openstaande (onbeantwoorde) vragen. Alleen als er vragen zijn. Idempotent
+//      openstaande (onbeantwoorde) vragen met kanaal 'org'. Alleen als er vragen zijn. Idempotent
 //      per org+slot+dag via support_digest_log.
 // Zelfstandig; raakt dispatch-notification niet.
 
@@ -161,8 +161,12 @@ Deno.serve(async (req) => {
   // Alle onbeantwoorde vragen (ongelezen lid-berichten), gegroepeerd per org.
   const { data: openMsgs } = await admin
     .from('support_messages')
-    .select(`body, created_at, conversation:support_conversations!inner(id, org_id, reminder_count, last_reminder_at, sender:profiles!user_id(full_name), project:projects(name), org:organizations(slug))`)
+    .select(`body, created_at, conversation:support_conversations!inner(id, org_id, channel, reminder_count, last_reminder_at, sender:profiles!user_id(full_name), project:projects(name), org:organizations(slug))`)
     .eq('sender_role', 'user').is('read_at', null)
+    // Gesprekken bij Buuur-support (kanaal 'platform', migratie 143) pakt Buuur
+    // op via Slack; de org hoeft daar niet op te antwoorden en krijgt ze dus niet
+    // in de digest.
+    .eq('conversation.channel', 'org')
     .order('created_at', { ascending: true })
 
   type DigestItem = { who: string; project: string | null; snippet: string; when: string; convId: string; reminderCount: number; lastReminderAt: string | null }
