@@ -137,6 +137,27 @@ Templates: nieuwe transactionele mail in `send-member-email`-stijl (Resend), met
 - **Bijlagen** (afbeelding/PDF) — migratie 083: kolommen op `support_messages` + private bucket `support-attachments` met RLS; upload + weergave (signed URL) in beide apps.
 - **Emoji** — picker in beide composers.
 
+## 11. Routering: groep of Buuur-support, en Slack (december 2026)
+
+Migratie `143_support_routering_en_slack.sql`, test `supabase/tests/support_routering.test.sql`.
+
+**Kanaal.** `support_conversations.channel` is `org` (standaard: de groep of begeleider beantwoordt, zoals altijd) of `platform` (Buuur-support, voor problemen met de app).
+
+- **Lid kiest.** Bij een nieuwe vraag toont de widget onder de welkomsttekst een schakelaar (`.compose-switch--stacked`): "Vraag aan je groep of begeleider" (standaard) of "Probleem met de app". De keuze gaat mee bij het aanmaken van het gesprek (`useSupportConversation`). Heeft het lid al een open gesprek, dan is er geen keuze: dat gesprek loopt door, en de org kan het doorsturen. Op de Chat-pagina start een nieuwe vraag altijd als `org`; een `platform`-gesprek heet daar "Buuur-support".
+- **Org stuurt door.** In de org-inbox van buuur-admin: "Doorsturen naar Buuur-support" (RPC `support_forward_to_platform(conversation_id, note)`, mag wie `can_handle_support` heeft). Zet het kanaal op `platform`, `forwarded_at`/`forwarded_by`, heropent het gesprek en zet een gebeurtenis in de thread: `support_messages.kind = 'forwarded'`, `sender_role = 'system'`, body = de optionele notitie.
+- **Wie ziet wat.** RLS op gesprekken is ongewijzigd: org-beheerders en moderators houden toegang tot hun gesprekken, ook doorgestuurde; platformbeheerders zien alles; leden alleen hun eigen. Nieuw: een lid ziet alleen `kind = 'message'`, dus niet de gebeurtenis met de notitie. Gebeurtenissen invoegen kan alleen via de RPC. Het kanaal omzetten kan alleen via de RPC of door een platformbeheerder (die kan ook terugzetten naar `org`); een trigger bewaakt dat.
+- **Wie antwoordt.** Platformbeheerders, in buuur-admin onder Platform > Buuur-support (`/platform/support`): alle `platform`-gesprekken over alle organisaties, met filter per organisatie en een teller in de zijbalk.
+- **Tellers en mail.** `sender_role = 'system'` telt nergens als ongelezen en gaat niet als push of mail naar het lid. Een `platform`-gesprek telt in de org-inbox en de zijbalk van de org niet als open of ongelezen, openen vanuit de org markeert niets als gelezen (anders verdwijnt het bij Buuur-support uit de teller), en de e-maildigest van de org (`support-notify-email`) slaat het over. Buuur krijgt geen digest: Slack is de lijn. De mail en push naar het lid bij een antwoord werken zoals altijd, ook als Buuur antwoordt.
+
+**Slack.** Triggers zetten momenten in `support_slack_queue` (alleen service-rol): `new` (eerste bericht van het lid in een `platform`-gesprek), `forwarded` (kanaal van `org` naar `platform`) en `reply` (later bericht van het lid). Demoprojecten doen niet mee. Cron `support-slack` (elke 2 minuten, met kaartje uit migratie 122) roept de edge function `support-slack` aan, die:
+- per gesprek alle wachtende momenten tot één post bundelt (`new` gaat voor `forwarded`, dat voor `reply`);
+- een `reply` laat wachten zolang er in de laatste 10 minuten (`SUPPORT_SLACK_COOLDOWN_MIN`) al over dat gesprek is gepost, en laat vervallen als het team de berichten al gelezen heeft;
+- momenten ouder dan 24 uur zonder post afhandelt;
+- alleen project- en organisatienaam, het soort moment en een link naar `https://admin.buuur.nl/platform/support?c=<id>` post. Nooit de berichttekst of de naam van het lid;
+- zonder secret `SLACK_SUPPORT_WEBHOOK_URL` niets post, een waarschuwing logt en de wachtrij toch afhandelt (geen stortvloed later).
+
+Uitrol: migratie 143 toepassen, `support-slack` deployen met `--no-verify-jwt`, `support-notify-email` opnieuw deployen, een Slack incoming webhook maken en `SLACK_SUPPORT_WEBHOOK_URL` als secret zetten.
+
 ## 10. Nog open / later
 
 - AI-deflectie: auto-antwoord uit FAQ (via AI Gateway). Pas bij volume.
