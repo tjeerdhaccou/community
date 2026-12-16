@@ -144,6 +144,16 @@
 .tour-tip--sheet { left: 50%; bottom: calc(24px + var(--tour-safe-bottom, 0px)); translate: -50% 0; width: min(420px, calc(100% - 32px)); }
 .tour-tip--sheet-top { bottom: auto !important; top: 16px; }
 
+.tour-tip__in { animation: tour-fade .28s var(--tour-ease); }
+.tour-tip__hint { margin-top: 8px !important; font-size: var(--type-caption) !important; color: var(--tour-ink-3) !important; }
+/* Direct mode (the tour of a real project): the spotlight and the tip glide to
+   the next step, and only then. While you scroll they follow without a delay. */
+.tour-root--direct .tour-spot { transition: none; }
+.tour-root--direct.tour-root--gliding .tour-spot {
+  transition: top .45s var(--tour-ease), left .45s var(--tour-ease), width .45s var(--tour-ease), height .45s var(--tour-ease);
+}
+.tour-root--direct.tour-root--gliding .tour-tip--float { transition: top .45s var(--tour-ease), left .45s var(--tour-ease); }
+
 /* ===== Stap afgerond ===== */
 .tour-toast {
   position: fixed; left: 50%; bottom: calc(24px + var(--tour-safe-bottom, 0px)); translate: -50% 0; width: min(480px, calc(100% - 32px));

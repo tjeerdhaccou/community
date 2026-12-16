@@ -24,7 +24,7 @@ export const MEMBER_TOUR_STEPS = [
   },
   {
     id: 'chat', icon: 'fa-solid fa-comments', path: 'chat',
-    target: `.chat-conv || .chat-list__title || ${HEADER}`,
+    target: `.chat-conv || .chat-convs || .chat-list__title || ${HEADER}`,
     title: 'Chat',
     brief: 'Stuur een lid een bericht of praat mee in een groep.',
     go: 'Naar de chat',
