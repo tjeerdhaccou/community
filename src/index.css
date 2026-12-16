@@ -1067,27 +1067,14 @@ select.input {
 }
 
 /* ===== Aan de slag (buuur light): stappen als dashboard-rijen ===== */
-.onboarding-progress { margin: 0 0 12px; }
-.onboarding-progress__meta {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: var(--type-caption);
-  font-weight: var(--weight-semibold);
-  color: var(--text-tertiary);
+/* Two parts, Starten and Werven, each with a quiet heading. */
+.onboarding-part { margin-bottom: 28px; }
+.onboarding-part__title {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 4px;
+  font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary);
 }
-.onboarding-progress__track {
-  height: 8px;
-  border-radius: 999px;
-  background: var(--bg-hover);
-  overflow: hidden;
-}
-.onboarding-progress__bar {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent-green);
-  transition: width 300ms var(--ease-default);
-}
+.onboarding-part__count { font-weight: var(--weight-semibold); }
+.onboarding-step__status--todo { color: var(--accent-primary); }
 .onboarding-steps { margin: 0; padding: 0; list-style: none; }
 .onboarding-steps[aria-busy="true"] { opacity: 0.6; }
 .onboarding-step {
@@ -11127,6 +11114,10 @@ a.update-attachment-row__name:hover { text-decoration: underline; }
 .member-welcome--collapsed:hover {
   box-shadow: var(--shadow-md);
   transform: translateY(-1px);
+}
+.member-welcome__collapsed-open {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3);
+  background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer;
 }
 .member-welcome__collapsed-text {
   flex: 1;

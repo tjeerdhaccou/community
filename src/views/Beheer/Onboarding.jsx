@@ -43,8 +43,7 @@ export default function Onboarding() {
       setLoading(false)
 
       // Alles klaar? Dan de checklist afronden zodat de auto-redirect stopt.
-      const complete = !!(project.logo_url || project.app_accent_color) && (sec.count || 0) > 0 && !!project.intake_enabled
-        && (grp.count || 0) > 0 && ((inv.count || 0) > 0 || (mem.count || 0) > 1)
+      const complete = !!(project.logo_url || project.app_accent_color) && ((inv.count || 0) > 0 || (mem.count || 0) > 1)
       const key = `buuur-onboarding-skip-${project.id}`
       if (complete && !project.onboarding_dismissed && !safeStorage.getItem(key)) {
         safeStorage.setItem(key, '1')
@@ -66,20 +65,22 @@ export default function Onboarding() {
   const steps = [
     {
       key: 'branding',
+      part: 'starten',
       icon: 'fa-solid fa-palette',
       color: 'var(--accent-purple, #7B5EA7)',
-      title: 'Logo & uitstraling',
-      desc: 'Upload een logo of kies je eigen kleur. Klaar zodra een van de twee is opgeslagen.',
+      title: 'Logo en uitstraling',
+      desc: 'Upload een logo of kies je eigen kleur.',
       done: !!(project?.logo_url || project?.app_accent_color),
       to: 'settings#branding',
       cta: 'Naar instellingen',
     },
     {
       key: 'page',
+      part: 'werven',
       icon: 'fa-solid fa-wand-magic-sparkles',
       color: 'var(--accent-primary, #4A90D9)',
       title: 'Vul je openbare pagina',
-      desc: 'Vertel bezoekers waar jullie project over gaat. Klaar zodra er één blok op je pagina staat.',
+      desc: 'Vertel bezoekers waar jullie project over gaat.',
       done: counts.sections > 0,
       to: 'page-builder',
       cta: 'Open de Paginabouwer',
@@ -87,39 +88,37 @@ export default function Onboarding() {
     },
     {
       key: 'intake',
+      part: 'werven',
       icon: 'fa-solid fa-clipboard-list',
       color: 'var(--accent-orange, #F09020)',
       title: 'Zet je aanmeldformulier op',
-      desc: 'Laat geïnteresseerden zich aanmelden. Zet het formulier aan in Instellingen en sla op.',
+      desc: 'Laat geïnteresseerden zich aanmelden.',
       done: !!project?.intake_enabled,
       to: 'settings#aanmeldformulier',
       cta: 'Naar instellingen',
     },
     {
-      key: 'groups',
-      icon: 'fa-solid fa-people-group',
-      color: 'var(--accent-primary, #4A90D9)',
-      title: 'Maak een groep',
-      desc: 'Verdeel het werk over commissies of werkgroepen, zoals Financiën of Communicatie.',
-      done: counts.groups > 0,
-      to: 'organisatie?tab=groepen',
-      cta: 'Naar groepen',
-    },
-    {
       key: 'invite',
+      part: 'starten',
       icon: 'fa-solid fa-paper-plane',
       color: 'var(--accent-green, #3BD269)',
       title: 'Nodig je eerste leden uit',
-      desc: 'Breng je groep samen: verstuur je eerste uitnodiging per mail.',
+      desc: 'Verstuur je eerste uitnodiging per mail.',
       done: counts.invites > 0 || counts.members > 1,
       to: 'members',
       cta: 'Naar Leden',
     },
   ]
 
-  const completed = steps.filter(s => s.done).length
-  const allDone = completed === steps.length
-  const pct = Math.round((completed / steps.length) * 100)
+  // Starten is what a group needs to begin; Werven (a public page, an intake
+  // form) is for groups that look for new members. Only Starten counts.
+  const PARTS = [
+    { key: 'starten', title: 'Starten' },
+    { key: 'werven', title: 'Werven' },
+  ]
+  const startSteps = steps.filter(s => s.part === 'starten')
+  const completed = startSteps.filter(s => s.done).length
+  const allDone = completed === startSteps.length
 
   async function dismissOnboarding() {
     if (project?.id) {
@@ -133,65 +132,50 @@ export default function Onboarding() {
     <div className="view-onboarding">
       <div className="view-header">
         <h1>Aan de slag</h1>
-        <p className="view-header__subtitle">
-          {allDone
-            ? 'Je community staat klaar'
-            : 'In een paar stappen staat jullie community klaar'}
-        </p>
       </div>
 
-      {/* Voortgang */}
-      <div className="onboarding-progress">
-        <div className="onboarding-progress__meta">
-          <span>{completed} van {steps.length} klaar</span>
-          <span>{pct}%</span>
-        </div>
-        <div
-          className="onboarding-progress__track"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={steps.length}
-          aria-valuenow={completed}
-          aria-label="Voortgang"
-        >
-          <div className="onboarding-progress__bar" style={{ width: `${pct}%` }} />
-        </div>
-      </div>
-
-      {/* Stappen: rijen zoals op het dashboard. Op mobiel staat de knoptekst
-          onder de uitleg, zodat de tekst de volle breedte houdt. */}
-      <ol className="dash-feed onboarding-steps" aria-busy={loading}>
-        {steps.map((step, i) => (
-          <li key={step.key}>
-            <button
-              type="button"
-              className={`dash-card onboarding-step${step.done ? ' onboarding-step--done' : ''}`}
-              onClick={() => navigate(`${basePath}/${step.to}`)}
-            >
-              <span className="onboarding-step__status" style={step.done ? undefined : { color: step.color }} aria-hidden="true">
-                <i className={step.done ? 'fa-solid fa-check' : step.icon} />
-              </span>
-              <span className="dash-card__content">
-                <span className="dash-card__label">
-                  {step.done ? 'Klaar' : `Stap ${i + 1}`}
-                </span>
-                <span className="dash-card__title">{step.title}</span>
-                <span className="dash-card__meta">{step.desc}</span>
-                <span className="onboarding-step__cta">
-                  {step.desktopOnly && narrow ? 'Op een computer' : step.done ? 'Aanpassen' : step.cta}
-                  <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-                </span>
-              </span>
-              <i className="fa-solid fa-chevron-right dash-card__arrow" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ol>
+      {/* Steps: rows as on the dashboard, in two parts. On a phone the button
+          text sits under the explanation, so the text keeps the full width. */}
+      {PARTS.map(part => {
+        const list = steps.filter(s => s.part === part.key)
+        return (
+          <section key={part.key} className="onboarding-part">
+            <h2 className="onboarding-part__title">
+              {part.title}
+              {part.key === 'starten' && <span className="onboarding-part__count">{completed} van {startSteps.length}</span>}
+            </h2>
+            <ol className="dash-feed onboarding-steps" aria-busy={loading}>
+              {list.map(step => (
+                <li key={step.key}>
+                  <button
+                    type="button"
+                    className={`dash-card onboarding-step${step.done ? ' onboarding-step--done' : ''}`}
+                    onClick={() => navigate(`${basePath}/${step.to}`)}
+                  >
+                    <span className={`onboarding-step__status${step.done ? '' : ' onboarding-step__status--todo'}`} aria-hidden="true">
+                      <i className={step.done ? 'fa-solid fa-check' : step.icon} />
+                    </span>
+                    <span className="dash-card__content">
+                      <span className="dash-card__title">{step.title}</span>
+                      <span className="dash-card__meta">{step.desc}</span>
+                      <span className="onboarding-step__cta">
+                        {step.desktopOnly && narrow ? 'Op een computer' : step.done ? 'Aanpassen' : step.cta}
+                        <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+                      </span>
+                    </span>
+                    <i className="fa-solid fa-chevron-right dash-card__arrow" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )
+      })}
 
       {/* Escape: naar dashboard, stopt de auto-redirect */}
       <div className="onboarding-footer">
-        <button type="button" className={allDone ? "btn-primary" : "btn-secondary"} onClick={dismissOnboarding}>
-          {allDone ? 'Naar mijn dashboard' : 'Later afmaken, naar dashboard'}
+        <button type="button" className="btn-secondary" onClick={dismissOnboarding}>
+          Naar mijn dashboard
         </button>
       </div>
     </div>
