@@ -1472,6 +1472,16 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   [data-look="fris"] .main-content :is(
     .feed-card, .feed-event, .event-card, .update-card, .member-row, .fris-week__row
   )::after { left: 0; right: 0; }
+  /* The week strip on the dashboard: its lines are as wide as the rows below. */
+  [data-look="fris"] .main-content .fris-week__strip { border-bottom-color: transparent; }
+  [data-look="fris"] .main-content .fris-week__strip::after {
+    content: ''; position: absolute; left: calc(-1 * var(--row-inset)); right: calc(-1 * var(--row-inset)); bottom: 0;
+    border-bottom: var(--fris-rule); pointer-events: none;
+  }
+  [data-look="fris"] .main-content .fris-week__empty {
+    margin-left: calc(-1 * var(--row-inset)); margin-right: calc(-1 * var(--row-inset));
+    padding-left: calc(16px + var(--row-inset)); padding-right: calc(16px + var(--row-inset));
+  }
   /* The line above the board is as wide as the lines between its items. */
   [data-look="fris"] .main-content .feed-list {
     margin-left: calc(-1 * var(--row-inset)); margin-right: calc(-1 * var(--row-inset));
