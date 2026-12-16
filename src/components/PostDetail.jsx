@@ -1,4 +1,5 @@
 import { useState, useRef, useLayoutEffect } from 'react'
+import AskOwner from './AskOwner'
 import Poll from './Poll'
 import { useComments } from '../hooks/usePosts'
 import { useAuth } from '../contexts/AuthContext'
@@ -17,6 +18,7 @@ export default function PostDetail({ post, onClose, onLike, onReaction, onFollow
   const isPoll = post.post_type === 'poll'
   const isAuthor = post.author_id === profile?.id
   const canManage = isAuthor || canModerate
+  const [askOwner, setAskOwner] = useState(false)
 
   useLayoutEffect(() => {
     const el = textareaRef.current
@@ -74,15 +76,22 @@ export default function PostDetail({ post, onClose, onLike, onReaction, onFollow
                   <i className="fa-solid fa-thumbtack" />
                 </button>
               )}
-              <button className="modal-detail-actions__danger" onClick={() => { onDelete?.(post.id); onClose() }} title="Verwijderen" aria-label="Verwijderen">
-                <i className="fa-solid fa-trash" />
-              </button>
             </>
           )}
+          {/* Everyone sees delete; who may not is told whom to ask. */}
+          <button
+            className="modal-detail-actions__danger"
+            onClick={() => { if (canManage) { onDelete?.(post.id); onClose() } else setAskOwner(true) }}
+            title="Verwijderen" aria-label="Verwijderen"
+          >
+            <i className="fa-solid fa-trash" />
+          </button>
           <button onClick={onClose} aria-label="Sluiten">
             <i className="fa-solid fa-xmark" />
           </button>
         </div>
+
+        {askOwner && <AskOwner ownerId={post.author_id} onClose={() => setAskOwner(false)} />}
 
         {/* Post content */}
         <div className="post-detail-content">

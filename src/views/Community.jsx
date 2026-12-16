@@ -42,7 +42,7 @@ export default function Community() {
   const canPost = boardOn && canDo(role, 'post_on_board') && !readOnly
   const canPublish = teamOn && canDo(role, 'publish_update') && !readOnly
   const teamApi = useUpdates()
-  const { events: allEvents, upcoming: upcomingEvents, rsvp, updateEvent } = useEvents()
+  const { events: allEvents, upcoming: upcomingEvents, rsvp, updateEvent, deleteEvent } = useEvents()
   const [editingEvent, setEditingEvent] = useState(null)
   // Events open in place, like on the dashboard, instead of loading the Events page first.
   const [openEventId, setOpenEventId] = useState(null)
@@ -410,7 +410,8 @@ export default function Community() {
 
       {openEvent && (
         <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : rsvp}
-          onEdit={readOnly ? undefined : (ev) => { setOpenEventId(null); setEditingEvent(ev) }} />
+          onEdit={readOnly ? undefined : (ev) => { setOpenEventId(null); setEditingEvent(ev) }}
+          onDelete={async (ev) => { await deleteEvent(ev.id); setOpenEventId(null) }} />
       )}
       {editingEvent && (
         <EventModal

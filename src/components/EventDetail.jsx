@@ -5,6 +5,9 @@ import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
 import { canDo } from '../lib/permissions'
 import { useConfirm } from './ConfirmDialog'
+import { useToast } from './Toast'
+import AskOwner from './AskOwner'
+import { promptDemoSignup } from '../lib/demo'
 import FilePickSheet from './FilePickSheet'
 import MeetingBody from './MeetingBody'
 import { useWorkgroups } from '../hooks/useWorkgroups'
@@ -32,8 +35,11 @@ function buildGoogleCalUrl(event) {
   return `https://calendar.google.com/calendar/render?${params}`
 }
 
-export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
-  const { role } = useProject()
+export default function EventDetail({ event, onClose, onRsvp, onEdit, onDelete }) {
+  const { role, readOnly } = useProject()
+  const { user } = useAuth()
+  const toast = useToast()
+  const [askOwner, setAskOwner] = useState(false)
   const [tab, setTab] = useState('info')
   const [attendees, setAttendees] = useState([])
   const [copied, setCopied] = useState(false)
@@ -48,6 +54,21 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
   const { myWorkgroups } = useWorkgroups()
   const meeting = isMeeting(event)
   const canEdit = meeting ? canManageMeeting(role, event, myWorkgroups) : canDo(role, 'create_meeting')
+  // Deleting is for the owner and the admins. Everyone sees the button, so the
+  // card is the same wherever it is opened; others are told whom to ask.
+  const canDelete = canDo(role, 'delete_meeting') || (!!event.created_by && event.created_by === user?.id)
+
+  async function handleDelete() {
+    if (readOnly) return promptDemoSignup()
+    if (!canDelete) return setAskOwner(true)
+    if (!(await confirm(`"${event.title}" verwijderen? Dit kan niet ongedaan worden gemaakt.`, { danger: true }))) return
+    try {
+      await onDelete(event)
+      toast.success('Event verwijderd')
+    } catch (err) {
+      toast.error(err.message)
+    }
+  }
 
   const date = new Date(event.date)
   const dayName = DAYS_SHORT[date.getDay()]
@@ -84,10 +105,16 @@ export default function EventDetail({ event, onClose, onRsvp, onEdit }) {
               <i className="fa-solid fa-pen" />
             </button>
           )}
+          {onDelete && (
+            <button className="modal-detail-actions__danger" onClick={handleDelete} title="Verwijderen" aria-label="Verwijderen">
+              <i className="fa-solid fa-trash" />
+            </button>
+          )}
           <button onClick={onClose} aria-label="Sluiten">
             <i className="fa-solid fa-xmark" />
           </button>
         </div>
+        {askOwner && <AskOwner ownerId={event.created_by} onClose={() => setAskOwner(false)} />}
 
         {/* Header */}
         <div className="event-detail-topbar">

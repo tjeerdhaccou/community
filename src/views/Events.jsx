@@ -313,7 +313,7 @@ export default function Events() {
           event={editingEvent}
           onSave={handleSaveEdit}
           onClose={() => setEditingEvent(null)}
-          onDelete={canDo(role, 'delete_meeting') ? handleDelete : undefined}
+          onDelete={canDo(role, 'delete_meeting') || (editingEvent?.created_by && editingEvent.created_by === user?.id) ? handleDelete : undefined}
         />
       )}
 
@@ -323,6 +323,7 @@ export default function Events() {
           onClose={() => { if (isMeeting(activeSelected)) refetch(); setSelectedEvent(null) }}
           onRsvp={onRsvp}
           onEdit={handleEdit}
+          onDelete={async (ev) => { await deleteEvent(ev.id); setSelectedEvent(null) }}
         />
       )}
 
