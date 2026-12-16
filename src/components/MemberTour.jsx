@@ -51,7 +51,7 @@ export default function MemberTour() {
     const open = new Set(visibleNavItems({ role, featureEnabled, onboardingActive }).map(i => i.to))
     open.add('profile')
     const missions = MEMBER_TOUR_STEPS.filter(s => open.has(s.path) && (!s.adminOnly || role === 'admin'))
-    return { storageKey: key, storage: 'local', welcome: null, missions, finish: MEMBER_TOUR_FINISH, ui: MEMBER_TOUR_UI, ringAlways: false }
+    return { storageKey: key, storage: 'local', welcome: null, missions, finish: MEMBER_TOUR_FINISH, ui: MEMBER_TOUR_UI, ringAlways: false, direct: true }
   }, [key, role, featureEnabled, onboardingActive])
 
   const cards = useMemo(() => {

@@ -19,7 +19,9 @@ import '../styles/demo-tour.css'
 // members, see MemberTour.jsx). What differs comes in as `config`:
 //   storageKey, storage ('session' | 'local'), welcome (null = no welcome card,
 //   the tour waits for the window event 'start-tour'), missions, finish, ui,
-//   ringAlways (keep the progress button when the tour is not running).
+//   ringAlways (keep the progress button when the tour is not running),
+//   direct (one click per step: "next" goes straight to the next page, and the
+//   spotlight and the tip glide there instead of disappearing in between).
 const DEMO_CONFIG = {
   storageKey: 'buuur-demo-tour-v2',
   storage: 'session',
@@ -51,7 +53,7 @@ function saveState(cfg, state) {
 }
 
 // Zoekt het doelelement en volgt zijn positie (scrollen, resizen, layout-shift).
-function useTarget(selector, active) {
+function useTarget(selector, active, instant = false) {
   const [el, setEl] = useState(null)
   const [rect, setRect] = useState(null)
   const [missing, setMissing] = useState(false)
@@ -73,15 +75,15 @@ function useTarget(selector, active) {
       }
       if (found) {
         setEl(found)
-        found.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
+        found.scrollIntoView({ block: 'center', behavior: instant || reducedMotion() ? 'auto' : 'smooth' })
         return
       }
       if (Date.now() - started > FIND_TIMEOUT_MS) { setMissing(true); return }
-      timer = setTimeout(look, 200)
+      timer = setTimeout(look, 60)
     }
     look()
     return () => clearTimeout(timer)
-  }, [selector, active])
+  }, [selector, active, instant])
 
   useEffect(() => {
     if (!el) return
@@ -251,10 +253,14 @@ function Tip({ mission, index, rect, onNext, onClose }) {
       aria-labelledby="tour-tip-title"
     >
       <button type="button" className="tour-x" onClick={onClose} aria-label={cfg.ui.close}><i className="fa-solid fa-xmark" /></button>
-      <span className="tour-card__kicker">Stap {index + 1} van {cfg.missions.length}</span>
-      <h3 id="tour-tip-title">{mission.title}</h3>
-      <p>{rect ? mission.tip : cfg.ui.fallback}</p>
-      {mission.pro && <p className="tour-pro"><i className="fa-solid fa-briefcase" aria-hidden="true" /> {mission.pro}</p>}
+      {/* Keyed by step, so the text of a new step fades in while the tip itself glides. */}
+      <div key={mission.id} className="tour-tip__in">
+        <span className="tour-card__kicker">Stap {index + 1} van {cfg.missions.length}</span>
+        <h3 id="tour-tip-title">{mission.title}</h3>
+        {cfg.direct && <p>{mission.brief}</p>}
+        <p className={cfg.direct ? 'tour-tip__hint' : undefined}>{rect ? mission.tip : cfg.ui.fallback}</p>
+        {mission.pro && <p className="tour-pro"><i className="fa-solid fa-briefcase" aria-hidden="true" /> {mission.pro}</p>}
+      </div>
       <div className="tour-tip__actions">
         <button type="button" className="btn-primary btn-sm" onClick={onNext}>
           {index + 1 === cfg.missions.length ? cfg.ui.finish : cfg.ui.next} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
@@ -373,7 +379,28 @@ function TourRunner() {
   const relPath = location.pathname.slice(basePath.length).replace(/^\/+|\/+$/g, '')
   const onPage = !!mission && relPath === mission.path
   const showTip = onPage && !paused
-  const { el, rect, missing } = useTarget(mission?.target, showTip)
+  const { el, rect, missing } = useTarget(mission?.target, showTip, !!cfg.direct)
+
+  // Direct mode: on "next" we go straight to the next page. Until its target is
+  // found, the spotlight and the tip stay where they were, then glide over.
+  const [travelling, setTravelling] = useState(false)
+  const [gliding, setGliding] = useState(false)
+  const heldRect = useRef(null)
+  if (rect) heldRect.current = rect
+  useEffect(() => { if (travelling && onPage && (rect || missing)) setTravelling(false) }, [travelling, onPage, rect, missing])
+  useEffect(() => {
+    if (!travelling) return
+    const t = setTimeout(() => setTravelling(false), FIND_TIMEOUT_MS)
+    return () => clearTimeout(t)
+  }, [travelling])
+  // The glide only runs right after a new target is found; after that the
+  // spotlight follows scrolling without lagging behind.
+  useEffect(() => {
+    if (!el || !cfg.direct) return
+    setGliding(true)
+    const t = setTimeout(() => setGliding(false), 520)
+    return () => clearTimeout(t)
+  }, [el, cfg.direct])
 
   const stateRef = useRef(state)
   stateRef.current = state
@@ -410,10 +437,13 @@ function TourRunner() {
 
   // A member starts the tour from the welcome block or the menu.
   useEffect(() => {
-    const onStart = () => { update({ status: 'active', done: [], finishSeen: false }); setPaused(false); setEarned(null); setForced(null) }
+    const onStart = () => {
+      update({ status: 'active', done: [], finishSeen: false }); setPaused(false); setEarned(null); setForced(null)
+      if (cfg.direct && cfg.missions[0]) { heldRect.current = null; setTravelling(true); navigate(`${basePath}/${cfg.missions[0].path}`) }
+    }
     window.addEventListener('start-tour', onStart)
     return () => window.removeEventListener('start-tour', onStart)
-  }, [update])
+  }, [update, cfg, basePath, navigate])
 
   // Escape sluit de rondleiding (de voortgangsknop blijft staan).
   useEffect(() => {
@@ -422,6 +452,18 @@ function TourRunner() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [state.status, update])
+
+  // Direct mode: the right arrow goes to the next step (not while typing).
+  useEffect(() => {
+    if (!cfg.direct || !showTip) return
+    const onKey = e => {
+      if (e.key !== 'ArrowRight' || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return
+      advanceRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [cfg.direct, showTip])
 
   function go(m) {
     setPaused(false)
@@ -446,15 +488,23 @@ function TourRunner() {
   }
 
   const stop = () => { update(prev => ({ ...prev, status: 'idle' })); setRingOpen(false); setEarned(null) }
-  const advance = () => mission && complete(mission.id, { advance: true })
+  const advance = () => {
+    if (!mission) return
+    const next = cfg.missions.find(m => m.id !== mission.id && !state.done.includes(m.id))
+    complete(mission.id, { advance: true })
+    if (cfg.direct && next) { setTravelling(true); navigate(`${basePath}/${next.path}`) }
+  }
+  const advanceRef = useRef(advance)
+  advanceRef.current = advance
 
-  const showBrief = !!mission && !paused && !onPage
+  const showBrief = !!mission && !paused && !onPage && !travelling
+  const shownRect = rect || (travelling ? heldRect.current : null)
   // Op smalle schermen staan briefing, toast en tip onderin, precies waar de
   // voortgangsknop staat. Dan wijkt die even.
   const busy = showBrief || !!earned || (showTip && !!(rect || missing))
 
   const layer = (
-    <div className={`tour-root ${busy ? 'tour-root--busy' : ''}`} style={{ '--tour-safe-bottom': `${cookieBar}px` }}>
+    <div className={`tour-root ${busy ? 'tour-root--busy' : ''} ${cfg.direct ? 'tour-root--direct' : ''} ${gliding || travelling ? 'tour-root--gliding' : ''}`} style={{ '--tour-safe-bottom': `${cookieBar}px` }}>
       {state.status === 'welcome' && (
         <WelcomeCard onStart={start} onLater={() => update(prev => ({ ...prev, status: 'idle' }))} />
       )}
@@ -467,8 +517,8 @@ function TourRunner() {
         <BriefCard mission={mission} index={index} onGo={() => go(mission)} onSkip={advance} onClose={stop} />
       )}
 
-      {showTip && rect && <Spotlight rect={rect} />}
-      {showTip && (rect || missing) && <Tip mission={mission} index={index} rect={rect} onNext={advance} onClose={stop} />}
+      {(showTip || travelling) && shownRect && <Spotlight rect={shownRect} />}
+      {(showTip || travelling) && mission && (shownRect || missing) && <Tip mission={mission} index={index} rect={shownRect} onNext={advance} onClose={stop} />}
 
       {earned && (
         <DoneToast
