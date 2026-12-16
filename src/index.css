@@ -12301,7 +12301,8 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
 .member-profile--v2 .mp-head { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .member-profile--v2 .member-profile__avatar-section { margin: 0 auto; }
 .member-profile--v2 .member-profile__avatar { width: 96px; height: 96px; font-size: 40px; }
-.mp-name { margin: 14px 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--text-primary); }
+/* Two classes: the rule that makes sans headings in a view bold must not reach this serif name. */
+.member-profile--v2 .mp-name { margin: 14px 0 8px; font-family: var(--font-display); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--text-primary); }
 .mp-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .mp-actions { display: flex; justify-content: center; gap: 12px; margin-top: 20px; }
 .mp-action {
