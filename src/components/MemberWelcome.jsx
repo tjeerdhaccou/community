@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { useProject } from '../contexts/ProjectContext'
@@ -30,6 +30,14 @@ export default function MemberWelcome() {
     try { return JSON.parse(safeStorage.getItem(stepsKey) || '{}') } catch { return {} }
   })
 
+  // The phone intro finishes without a click on a step: look again when it closes.
+  const [, refresh] = useState(0)
+  useEffect(() => {
+    const on = () => refresh(n => n + 1)
+    window.addEventListener('tour-done', on)
+    return () => window.removeEventListener('tour-done', on)
+  }, [])
+
   if (!project || dismissed) return null
 
   const completeness = getProfileCompleteness(profile)
@@ -39,7 +47,7 @@ export default function MemberWelcome() {
   const steps = [
     {
       key: 'tour',
-      done: !!stepDone.tour || tourDone(project.id, user?.id),
+      done: tourDone(project.id, user?.id),
       icon: 'fa-solid fa-route',
       title: 'Bekijk hoe buuur werkt',
       desc: 'Een korte rondleiding langs de onderdelen.',
@@ -72,7 +80,7 @@ export default function MemberWelcome() {
   if (allDone) return null
 
   function markStepDone(key) {
-    if (key === 'profile') return // wordt automatisch berekend
+    if (key === 'profile' || key === 'tour') return // these follow from the profile and the tour itself
     const next = { ...stepDone, [key]: true }
     setStepDone(next)
     if (stepsKey) safeStorage.setItem(stepsKey, JSON.stringify(next))
@@ -146,15 +154,16 @@ export default function MemberWelcome() {
       </div>
 
       <div className="member-welcome__steps">
-        {steps.map(step => (
+        {/* A finished step is gone; the count above is what is left of it. */}
+        {steps.filter(s => !s.done).map(step => (
           <button
             key={step.key}
             type="button"
-            className={`member-welcome__step ${step.done ? 'member-welcome__step--done' : ''}`}
+            className="member-welcome__step"
             onClick={() => handleStepClick(step)}
           >
             <span className="member-welcome__check">
-              <i className={step.done ? 'fa-solid fa-circle-check' : step.icon} />
+              <i className={step.icon} />
             </span>
             <span className="member-welcome__step-text">
               <span className="member-welcome__step-title">{step.title}</span>
