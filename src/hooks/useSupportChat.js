@@ -21,6 +21,7 @@ function mapConversation(c) {
   return {
     id: c.id,
     status: c.status,
+    channel: c.channel,
     project: c.project,
     project_id: c.project_id,
     org_id: c.org_id,
@@ -55,7 +56,7 @@ export function useSupportChat() {
     const { data, error } = await supabase
       .from('support_conversations')
       .select(
-        `id, status, project_id, org_id, last_message_at, created_at,
+        `id, status, channel, project_id, org_id, last_message_at, created_at,
          project:projects(name),
          support_messages(id, conversation_id, sender_id, sender_role, body, read_at, created_at, attachment_path, attachment_name, attachment_type)`,
       )

@@ -7,6 +7,12 @@ import { useProject } from '../../contexts/ProjectContext'
 import { useToast } from '../Toast'
 import './SupportWidget.css'
 
+// Aan wie gaat een nieuwe vraag? Zie migratie 143 en SUPPORT_CHAT_SPEC.md §11.
+const CHANNELS = [
+  ['org', 'Vraag aan je groep of begeleider'],
+  ['platform', 'Probleem met de app'],
+]
+
 const EMOJI = ['👍', '🙏', '😊', '🎉', '❤️', '👋', '😅', '🤔', '👌', '🙌', '✅', '🚀']
 
 function SupportAttachment({ message }) {
@@ -62,7 +68,8 @@ function SupportWidgetView({ conversation, demo = false }) {
   const [showEmoji, setShowEmoji] = useState(false)
   const [labelVisible, setLabelVisible] = useState(true)
   const { project } = useProject()
-  const { messages, loading, sending, sendMessage, markRead, unreadCount, note } = conversation
+  const { messages, loading, sending, sendMessage, markRead, unreadCount, note, channel, setChannel } = conversation
+  const toPlatform = channel === 'platform'
   const toast = useToast()
   const location = useLocation()
   const bodyRef = useRef(null)
@@ -190,7 +197,9 @@ function SupportWidgetView({ conversation, demo = false }) {
         </div>
         <div className="sc-head__txt">
           <div className="sc-head__title">Hulp nodig?</div>
-          <div className="sc-head__sub">We reageren meestal binnen één werkdag.</div>
+          <div className="sc-head__sub">
+            {toPlatform ? 'Buuur-support helpt je verder.' : 'We reageren meestal binnen één werkdag.'}
+          </div>
         </div>
         <button className="sc-head__close" onClick={closeAndStripUrl} aria-label="Sluiten">
           <i className="fa-solid fa-xmark" aria-hidden="true" />
@@ -208,6 +217,22 @@ function SupportWidgetView({ conversation, demo = false }) {
                 Hoi, waarmee kunnen we je helpen? Stel hieronder je vraag, dan reageren we zo snel mogelijk.
               </div>
             </div>
+            {setChannel && (
+              <div className="compose-switch compose-switch--stacked" role="radiogroup" aria-label="Waar gaat je vraag over">
+                {CHANNELS.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="radio"
+                    aria-checked={channel === key}
+                    className={`compose-switch__btn ${channel === key ? 'compose-switch__btn--on' : ''}`}
+                    onClick={() => setChannel(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </>
         ) : (
           messages.map(m => {
