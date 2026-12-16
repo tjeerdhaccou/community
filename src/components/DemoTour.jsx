@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useProject } from '../contexts/ProjectContext'
@@ -15,21 +15,39 @@ import '../styles/demo-tour.css'
 // Voortgang staat in sessionStorage: een nieuw bezoek begint opnieuw.
 // v2: de stappen zijn veranderd; oude voortgang (vier sleutels) telt niet mee.
 
-const STORAGE_KEY = 'buuur-demo-tour-v2'
-const TOTAL = TOUR_MISSIONS.length
+// The same tour runs in the demo (for visitors) and in a real project (for
+// members, see MemberTour.jsx). What differs comes in as `config`:
+//   storageKey, storage ('session' | 'local'), welcome (null = no welcome card,
+//   the tour waits for the window event 'start-tour'), missions, finish, ui,
+//   ringAlways (keep the progress button when the tour is not running).
+const DEMO_CONFIG = {
+  storageKey: 'buuur-demo-tour-v2',
+  storage: 'session',
+  welcome: TOUR_WELCOME,
+  missions: TOUR_MISSIONS,
+  finish: TOUR_FINISH,
+  ui: TOUR_UI,
+  ringAlways: true,
+}
+const TourConfig = createContext(DEMO_CONFIG)
+const useCfg = () => useContext(TourConfig)
 const FIND_TIMEOUT_MS = 6000
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-function loadState() {
-  try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
-  } catch { /* privémodus of geblokkeerde opslag */ }
-  return { status: 'welcome', done: [] }
+function store(cfg) {
+  return cfg.storage === 'local' ? window.localStorage : window.sessionStorage
 }
 
-function saveState(state) {
-  try { window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)) } catch { /* idem */ }
+function loadState(cfg) {
+  try {
+    const raw = store(cfg).getItem(cfg.storageKey)
+    if (raw) return JSON.parse(raw)
+  } catch { /* privémodus of geblokkeerde opslag */ }
+  return { status: cfg.welcome ? 'welcome' : 'idle', done: [] }
+}
+
+function saveState(cfg, state) {
+  try { store(cfg).setItem(cfg.storageKey, JSON.stringify(state)) } catch { /* idem */ }
 }
 
 // Zoekt het doelelement en volgt zijn positie (scrollen, resizen, layout-shift).
@@ -46,7 +64,13 @@ function useTarget(selector, active) {
     const look = () => {
       // Het eerste zichtbare element: sommige onderdelen (zoals de statistieken
       // op het dashboard) zijn op mobiel verborgen.
-      const found = [...document.querySelectorAll(selector)].find(n => n.offsetWidth > 0 && n.offsetHeight > 0)
+      // "a || b": the first selector that has a visible element wins, so a step
+      // can fall back to the page header when a list is still empty.
+      let found = null
+      for (const sel of selector.split('||')) {
+        found = [...document.querySelectorAll(sel.trim())].find(n => n.offsetWidth > 0 && n.offsetHeight > 0)
+        if (found) break
+      }
       if (found) {
         setEl(found)
         found.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
@@ -93,55 +117,65 @@ function useCookieBarHeight() {
 }
 
 function Progress({ value }) {
+  const cfg = useCfg()
   return (
     <span className="tour-progress" aria-hidden="true">
-      <span className="tour-progress__bar" style={{ width: `${(value / TOTAL) * 100}%` }} />
+      <span className="tour-progress__bar" style={{ width: `${(value / cfg.missions.length) * 100}%` }} />
     </span>
   )
 }
 
 function WelcomeCard({ onStart, onLater }) {
+  const cfg = useCfg()
   return (
     <div className="tour-overlay" role="dialog" aria-modal="true" aria-labelledby="tour-welcome-title">
       <div className="tour-card tour-card--welcome">
-        <span className="tour-card__kicker">{TOUR_WELCOME.kicker}</span>
-        <h2 id="tour-welcome-title">{TOUR_WELCOME.title}</h2>
-        <p>{TOUR_WELCOME.body}</p>
+        <span className="tour-card__kicker">{cfg.welcome.kicker}</span>
+        <h2 id="tour-welcome-title">{cfg.welcome.title}</h2>
+        <p>{cfg.welcome.body}</p>
         <ol className="tour-steps">
-          {TOUR_MISSIONS.map(m => (
+          {cfg.missions.map(m => (
             <li key={m.id}><i className={m.icon} aria-hidden="true" /> {m.title}</li>
           ))}
         </ol>
         <div className="tour-card__actions">
           <button type="button" className="btn-primary" onClick={onStart} autoFocus>
-            {TOUR_WELCOME.primary} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            {cfg.welcome.primary} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
           </button>
-          <button type="button" className="btn-secondary" onClick={onLater}>{TOUR_WELCOME.secondary}</button>
+          <button type="button" className="btn-secondary" onClick={onLater}>{cfg.welcome.secondary}</button>
         </div>
-        <span className="tour-card__note"><i className="fa-regular fa-clock" aria-hidden="true" /> {TOUR_WELCOME.duration}</span>
+        <span className="tour-card__note"><i className="fa-regular fa-clock" aria-hidden="true" /> {cfg.welcome.duration}</span>
       </div>
     </div>
   )
 }
 
 function FinishCard({ onClose }) {
+  const cfg = useCfg()
   const base = getDemoInfoUrl()
   return (
     <div className="tour-overlay" role="dialog" aria-modal="true" aria-labelledby="tour-finish-title">
       <div className="tour-card tour-card--finish">
         <span className="tour-card__icon" aria-hidden="true"><i className="fa-solid fa-check" /></span>
-        <span className="tour-card__kicker">{TOUR_FINISH.kicker}</span>
-        <h2 id="tour-finish-title">{TOUR_FINISH.title}</h2>
-        <p>{TOUR_FINISH.body}</p>
-        <div className="tour-card__actions">
-          <a className="btn-primary" href={`${base}${TOUR_FINISH.primaryPath}`} target="_blank" rel="noopener noreferrer">
-            {TOUR_FINISH.primary} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
-          </a>
-          <a className="btn-secondary" href={`${base}${TOUR_FINISH.secondaryPath}`} target="_blank" rel="noopener noreferrer">
-            {TOUR_FINISH.secondary}
-          </a>
-        </div>
-        <button type="button" className="tour-link" onClick={onClose} autoFocus>{TOUR_FINISH.tertiary}</button>
+        <span className="tour-card__kicker">{cfg.finish.kicker}</span>
+        <h2 id="tour-finish-title">{cfg.finish.title}</h2>
+        <p>{cfg.finish.body}</p>
+        {cfg.finish.primaryPath && (
+          <div className="tour-card__actions">
+            <a className="btn-primary" href={`${base}${cfg.finish.primaryPath}`} target="_blank" rel="noopener noreferrer">
+              {cfg.finish.primary} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+            </a>
+            <a className="btn-secondary" href={`${base}${cfg.finish.secondaryPath}`} target="_blank" rel="noopener noreferrer">
+              {cfg.finish.secondary}
+            </a>
+          </div>
+        )}
+        {!cfg.finish.primaryPath && (
+          <div className="tour-card__actions">
+            <button type="button" className="btn-primary" onClick={onClose} autoFocus>{cfg.finish.tertiary}</button>
+          </div>
+        )}
+        {cfg.finish.primaryPath && <button type="button" className="tour-link" onClick={onClose} autoFocus>{cfg.finish.tertiary}</button>}
       </div>
     </div>
   )
@@ -149,12 +183,13 @@ function FinishCard({ onClose }) {
 
 // Briefing onderaan het scherm: wat de stap laat zien en een knop erheen.
 function BriefCard({ mission, index, onGo, onSkip, onClose }) {
+  const cfg = useCfg()
   return (
     <div className="tour-brief" role="dialog" aria-labelledby="tour-brief-title">
-      <button type="button" className="tour-x" onClick={onClose} aria-label={TOUR_UI.close}><i className="fa-solid fa-xmark" /></button>
+      <button type="button" className="tour-x" onClick={onClose} aria-label={cfg.ui.close}><i className="fa-solid fa-xmark" /></button>
       <span className="tour-bub"><i className={mission.icon} aria-hidden="true" /></span>
       <div className="tour-brief__body">
-        <span className="tour-card__kicker">Stap {index + 1} van {TOTAL}</span>
+        <span className="tour-card__kicker">Stap {index + 1} van {cfg.missions.length}</span>
         <Progress value={index} />
         <h3 id="tour-brief-title">{mission.title}</h3>
         <p>{mission.brief}</p>
@@ -163,7 +198,7 @@ function BriefCard({ mission, index, onGo, onSkip, onClose }) {
           <button type="button" className="btn-primary btn-sm" onClick={onGo} autoFocus>
             {mission.go} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
           </button>
-          <button type="button" className="tour-link" onClick={onSkip}>{TOUR_UI.skip}</button>
+          <button type="button" className="tour-link" onClick={onSkip}>{cfg.ui.skip}</button>
         </div>
       </div>
     </div>
@@ -184,6 +219,7 @@ function Spotlight({ rect }) {
 }
 
 function Tip({ mission, index, rect, onNext, onClose }) {
+  const cfg = useCfg()
   const ref = useRef(null)
   const [pos, setPos] = useState(null)
 
@@ -214,14 +250,14 @@ function Tip({ mission, index, rect, onNext, onClose }) {
       role="dialog"
       aria-labelledby="tour-tip-title"
     >
-      <button type="button" className="tour-x" onClick={onClose} aria-label={TOUR_UI.close}><i className="fa-solid fa-xmark" /></button>
-      <span className="tour-card__kicker">Stap {index + 1} van {TOTAL}</span>
+      <button type="button" className="tour-x" onClick={onClose} aria-label={cfg.ui.close}><i className="fa-solid fa-xmark" /></button>
+      <span className="tour-card__kicker">Stap {index + 1} van {cfg.missions.length}</span>
       <h3 id="tour-tip-title">{mission.title}</h3>
-      <p>{rect ? mission.tip : TOUR_UI.fallback}</p>
+      <p>{rect ? mission.tip : cfg.ui.fallback}</p>
       {mission.pro && <p className="tour-pro"><i className="fa-solid fa-briefcase" aria-hidden="true" /> {mission.pro}</p>}
       <div className="tour-tip__actions">
         <button type="button" className="btn-primary btn-sm" onClick={onNext}>
-          {index + 1 === TOTAL ? TOUR_UI.finish : TOUR_UI.next} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+          {index + 1 === cfg.missions.length ? cfg.ui.finish : cfg.ui.next} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -230,6 +266,7 @@ function Tip({ mission, index, rect, onNext, onClose }) {
 
 // Bevestiging na een afgeronde stap, met een knop naar de volgende.
 function DoneToast({ count, next, onNext, onFinish, onDismiss }) {
+  const cfg = useCfg()
   useEffect(() => {
     const t = setTimeout(onDismiss, 9000)
     return () => clearTimeout(t)
@@ -238,11 +275,11 @@ function DoneToast({ count, next, onNext, onFinish, onDismiss }) {
     <div className="tour-toast" role="status">
       <span className="tour-toast__check" aria-hidden="true"><i className="fa-solid fa-check" /></span>
       <div className="tour-toast__body">
-        <b>{next ? `Stap ${count} van ${TOTAL} afgerond` : TOUR_UI.lastDone}</b>
-        {next && <span>{TOUR_UI.next}: {next.title}</span>}
+        <b>{next ? `Stap ${count} van ${cfg.missions.length} afgerond` : cfg.ui.lastDone}</b>
+        {next && <span>{cfg.ui.next}: {next.title}</span>}
       </div>
       <button type="button" className="btn-primary btn-sm" onClick={next ? onNext : onFinish}>
-        {next ? TOUR_UI.next : TOUR_UI.finish} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+        {next ? cfg.ui.next : cfg.ui.finish} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
       </button>
     </div>
   )
@@ -250,18 +287,19 @@ function DoneToast({ count, next, onNext, onFinish, onDismiss }) {
 
 // Voortgangsknop rechtsonder, met de lijst van stappen.
 function ProgressMenu({ state, open, onToggle, onResume, onRestart, onStop, onPick }) {
+  const cfg = useCfg()
   const count = state.done.length
   return (
     <div className="tour-ring">
       {open && (
-        <div className="tour-ring__panel" role="dialog" aria-label={TOUR_UI.label}>
+        <div className="tour-ring__panel" role="dialog" aria-label={cfg.ui.label}>
           <div className="tour-ring__head">
-            <b>{TOUR_WELCOME.title}</b>
-            <span>{count} van {TOTAL} stappen</span>
+            <b>{cfg.welcome?.title || cfg.ui.label}</b>
+            <span>{count} van {cfg.missions.length} stappen</span>
             <Progress value={count} />
           </div>
           <ol className="tour-ring__list">
-            {TOUR_MISSIONS.map((m, i) => {
+            {cfg.missions.map((m, i) => {
               const done = state.done.includes(m.id)
               return (
                 <li key={m.id}>
@@ -282,27 +320,36 @@ function ProgressMenu({ state, open, onToggle, onResume, onRestart, onStop, onPi
           </ol>
           <div className="tour-ring__foot">
             {state.status === 'done'
-              ? <button type="button" className="tour-link" onClick={onRestart}>{TOUR_UI.restart}</button>
+              ? <button type="button" className="tour-link" onClick={onRestart}>{cfg.ui.restart}</button>
               : state.status === 'active'
-                ? <button type="button" className="tour-link" onClick={onStop}>{TOUR_UI.stop}</button>
-                : <button type="button" className="btn-primary btn-sm" onClick={onResume}>{TOUR_UI.resume}</button>}
+                ? <button type="button" className="tour-link" onClick={onStop}>{cfg.ui.stop}</button>
+                : <button type="button" className="btn-primary btn-sm" onClick={onResume}>{cfg.ui.resume}</button>}
           </div>
         </div>
       )}
       <button type="button" className="tour-ring__btn" onClick={onToggle} aria-expanded={open}>
         <i className="fa-solid fa-list-check" aria-hidden="true" />
-        <span className="tour-ring__label">{TOUR_UI.label}</span>
-        <b className="tour-ring__count">{count}/{TOTAL}</b>
+        <span className="tour-ring__label">{cfg.ui.label}</span>
+        <b className="tour-ring__count">{count}/{cfg.missions.length}</b>
       </button>
     </div>
   )
 }
 
-export default function DemoTour() {
+export default function DemoTour({ config = DEMO_CONFIG }) {
+  return (
+    <TourConfig.Provider value={config}>
+      <TourRunner />
+    </TourConfig.Provider>
+  )
+}
+
+function TourRunner() {
+  const cfg = useCfg()
   const { basePath } = useProject()
   const location = useLocation()
   const navigate = useNavigate()
-  const [state, setState] = useState(loadState)
+  const [state, setState] = useState(() => loadState(cfg))
   const [ringOpen, setRingOpen] = useState(false)
   const [earned, setEarned] = useState(null) // { count, next } na een afgeronde stap
   const [paused, setPaused] = useState(false) // na een stap: wacht tot de bezoeker verder wil
@@ -312,16 +359,16 @@ export default function DemoTour() {
   const update = useCallback(next => {
     setState(prev => {
       const value = typeof next === 'function' ? next(prev) : next
-      saveState(value)
+      saveState(cfg, value)
       return value
     })
-  }, [])
+  }, [cfg])
 
-  const remaining = TOUR_MISSIONS.filter(m => !state.done.includes(m.id))
+  const remaining = cfg.missions.filter(m => !state.done.includes(m.id))
   const mission = state.status === 'active'
-    ? (TOUR_MISSIONS.find(m => m.id === forced && !state.done.includes(m.id)) || remaining[0])
+    ? (cfg.missions.find(m => m.id === forced && !state.done.includes(m.id)) || remaining[0])
     : null
-  const index = mission ? TOUR_MISSIONS.indexOf(mission) : -1
+  const index = mission ? cfg.missions.indexOf(mission) : -1
 
   const relPath = location.pathname.slice(basePath.length).replace(/^\/+|\/+$/g, '')
   const onPage = !!mission && relPath === mission.path
@@ -340,7 +387,7 @@ export default function DemoTour() {
     const prev = stateRef.current
     if (prev.done.includes(id)) return
     const done = [...prev.done, id]
-    const next = TOUR_MISSIONS.find(m => !done.includes(m.id)) || null
+    const next = cfg.missions.find(m => !done.includes(m.id)) || null
     update({ ...prev, done, status: next ? prev.status : 'done' })
     setForced(null)
     if (advance) {
@@ -360,6 +407,13 @@ export default function DemoTour() {
     el.addEventListener('click', onClick, { capture: true })
     return () => el.removeEventListener('click', onClick, { capture: true })
   }, [el, mission, complete])
+
+  // A member starts the tour from the welcome block or the menu.
+  useEffect(() => {
+    const onStart = () => { update({ status: 'active', done: [], finishSeen: false }); setPaused(false); setEarned(null); setForced(null) }
+    window.addEventListener('start-tour', onStart)
+    return () => window.removeEventListener('start-tour', onStart)
+  }, [update])
 
   // Escape sluit de rondleiding (de voortgangsknop blijft staan).
   useEffect(() => {
@@ -387,7 +441,7 @@ export default function DemoTour() {
     setEarned(null)
     setPaused(false)
     update(prev => ({ ...prev, status: prev.done.includes(id) ? prev.status : 'active' }))
-    const m = TOUR_MISSIONS.find(x => x.id === id)
+    const m = cfg.missions.find(x => x.id === id)
     if (m) navigate(`${basePath}/${m.path}`)
   }
 
@@ -426,7 +480,7 @@ export default function DemoTour() {
         />
       )}
 
-      {state.status !== 'welcome' && (
+      {state.status !== 'welcome' && (cfg.ringAlways || state.status === 'active') && (
         <ProgressMenu
           state={state}
           open={ringOpen}

@@ -12,6 +12,7 @@ import { useProject } from '../contexts/ProjectContext'
 import { UnsavedProvider } from '../lib/unsaved'
 
 // Alleen demobezoekers krijgen de rondleiding; de rest laadt de code niet.
+import MemberTour from './MemberTour'
 const DemoTour = lazy(() => import('./DemoTour'))
 
 function ThemeToggle() {
@@ -55,7 +56,7 @@ export default function Layout() {
           dat de hulpknop er is, zonder dat er iets naar de database gaat.
           In echte projecten alleen als de module Support aan staat. */}
       {readOnly ? <DemoSupportWidget /> : featureEnabled('support') && <SupportWidget />}
-      {readOnly && <Suspense fallback={null}><DemoTour /></Suspense>}
+      {readOnly ? <Suspense fallback={null}><DemoTour /></Suspense> : <MemberTour />}
       <ModalScrollLock />
     </div>
     </UnsavedProvider>

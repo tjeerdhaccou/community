@@ -4,6 +4,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useProject } from '../contexts/ProjectContext'
 import { safeStorage } from '../lib/safeStorage'
 import { getProfileCompleteness } from '../lib/profileCompleteness'
+import { startTour, tourDone } from './MemberTour'
 
 // Lichte welkomst-checklist voor nieuwe leden op het dashboard.
 // - Stap 1 (profiel afmaken) wordt automatisch afgevinkt zodra het profiel
@@ -11,9 +12,10 @@ import { getProfileCompleteness } from '../lib/profileCompleteness'
 // - De andere stappen worden afgevinkt zodra de gebruiker ze aanklikt.
 // - De X klapt de checklist in — je kunt 'm daarna weer uitklappen.
 // - Pas als álle stappen klaar zijn kan de checklist definitief weg.
-// Admins/moderators krijgen hun eigen "Aan de slag"-flow en zien dit niet.
+// Everyone gets it, admins and moderators too: a tour of the app, a profile
+// with a photo and a hello on the board. None of it is required.
 export default function MemberWelcome() {
-  const { profile } = useAuth()
+  const { profile, user } = useAuth()
   const { project, role, basePath, featureEnabled } = useProject()
   const navigate = useNavigate()
 
@@ -29,46 +31,36 @@ export default function MemberWelcome() {
   })
 
   if (!project || dismissed) return null
-  if (role === 'admin' || role === 'moderator') return null
 
   const completeness = getProfileCompleteness(profile)
   const profileDone = completeness.pct === 100
 
+  const hasPhoto = !!profile?.avatar_url
   const steps = [
+    {
+      key: 'tour',
+      done: !!stepDone.tour || tourDone(project.id, user?.id),
+      icon: 'fa-solid fa-route',
+      title: 'Bekijk hoe buuur werkt',
+      desc: 'Een korte rondleiding langs de onderdelen.',
+      action: startTour,
+    },
     {
       key: 'profile',
       done: profileDone,
       icon: 'fa-solid fa-user-pen',
-      title: profileDone ? 'Je profiel is compleet' : `Maak je profiel af (${completeness.pct}%)`,
-      desc: profileDone
-        ? 'De andere leden weten nu wie je bent.'
-        : 'Vul je gegevens aan zodat de groep je leert kennen.',
+      title: profileDone ? 'Je profiel is compleet' : hasPhoto ? `Maak je profiel af (${completeness.pct}%)` : 'Maak je profiel af met een foto',
+      desc: 'Zo weten de anderen wie je bent.',
       path: `${basePath}/profile`,
     },
-    {
+    ...(featureEnabled('board') && role !== 'professional' ? [{
       key: 'prikbord',
       done: !!stepDone.prikbord,
       icon: 'fa-solid fa-thumbtack',
       title: 'Stel je voor op het prikbord',
       desc: 'Een kort berichtje breekt het ijs.',
       path: `${basePath}/community`,
-    },
-    ...(featureEnabled('roadmap') ? [{
-      key: 'roadmap',
-      done: !!stepDone.roadmap,
-      icon: 'fa-solid fa-road',
-      title: 'Bekijk de roadmap',
-      desc: 'Zie waar het project staat en wat er komt.',
-      path: `${basePath}/roadmap`,
     }] : []),
-    {
-      key: 'notificaties',
-      done: !!stepDone.notificaties,
-      icon: 'fa-solid fa-bell',
-      title: 'Stel je meldingen in',
-      desc: 'Bepaal waarover je een e-mail wilt ontvangen.',
-      path: `${basePath}/instellingen#notif-section`,
-    },
   ]
 
   const doneCount = steps.filter(s => s.done).length
@@ -88,7 +80,8 @@ export default function MemberWelcome() {
 
   function handleStepClick(step) {
     markStepDone(step.key)
-    navigate(step.path)
+    if (step.action) step.action()
+    else navigate(step.path)
   }
 
   function handleToggle() {
@@ -105,23 +98,29 @@ export default function MemberWelcome() {
     }
   }
 
+  function dismiss() {
+    if (dismissKey) safeStorage.setItem(dismissKey, '1')
+    setDismissed(true)
+  }
+
+  // Collapsed: one line, and a cross to put it away for good. Nothing here is required.
   if (collapsed) {
     return (
-      <button
-        type="button"
-        className="member-welcome member-welcome--collapsed"
-        onClick={handleToggle}
-        aria-label="Welkomststappen uitklappen"
-      >
-        <span className="member-welcome__check">
-          <i className="fa-solid fa-rocket" />
-        </span>
-        <span className="member-welcome__collapsed-text">
-          <span className="member-welcome__title">Welkom bij {project.name}</span>
-          <span className="member-welcome__sub">{doneCount} van {steps.length} stappen gedaan</span>
-        </span>
-        <i className="fa-solid fa-chevron-down member-welcome__step-arrow" />
-      </button>
+      <div className="member-welcome member-welcome--collapsed">
+        <button type="button" className="member-welcome__collapsed-open" onClick={handleToggle} aria-label="Welkomststappen uitklappen">
+          <span className="member-welcome__check">
+            <i className="fa-solid fa-rocket" />
+          </span>
+          <span className="member-welcome__collapsed-text">
+            <span className="member-welcome__title">Welkom bij {project.name}</span>
+            <span className="member-welcome__sub">{doneCount} van {steps.length} gedaan</span>
+          </span>
+          <i className="fa-solid fa-chevron-down member-welcome__step-arrow" />
+        </button>
+        <button type="button" className="member-welcome__dismiss" onClick={dismiss} aria-label="Niet meer tonen" title="Niet meer tonen">
+          <i className="fa-solid fa-xmark" />
+        </button>
+      </div>
     )
   }
 
@@ -133,7 +132,7 @@ export default function MemberWelcome() {
           <p className="member-welcome__sub">
             {allDone
               ? 'Alle stappen gedaan. Je kunt dit sluiten.'
-              : `Een paar stappen om goed van start te gaan · ${doneCount}/${steps.length}`}
+              : `${doneCount} van ${steps.length} gedaan`}
           </p>
         </div>
         <button

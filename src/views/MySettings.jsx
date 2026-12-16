@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { startTour } from '../components/MemberTour'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { logAudit } from '../lib/audit'
@@ -243,6 +244,13 @@ export default function MySettings() {
       </div>
 
       <WeergaveSection />
+
+      <div className="profile-section">
+        <h3 className="profile-section__title"><i className="fa-solid fa-route" /> Rondleiding</h3>
+        <button type="button" className="btn-secondary" onClick={startTour}>
+          Rondleiding starten
+        </button>
+      </div>
 
       {/* Installeren als app en meldingen op dit apparaat */}
       <AppSettings />
