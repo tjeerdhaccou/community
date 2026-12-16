@@ -42,6 +42,14 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Een kleur die uit de gegevens komt (kleurkeuze, projectkleur) | Geef de kleur door als eigen eigenschap (`--swatch`) en laat de klasse hem gebruiken; zie `swatchStyle()` in `PageBuilder/constants.js`. Voor een label: `tagStyle()`. | `PageBuilder/index.jsx` |
 | Kaart of rij in een lijst | Een bestaande kaartklasse; een nieuwe voeg je toe aan de gedeelde regels voor rijen en tegels in `src/styles/fris.css`. Geen vaste hoogte, geen gekleurde zijrand. | `fris.css` |
 
+## Lijsten en hover
+
+- Eén scheiding per item: de stippellijn. Binnen een item staat geen tweede lijn; de balk met reacties onder een bericht hoort bij het bericht en heeft geen lijn erboven.
+- Alleen compacte rijen hebben een hover-achtergrond: events, leden, documenten, de rijen op het dashboard. Een bericht of update is een groot blok met eigen knoppen en krijgt geen hover-achtergrond; de cursor laat zien dat je het kunt openen.
+- De hover blijft tussen de lijnen. Een rij steekt `--row-inset` (12 px) buiten de tekstlijn, zodat de tekst niet tegen de rand van het grijs plakt. Met een muis (`@media (hover: hover)`) loopt de stippellijn even ver door, ook de lijn boven een lijst en de lijnen van de weekstrook. Op een aanraakscherm blijft de lijn op de paginarand.
+- Hetzelfde ding ziet er overal hetzelfde uit: een event is op het prikbord, op Events en op het dashboard dezelfde rij met het datumblokje. Geen eigen vlak of kleur per pagina om iets te laten opvallen.
+- Een nieuwe rij voeg je toe aan de lijsten onder "One left edge" en de hover-lijst in `src/styles/fris.css`, niet met eigen zijmarges of een eigen lijn.
+
 ## Tekst
 
 - Nederlands, "je", zinnen beginnen met een hoofdletter en verder kleine letters.
