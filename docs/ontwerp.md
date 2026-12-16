@@ -32,6 +32,7 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Een onderdeel dat een groot scherm nodig heeft (paginabouwer, aanmeldformulier bewerken) | Op de telefoon blijft het menu-item staan en toont de pagina `DesktopOnly`: één regel en de knop Link delen. Bepaal de schermmaat met `useIsNarrow()`. | `PageBuilder/index.jsx`, `Ledenwerving.jsx` |
 | Lege staat | `.empty-inline` met een icoon en één korte regel: "Nog geen documenten". Geen uitleg wat je moet doen, geen punt. | `Besluiten.jsx` |
 | Laden | "Laden..." (drie punten) in `.loading-inline`, of `Skeleton` | `Besluiten.jsx` |
+| Verwijderen op een geopende kaart | De prullenbak staat er voor iedereen, zodat de kaart overal hetzelfde is. Mag je het niet zelf (niet de eigenaar en geen beheerder), dan opent `AskOwner`: wie je het kunt vragen, met foto en naam. | `EventDetail.jsx`, `PostDetail.jsx` |
 | Bevestigen | `ConfirmModal`, of `useConfirm()` waar dat handiger is. Nooit `window.confirm`. Elke actie die meteen iets weghaalt of afsluit vraagt eerst om bevestiging. In een formulier dat je met een knop opslaat hoeft dat niet voor een veld dat je leegmaakt (logo, omslagfoto): opslaan is daar de bevestiging. | `Members.jsx` |
 | Melding na een actie | `useToast()`: `toast.success`, `toast.error`. Nooit `alert()`. | `BesluitDetail.jsx` |
 | Formulierveld | `.form-group` met `label` en het veld. Elk veld heeft een label; een los `<input>` zonder `.form-group` krijgt niet de opmaak van de rest. | `ProposalModal.jsx`, `DossierRequests` in `MemberProfile.jsx` |

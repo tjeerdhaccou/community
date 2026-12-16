@@ -1766,6 +1766,13 @@ select.input {
   margin-bottom: 20px;
   line-height: 1.5;
 }
+/* Who to ask when something is not yours to delete. */
+.ask-owner__list { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.ask-owner__person { display: flex; align-items: center; gap: 10px; }
+.ask-owner__avatar { width: 36px; height: 36px; }
+.ask-owner__name { flex: 1; min-width: 0; font-size: var(--type-text); font-weight: var(--weight-semibold); color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ask-owner__label { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+
 .confirm-actions {
   display: flex;
   justify-content: center;

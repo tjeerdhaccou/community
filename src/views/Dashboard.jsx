@@ -472,7 +472,8 @@ export default function Dashboard() {
 
       {openEvent && (
         <EventDetail event={openEvent} onClose={() => setOpenEventId(null)} onRsvp={readOnly ? () => promptDemoSignup() : eventsApi.rsvp}
-          onEdit={readOnly ? undefined : (ev) => { setOpenEventId(null); setEditingEvent(ev) }} />
+          onEdit={readOnly ? undefined : (ev) => { setOpenEventId(null); setEditingEvent(ev) }}
+          onDelete={async (ev) => { await eventsApi.deleteEvent(ev.id); setOpenEventId(null) }} />
       )}
       {editingEvent && (
         <EventModal
