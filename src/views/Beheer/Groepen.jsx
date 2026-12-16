@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import PageSearch from '../../components/PageSearch'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import HeaderAction from '../../components/HeaderAction'
 import { useProject } from '../../contexts/ProjectContext'
 import { canDo } from '../../lib/permissions'
@@ -8,7 +8,6 @@ import { useWorkgroups } from '../../hooks/useWorkgroups'
 import { useMembers } from '../../hooks/useMembers'
 import { useToast } from '../../components/Toast'
 import ConfirmModal from '../../components/ConfirmModal'
-import { useConfirm } from '../../components/ConfirmDialog'
 
 // Korte icoonnamen (consistent met bestaande workgroup-data in de DB).
 const ICON_OPTIONS = [
@@ -16,7 +15,7 @@ const ICON_OPTIONS = [
   'bullhorn', 'palette', 'leaf', 'handshake', 'users',
 ]
 
-const TYPE_LABELS = { commissie: 'Commissie', doelgroep: 'Doelgroep' }
+export const TYPE_LABELS = { commissie: 'Commissie', doelgroep: 'Doelgroep' }
 
 // Legacy korte namen die afwijken van Font Awesome 6.
 const ICON_ALIAS = { megaphone: 'bullhorn' }
@@ -35,28 +34,28 @@ function wgIcon(icon) {
  * Zichtbaar voor moderator+ (manage_workgroups).
  */
 export default function Groepen({ embedded = false, actionsEl = null }) {
-  const { role, featureEnabled } = useProject()
+  const { role, featureEnabled, basePath } = useProject()
+  const navigate = useNavigate()
   const {
     allWorkgroups, workgroupIdsByProfile, loading,
-    createWorkgroup, updateWorkgroup, deleteWorkgroup, addMember, removeMember,
+    createWorkgroup, updateWorkgroup, deleteWorkgroup,
   } = useWorkgroups()
   const { members } = useMembers()
   const toast = useToast()
-  const confirm = useConfirm()
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
-  const [openId, setOpenId] = useState(null)
+  const openGroup = (gid) => navigate(`${basePath}/groepen/${gid}`)
   const [confirmDel, setConfirmDel] = useState(null)
-  // Deep link: ?groep=<id> (search) opens that group.
+  // Old deep link ?groep=<id>: on to the page of that group.
   const [searchParams, setSearchParams] = useSearchParams()
   useEffect(() => {
     const id = searchParams.get('groep')
     if (!id || loading) return
-    if (allWorkgroups.some(w => w.id === id)) setOpenId(id)
+    if (allWorkgroups.some(w => w.id === id)) return navigate(`${basePath}/groepen/${id}`, { replace: true })
     searchParams.delete('groep')
     setSearchParams(searchParams, { replace: true })
-  }, [searchParams, loading, allWorkgroups, setSearchParams])
+  }, [searchParams, loading, allWorkgroups, setSearchParams]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const canManage = canDo(role, 'manage_workgroups')
   // Wat een commissie extra kan, hangt af van de module Besluiten.
@@ -97,8 +96,6 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
     setConfirmDel(null)
   }
 
-  const openGroup = openId ? allWorkgroups.find(w => w.id === openId) || null : null
-
   function renderSection(title, list, hint) {
     if (list.length === 0) return null
     return (
@@ -113,7 +110,7 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
               key={wg.id}
               wg={wg}
               memberCount={(membersByWg[wg.id] || []).length}
-              onOpen={() => setOpenId(wg.id)}
+              onOpen={() => openGroup(wg.id)}
               onEdit={() => { setEditing(wg); setModalOpen(true) }}
               onDelete={() => setConfirmDel(wg)}
               canDelete={canDo(role, 'remove_members')}
@@ -172,25 +169,6 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
         />
       )}
 
-      {openGroup && (
-        <GroupDetail
-          wg={openGroup}
-          members={membersByWg[openGroup.id] || []}
-          allMembers={members}
-          canDelete={canDo(role, 'remove_members')}
-          onClose={() => setOpenId(null)}
-          onEdit={() => { setOpenId(null); setEditing(openGroup); setModalOpen(true) }}
-          onDelete={() => { setOpenId(null); setConfirmDel(openGroup) }}
-          onAddMember={async (pid) => {
-            try { await addMember(openGroup.id, pid) } catch (e) { toast.error(e.message) }
-          }}
-          onRemoveMember={async (pid) => {
-            if (!(await confirm('Dit lid uit de groep halen?', { danger: true, confirmLabel: 'Uit groep halen' }))) return
-            try { await removeMember(openGroup.id, pid) } catch (e) { toast.error(e.message) }
-          }}
-        />
-      )}
-
       {confirmDel && (
         <ConfirmModal
           message={`Groep "${confirmDel.name}" verwijderen? De documenten die met deze groep gedeeld zijn blijven bestaan, maar de leden van de groep zien ze daarna niet meer.`}
@@ -204,7 +182,7 @@ export default function Groepen({ embedded = false, actionsEl = null }) {
   )
 }
 
-// ===== Group card: opens the group; edit and delete are also in its menu =====
+// ===== Group card: opens the page of the group; edit and delete are also in its menu =====
 function WorkgroupCard({ wg, memberCount, onOpen, onEdit, onDelete, canDelete }) {
   const [showMenu, setShowMenu] = useState(false)
   const menuRef = useRef(null)
@@ -258,74 +236,8 @@ function WorkgroupCard({ wg, memberCount, onOpen, onEdit, onDelete, canDelete })
   )
 }
 
-// ===== Opened group: who is in it, add and remove members =====
-function GroupDetail({ wg, members, allMembers, canDelete, onClose, onEdit, onDelete, onAddMember, onRemoveMember }) {
-  const memberIds = new Set(members.map(m => m.profile?.id))
-  const addable = allMembers.filter(m => m.profile?.id && !memberIds.has(m.profile.id))
-
-  return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="post-detail-card" role="dialog" aria-label={wg.name} onClick={e => e.stopPropagation()}>
-        <div className="modal-detail-actions">
-          <button onClick={onEdit} title="Bewerken" aria-label="Bewerken"><i className="fa-solid fa-pen" /></button>
-          {canDelete && (
-            <button className="modal-detail-actions__danger" onClick={onDelete} title="Verwijderen" aria-label="Verwijderen"><i className="fa-solid fa-trash" /></button>
-          )}
-          <button onClick={onClose} aria-label="Sluiten"><i className="fa-solid fa-xmark" /></button>
-        </div>
-        <div className="post-detail-content group-detail">
-          <h2 className="group-detail__title">{wg.name}</h2>
-          <span className="feed-card__tag" style={{ background: 'var(--bg-hover)', color: 'var(--text-secondary)' }}>
-            {TYPE_LABELS[wg.type] || wg.type}
-          </span>
-          {wg.description && <p className="group-detail__desc">{wg.description}</p>}
-
-          <h3 className="group-detail__label">Leden ({members.length})</h3>
-          {members.length === 0 ? (
-            <p className="group-card__empty">Nog geen leden</p>
-          ) : (
-            <div className="group-card__members">
-              {members.map(m => (
-                <div key={m.profile?.id} className="group-card__member">
-                  {m.profile?.avatar_url ? (
-                    <img src={m.profile.avatar_url} alt="" className="group-card__avatar" />
-                  ) : (
-                    <div className="group-card__avatar group-card__avatar--placeholder">
-                      {(m.profile?.full_name || '?')[0]}
-                    </div>
-                  )}
-                  <span className="group-card__member-name">{m.profile?.full_name || 'Onbekend'}</span>
-                  <button className="item-remove" onClick={() => onRemoveMember(m.profile.id)} title="Uit groep halen" aria-label="Uit groep halen">
-                    <i className="fa-solid fa-xmark" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {addable.length > 0 && (
-            <div className="form-group">
-              <label htmlFor={`wg-add-${wg.id}`}>Lid toevoegen</label>
-              <select
-                id={`wg-add-${wg.id}`}
-                value=""
-                onChange={e => { if (e.target.value) onAddMember(e.target.value) }}
-              >
-                <option value="">Kies een lid</option>
-                {addable.map(m => (
-                  <option key={m.profile.id} value={m.profile.id}>{m.profile.full_name || m.profile.email}</option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // ===== Aanmaak/bewerk-modal =====
-function WorkgroupModal({ workgroup, decisionsOn, onClose, onSave }) {
+export function WorkgroupModal({ workgroup, decisionsOn, onClose, onSave }) {
   const isEdit = !!workgroup
   const [name, setName] = useState(workgroup?.name || '')
   const [description, setDescription] = useState(workgroup?.description || '')

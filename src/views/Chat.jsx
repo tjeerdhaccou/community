@@ -135,7 +135,7 @@ function normalizeSupport(c, teamName, logoUrl) {
 
 export default function Chat() {
   const { user } = useAuth()
-  const { project, role, featureEnabled, readOnly } = useProject()
+  const { project, role, featureEnabled, readOnly, basePath } = useProject()
   const toast = useToast()
   const me = user?.id
 
@@ -831,6 +831,11 @@ export default function Chat() {
           )}
           {isGroup && (
             <div className="chat-head__actions">
+              {selected.workgroupId && (
+                <button type="button" className="chat-icon" onClick={() => navigate(`${basePath}/groepen/${selected.workgroupId}`)} aria-label="Naar de pagina van de groep" title="Groepspagina">
+                  <i className="fa-solid fa-people-group" aria-hidden="true" />
+                </button>
+              )}
               <button type="button" className="chat-icon" onClick={() => setModal('info')} aria-label="Groepsinformatie en leden" title="Leden">
                 <i className="fa-solid fa-user-group" aria-hidden="true" />
               </button>
