@@ -1456,24 +1456,28 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
 
 /* Board feed: one divider per item. The dotted line is the only line between
    items; the reaction bar has no line of its own, so it reads as part of the
-   post. An event is a soft grey block so it stands apart from a post. */
+   post. */
 [data-look="fris"] .feed-list :is(.feed-card__actions, .update-card__actions) { border-top: none; padding-top: 2px; }
 [data-look="fris"] .main-content .feed-list > :is(.feed-card, .update-card),
 [data-look="fris"] .main-content .feed-list > .feed-team > .update-card { padding-top: 26px; padding-bottom: 22px; }
-[data-look="fris"] .main-content .feed-list > .feed-event {
-  width: 100%; margin: 12px 0; padding: 14px 16px;
-  background: var(--fris-fill); border-radius: 18px;
+/* A post is a large block with its own buttons: no hover background. Only
+   compact rows (events, members, documents) have one. */
+[data-look="fris"] :is(.feed-card, .update-card):hover,
+[data-look="fris"] .update-card .feed-card:hover { background: transparent; }
+[data-look="fris"] .feed-event:hover { background: var(--fris-fill); }
+/* With a mouse the dotted line is as wide as the hover background, so the grey
+   sits exactly between the lines. On touch there is no hover and the line
+   stays on the page edge. */
+@media (hover: hover) {
+  [data-look="fris"] .main-content :is(
+    .feed-card, .feed-event, .event-card, .update-card, .member-row, .fris-week__row
+  )::after { left: 0; right: 0; }
+  /* The line above the board is as wide as the lines between its items. */
+  [data-look="fris"] .main-content .feed-list {
+    margin-left: calc(-1 * var(--row-inset)); margin-right: calc(-1 * var(--row-inset));
+    padding-left: var(--row-inset); padding-right: var(--row-inset);
+  }
 }
-[data-look="fris"] .main-content .feed-list > .feed-event::after { display: none; }
-[data-look="fris"] .main-content .feed-list > .feed-event + .feed-event { margin-top: 0; }
-/* One hover for every item: the whole item turns grey, an event a shade darker. */
-[data-look="fris"] .feed-list > .feed-event:hover { background: var(--fris-fill-strong); }
-[data-look="fris"] .feed-list > .feed-team > .update-card:hover,
-[data-look="fris"] .feed-list > .update-card:hover { background: var(--fris-fill); }
-[data-look="fris"] .feed-list .update-card .feed-card:hover { background: transparent; }
-[data-look="fris"] .feed-list > .feed-card:hover,
-[data-look="fris"] .feed-list > .feed-team > .update-card:hover,
-[data-look="fris"] .feed-list > .update-card:hover { border-radius: 18px; }
 
 /* Search fields with an icon (.chat-search) inside a form, such as the member picker
    in Nieuwe groep: the generic form-field style above would give the input its own
