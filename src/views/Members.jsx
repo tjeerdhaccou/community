@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import PageSearch from '../components/PageSearch'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import HeaderAction from '../components/HeaderAction'
 import { useProject } from '../contexts/ProjectContext'
 import { useAuth } from '../contexts/AuthContext'
@@ -24,7 +24,7 @@ import { useConfirm } from '../components/ConfirmDialog'
 
 export default function Members({ embedded = false, actionsEl = null }) {
   const toast = useToast()
-  const { project, role } = useProject()
+  const { project, role, basePath } = useProject()
   const { user, isPlatformAdmin, isOrgAdmin, orgMemberships } = useAuth()
   // Alleen org/platform admins mogen project-admins promoveren/demoteren of verwijderen
   const isAdminOfProjectOrg = isOrgAdmin && project?.organization_id && orgMemberships.some(om =>
@@ -46,7 +46,7 @@ export default function Members({ embedded = false, actionsEl = null }) {
   const [inviteNotice, setInviteNotice] = useState(null)
   const { pending: intakeResponses, updateStatus: updateIntakeStatus } = useIntakeResponses(project?.id, project?.name, getProjectBaseUrl(project))
   const { questions: intakeQuestions } = useIntakeQuestions(project?.id)
-  const { allWorkgroups, workgroupIdsByProfile, workgroupsForProfile } = useWorkgroups()
+  const { allWorkgroups, myWorkgroupIds, workgroupIdsByProfile, workgroupsForProfile } = useWorkgroups()
   const { hasUnreviewed: hasUnreviewedUploads, markReviewed: markUploadsReviewed, memberCount: unreviewedUploadCount } = useUnreviewedMemberUploads()
   const canReviewUploads = canDo(role, 'assign_roles')
   const commissies = allWorkgroups.filter(wg => wg.type === 'commissie')
@@ -162,6 +162,13 @@ export default function Members({ embedded = false, actionsEl = null }) {
           </button>
         ))}
       </CollapsibleTagFilter>
+
+      {/* Your own group (or any group, for a moderator) has a page of its own. */}
+      {filter.startsWith('wg:') && (myWorkgroupIds.has(filter.slice(3)) || canDo(role, 'manage_workgroups')) && (
+        <Link className="groep-link" to={`${basePath}/groepen/${filter.slice(3)}`}>
+          Naar de pagina van {allWorkgroups.find(w => w.id === filter.slice(3))?.name || 'de groep'} <i className="fa-solid fa-arrow-right" aria-hidden="true" />
+        </Link>
+      )}
 
       {/* buuur light: the card only when the group is nearly full or full; otherwise a small line under the list. */}
       {canDo(role, 'invite_members') && (

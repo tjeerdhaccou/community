@@ -11874,10 +11874,16 @@ html.more-open .sc-fab-wrap { display: none !important; }
 .group-card { cursor: pointer; }
 .group-card__meta { margin-top: 4px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
 /* Opened group */
-.group-detail { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.group-detail > .group-card__members, .group-detail > .form-group { align-self: stretch; }
-.group-detail__desc { margin: 0; font-size: var(--type-text); color: var(--text-primary); line-height: 1.5; }
-.group-detail__label { margin: 12px 0 0; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+/* Page of one group (GroupPage) */
+.view-groep { display: flex; flex-direction: column; gap: 28px; }
+.view-groep > .view-header { margin-bottom: -16px; }
+.groep-kop { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.groep-kop__tekst { margin: 0; font-size: var(--type-text); color: var(--text-primary); line-height: 1.5; max-width: 60ch; }
+.groep-kop__links { display: flex; flex-wrap: wrap; gap: 8px; }
+.groep-label { margin: 0 0 6px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.groep-toevoegen { margin-top: 16px; max-width: 360px; }
+.groep-link { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-secondary); text-decoration: none; }
+.groep-link:hover { color: var(--text-primary); }
 .group-card__head .feed-card__menu-wrap { margin-left: 0; flex-shrink: 0; }
 .group-card__members { display: flex; flex-direction: column; gap: 4px; }
 .group-card__member { display: flex; align-items: center; gap: 10px; }

@@ -202,9 +202,9 @@ export default function GlobalSearch() {
 
   function groupPath(g) {
     if (g.isChat) return `${basePath}/chat?thread=${g.id}`
-    if (canManageGroups) return `${basePath}/groepen?groep=${g.id}`
+    if (canManageGroups) return `${basePath}/groepen/${g.id}`
     if (boardOn) return `${basePath}/community?filter=wg:${g.id}`
-    return `${basePath}/groepen?groep=${g.id}`
+    return `${basePath}/groepen/${g.id}`
   }
 
   return (
