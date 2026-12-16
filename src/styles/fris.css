@@ -1557,3 +1557,37 @@ html[data-look="fris"][data-theme="dark"] .tour-root {
   --fris-accent-grey:   #8E93A3;
 }
 [data-look="fris"][data-theme="dark"] { --fris-accent-blue: #6B80FF; }
+
+/* ── Intro on a phone (MemberIntro): cards to swipe through ─────────────────── */
+.intro {
+  /* Above the cookie notice (9999): that one waits until the intro is closed. */
+  position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column;
+  background: var(--bg-surface); color: var(--text-primary);
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  animation: intro-in 260ms var(--fris-ease-enter, ease-out) backwards;
+}
+@keyframes intro-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .intro { animation: none; } }
+.intro__top { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 24px; }
+.intro__project { font-size: var(--type-caption); font-weight: var(--weight-semibold); color: var(--text-tertiary); }
+.intro__skip { border: none; background: none; padding: 12px 0 12px 12px; font: inherit; font-size: var(--type-text); font-weight: var(--weight-semibold); color: var(--text-secondary); cursor: pointer; }
+.intro__track {
+  flex: 1; display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain;
+}
+.intro__track::-webkit-scrollbar { display: none; }
+.intro__card {
+  flex: 0 0 100%; box-sizing: border-box; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always;
+  display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 0 32px 24px;
+}
+.intro__icon {
+  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 22px; margin-bottom: 12px;
+  font-size: 30px; color: var(--intro-c); background: color-mix(in srgb, var(--intro-c) 12%, transparent);
+}
+.intro__title { margin: 0; font-family: var(--font-display); font-size: 40px; font-weight: 400; line-height: 1.08; letter-spacing: -0.01em; }
+.intro__body { margin: 0; font-size: 18px; line-height: 1.5; color: var(--text-secondary); }
+.intro__foot { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 0 24px 24px; }
+.intro__dots { display: flex; gap: 6px; }
+.intro__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-default); transition: width 200ms var(--ease-default), background 200ms var(--ease-default); }
+.intro__dot--on { width: 18px; border-radius: 3px; background: var(--text-primary); }
+.intro__next { width: 100%; justify-content: center; min-height: 52px; }
