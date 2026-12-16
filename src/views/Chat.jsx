@@ -114,7 +114,8 @@ function normalizeSupport(c, teamName, logoUrl) {
     kind: 'support',
     // Naam uit het gesprek zelf, zodat een gesprek nooit het label van een
     // ander project kan dragen.
-    title: c.project?.name ? `Team ${c.project.name}` : teamName,
+    // Bij Buuur-support (kanaal 'platform', migratie 143) heet het gesprek zo.
+    title: c.channel === 'platform' ? 'Buuur-support' : c.project?.name ? `Team ${c.project.name}` : teamName,
     subtitle: 'Reageert meestal binnen één werkdag',
     // Team-avatar = het projectlogo; dat is identiteit, geen icoon. Zonder logo
     // een headset: leest overal als "support", waar de reddingsboei dat niet deed.

@@ -12205,6 +12205,10 @@ input[type="datetime-local"]::-webkit-date-and-time-value { text-align: left; mi
   font-size: var(--type-control); font-weight: var(--weight-semibold); color: var(--text-tertiary);
 }
 .compose-switch__btn--on { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+/* Gestapeld, voor keuzes met een langere tekst in een smal venster (supportwidget:
+   aan wie gaat je vraag). Zelfde schakelaar, de opties onder elkaar. */
+.compose-switch--stacked { flex-direction: column; gap: 2px; margin: 0; border-radius: var(--radius-lg); }
+.compose-switch--stacked .compose-switch__btn { border-radius: var(--radius-md); text-align: left; }
 
 /* Event detail on a phone: one gutter. Date, title, tabs, photo, text, numbers
    and buttons all start 16px from the edge; before, the photo and the text sat

@@ -16,6 +16,9 @@ export function useSupportConversation() {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
+  // Kanaal voor een nieuw gesprek: 'org' (vraag aan je groep of begeleider) of
+  // 'platform' (probleem met de app, naar Buuur-support). Zie migratie 143.
+  const [newChannel, setNewChannel] = useState('org')
   // Deze hook draait meerdere keren tegelijk (widget, sidebar, mobiele balk).
   // Elk exemplaar heeft een eigen realtime-kanaal nodig, anders krijgt er maar
   // één de wijzigingen binnen.
@@ -94,6 +97,15 @@ export function useSupportConversation() {
       }, (payload) => {
         setMessages(prev => prev.map(m => (m.id === payload.new.id ? { ...m, ...payload.new } : m)))
       })
+      // Doorgestuurd naar Buuur-support of gesloten: het gesprek zelf bijwerken.
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'support_conversations',
+        filter: `id=eq.${convId}`,
+      }, (payload) => {
+        setConversation(prev => (prev && prev.id === payload.new.id ? { ...prev, ...payload.new } : prev))
+      })
       .subscribe()
 
     return () => supabase.removeChannel(channel)
@@ -112,6 +124,7 @@ export function useSupportConversation() {
             user_id: userId,
             project_id: project?.id ?? null,
             org_id: project?.organization_id ?? null,
+            channel: newChannel,
           })
           .select()
           .single()
@@ -170,5 +183,8 @@ export function useSupportConversation() {
 
   const unreadCount = messages.filter(m => m.sender_role === 'agent' && !m.read_at).length
 
-  return { conversation, messages, loading, sending, sendMessage, markRead, unreadCount }
+  // Het kanaal van het lopende gesprek, of de keuze voor een nieuw gesprek.
+  const channel = conversation?.channel ?? newChannel
+
+  return { conversation, messages, loading, sending, sendMessage, markRead, unreadCount, channel, setChannel: setNewChannel }
 }

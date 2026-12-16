@@ -25,6 +25,7 @@ Deze gids zegt welke bouwsteen bij welke taak hoort. De tokens (kleuren, maten, 
 | Hoofdactie, tweede actie, iets weghalen | `.btn-primary`, `.btn-secondary`, `.btn-danger`; klein met `.btn-sm`, dat alleen de maat verandert. Nooit een `style` op een knop. | overal |
 | Stille tekstknop | `.link-btn` (binnen Besluiten) of `.tekenen-link` | `BesluitDetail.jsx` |
 | Wisselen tussen weergaven van één pagina | `.seg-tabs` met `.seg-tab` en `.seg-tab--active`; een aantal in `.seg-tab__count` (neutraal). Alleen tonen als er iets te kiezen valt. | `MyDocuments.jsx`, `Chat.jsx` |
+| Kiezen aan wie of hoe je iets stuurt (aan de groep of als projectteam, vraag aan je groep of probleem met de app) | `.compose-switch` met `.compose-switch__btn` en `--on`. Lange keuzes in een smal venster onder elkaar met `.compose-switch--stacked`. | `Community.jsx`, `SupportWidget.jsx` |
 | Filteren van een lijst | `CollapsibleTagFilter` of `.tag-filter` met `.tag-filter__pill`. Toon alleen filters waar iets achter zit, en alleen als er minstens twee zijn; het actieve filter blijft altijd staan. De knop voor alles heet "Alles". | `Community.jsx`, `Besluiten.jsx` |
 | Aantal dat om actie vraagt | Rood, met `var(--notif-bg)` en `var(--notif-text)`: `.my-docs__count`, `.chat-conv__badge`, de tellers in het menu. | `MyDocuments.jsx` |
 | Iets nieuws sinds de vorige keer | Een blauw bolletje zonder getal: `.sidebar-dot`, `.bottom-nav-dot`. Zie `useSidebarSignals.js`. | menu |
